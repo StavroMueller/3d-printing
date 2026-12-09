@@ -1,418 +1,388 @@
-"""Leggio (the lectern) - Corredo concept "Torre".
+"""Leggio (the lectern): four keyed trays under four sliding lid plates; no hinge.
 
-One idea: the lid is a lectern. It is two panels on filament-pin hinges; lift the middle and it folds into
-an A-frame whose foot bar drops into a rack of notches along the top of the case. The case itself stays
-flat on the desk as the 355 mm deep foot. Run:  cd corredo && python3 -I concepts/leggio/leggio.py
+On the desk the two long lids become inclined planks and the two short lids become upright struts.
+A strut drops into the gap between the left and right trays; a plank's plain end drops into a V notch
+behind the front wall and its grip rib hooks over the strut. The MacBook lies on both planks.
+
+Run:  cd corredo && python3 -I concepts/leggio/leggio.py
+Frame of the closed case: x along its length (the laptop's depth in stand mode), y across, z up.
 """
-import os, sys, json, itertools
-import numpy as np
+import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+import numpy as np
 import kit, render
-from kit import WALL, FLOOR, FIT
 from manifold3d import Manifold, CrossSection
 
-# --- Parameters (everything about the gear comes from kit) -------------------------------------
-NAME = "leggio"
-LENGTH, WIDTH, HEIGHT = 355.0, 210.0, 45.0     # closed case; WIDTH is one bed wide
-CORNER = 8.0
-LID = 4.2                                      # lid panel thickness (7 perimeters of sandwich: skins + infill)
-Z_LID = HEIGHT - LID                           # underside of the lid, top of the tray lands = 40.8
-CLEAR = Z_LID - FLOOR                          # inside height 39.6
-BARREL, PIN = 3.0, 1.1                         # hinge barrel radius, bore radius for 1.75 mm filament
-AXIS_Z = Z_LID + LID - BARREL                  # every hinge axis: barrels flush with the lid's outside
-FRONT_X = 3.0                                  # tray-to-lid hinge axis
-MID_X = 205.0                                  # lid fold: front panel 202 long, strut 144.5
-BAR_X = 349.5                                  # the strut's foot bar, which is also the closing latch
-PLATE_GAP = 3.6                                # lid plate stops this far from a hinge axis
-RAIL = 6.0                                     # tray front rail that carries the hinge
-JOINT_X, JOINT_DEPTH = 152.0, 4.2              # tray A / tray B dovetail comb
-TILTS = (35.0, 40.0, 45.0)                     # rack positions, degrees
-TILT = 40.0                                    # the one drawn
-SEAT_Z = Z_LID - 0.5                           # foot bar centre when it sits in a notch
-HOOK_S, HOOK_T, HOOK_Y = 14.0, 6.0, (25.0, 185.0)   # quarter-turn hooks: distance up the panel, thickness, where
-SLOT = (8.0, 16.4)                             # hook slot in the panel, along slope x across
-RECESS = 1.0                                   # hook body nests this deep in the panel
-CLIP_Y, CLIP_R, CLIP_W = (86.0, 160.0), 4.0, 12.0
-PAD_GAP = 0.5                                  # lid hold-down pads stop this far above each device
-HINGE_UP = 11.0                                # ASSUMED: MacBook hinge line above its underside (not in devices.json)
-SCREEN = 215.0                                 # push point above the hinge (brief)
+# --- Parameters (everything about the devices comes from kit) ---------------------------------
+BAG = kit.size("bag")
+LENGTH, DEPTH, Z_TOP = BAG     # the closed case is exactly the bag envelope
+T_LID = 2.4                    # lid plate: all the 43 mm bag leaves once the 40.2 mm charger is in
+CHARGER_SKIN = 0.4             # the floor is thinned to two layers under the charger, with a window
+BEVEL = 1.8                    # 45 degree dovetail on the upper part of each lid edge
+SLIDE = 0.6                    # horizontal clearance, lid edge to rail (0.42 mm normal to the bevel)
+GRIP, GRIP_DROP = 3.0, 8.0     # the rib across a lid's outer end: pull, stop and, on the stand, the hook
+LID_A = 208.0                  # plank length; the strut takes the rest of the case length
+LID_GAP = 0.4
+SEAT_GAP = 0.5                 # air between the top of a packed stack and the lid
+REST = 0.2                     # modelling gap under the lid and at the stand's contact points
+MAT = 2.0                      # TPU sheet between the two Voyager halves
+TILT_DEG = 31.0                # stand angle; fixed by plank and strut lengths, see solve below
+LIP = 9.0                      # how far up the laptop's front face the end wall reaches
+PLANK_START = 13.2             # plank begins this far behind the laptop's front edge
+RAIL_START = 34.0              # rails begin here so a plank can drop into its seat
+PULL = 8.0                     # finger hole radius in the short lids
+PED_RIB, PED_PITCH = 1.8, 26.0 # pedestal bars that lift each device up to the lid
+HOLE = 9.0                     # push-through hole radius
+KEY_FIT = 0.15                 # dovetail keys between trays are a push fit, not a moving one
+SPINE_KEY_Z = 12.0
 SEG = 64
+
+WALL, FLOOR, FIT = kit.WALL, kit.FLOOR, kit.FIT
+BALL = kit.size("ball")[0]
+Z_LID = Z_TOP - T_LID          # underside of the lids
+assert CHARGER_SKIN + kit.size("charger")[2] <= Z_LID + 1e-6 and FLOOR + BALL + SEAT_GAP <= Z_LID
+Z_SUP = Z_LID - REST           # top of everything the lids pass over
+DEAD = WALL + BEVEL            # a pocket must start this far in from a railed edge to load from above
+END = GRIP + 0.4               # x of the tray end walls' outer faces
+ROW_A = kit.size("voyager_half")[1] + 2 * FIT + 2 * DEAD
+ROW_B = DEPTH - ROW_A
+SPINE = ROW_A
+TRACKS = [(WALL, SPINE - WALL), (SPINE + WALL, DEPTH - WALL)]      # y range between rail walls
+LID_W = [b - a - 2 * SLIDE for a, b in TRACKS]
+LID_B = LENGTH - LID_A - LID_GAP
+
+
+def prism_x(points_yz, x0, x1):
+    m = Manifold.extrude(CrossSection([points_yz]), x1 - x0)
+    return m.transform(np.array([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+
+
+def prism_y(section_xz, y0, y1):
+    m = Manifold.extrude(section_xz, y1 - y0)
+    return m.transform(np.array([[1, 0, 0, 0], [0, 0, -1, y1], [0, 1, 0, 0]], float))
+
 
 def box(x0, x1, y0, y1, z0, z1):
     return Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
 
-def rod(r, x, z, y0=0.0, y1=WIDTH):
-    return Manifold.cylinder(y1 - y0, r, r, SEG).rotate([-90, 0, 0]).translate([x, y0, z])
 
-def tube(r, x, y, z0, z1):
-    return Manifold.cylinder(z1 - z0, r, r, SEG).translate([x, y, z0])
+def place(m, rows):
+    return m.transform(np.array(rows, float))
 
-def union(items):
-    return Manifold.batch_boolean(list(items), __import__("manifold3d").OpType.Add)
 
-def swing(m, deg, x, z):
-    """Rotate about the Y-parallel line through (x, z); positive lifts the +X side."""
-    return m.translate([-x, 0, -z]).rotate([0, -deg, 0]).translate([x, 0, z])
+# --- The stand, solved in the x-z plane ---------------------------------------------------------
+TH = np.radians(TILT_DEG); C, S = np.cos(TH), np.sin(TH)
+T_, N_ = np.array([C, S]), np.array([-S, C])                   # up the slope, and normal to it
+EDGE = np.array([END + WALL, Z_SUP])                           # inner top edge of the front (left end) wall: the lip
+MAC0 = EDGE + 0.3 * T_ - LIP * N_                              # the laptop's bottom front corner
+P_UP = MAC0 + PLANK_START * T_                                 # plank low end, upper corner
+P_LOW = P_UP - T_LID * N_                                      # plank low end, lower corner
+LEDGE = T_LID                                                  # depth of the strut's flat top
+U_F = (LID_A - GRIP) - (LEDGE + 0.4) * C                       # where along the plank the strut's front corner bears
+P_F = P_LOW + U_F * T_
+STRUT_TOP = P_F[1] - REST
+STRUT_FOOT = STRUT_TOP - LID_B
+STRUT_X = P_F[0]                                   # strut front face
+SLOT = (STRUT_X - 0.4, STRUT_X + T_LID + 0.4)                  # the gap between left and right trays
+KEY_TOP = STRUT_FOOT - REST                                    # the seam keys are what the strut stands on
+assert KEY_TOP > FLOOR + 1.5, "strut would go through the floor: raise TILT_DEG"
 
-def outline(name, rot, fit=FIT):
-    x, y, _ = kit.size(name); d = kit.DEVICES[name]
-    if d.get("shape") in ("disc", "sphere"):
-        return CrossSection.circle(x / 2 + fit, 96)
-    cs = kit.rounded_rect(x + 2 * fit, y + 2 * fit, d.get("corner_radius", 2.0) + fit)
-    return cs.rotate(90) if rot else cs
+# --- Lids, in print orientation: outer face on the bed, grip rib up ---------------------------
+def lid(length, width, grip=True):
+    half, narrow = width / 2, width / 2 - BEVEL
+    plate = prism_x([(-narrow, 0), (narrow, 0), (half, BEVEL), (half, T_LID), (-half, T_LID), (-half, BEVEL)], 0, length)
+    rib = prism_x([(-half, T_LID - 0.1), (half, T_LID - 0.1), (half, T_LID + GRIP_DROP - 1), (half - 1, T_LID + GRIP_DROP),
+                   (1 - half, T_LID + GRIP_DROP), (-half, T_LID + GRIP_DROP - 1)], 0, GRIP)
+    groove = Manifold.cylinder(26, 1.4, 1.4, 24).rotate([90, 0, 0]).translate([(END if grip else 0) + WALL / 2, 13, T_LID + 0.3])
+    if grip:
+        return plate + rib - groove
+    return plate - groove - Manifold.cylinder(9, PULL, PULL, 40).translate([16, 0, -1])
 
-OUTLINE = kit.rounded_rect(LENGTH, WIDTH, CORNER).translate([LENGTH / 2, WIDTH / 2])
 
-# --- Where everything lives: pocket = (cx, cy, turned 90, [what is stacked in it, bottom first]) --
-VX, VY = kit.size("voyager_half")[1] + 2 * FIT, kit.size("voyager_half")[0] + 2 * FIT       # 146 x 141 turned
-STRIP_Y0 = WALL + VY + WALL
-STRIP_CY = (STRIP_Y0 + WIDTH - WALL) / 2
-FX = kit.size("fiio")[0] + 2 * FIT
-B0 = JOINT_X + JOINT_DEPTH + WALL                 # first millimetre of tray B's interior
-TBX, TBY = kit.size("trackball")[0] + 2 * FIT, kit.size("trackball")[1] + 2 * FIT
-CHX, CHY = kit.size("charger")[0] + 2 * FIT, kit.size("charger")[1] + 2 * FIT
-CDX, CDY = kit.size("ac_cord")[0] + 2 * FIT, kit.size("ac_cord")[1] + 2 * FIT
-DISC = kit.size("usbc_cable")[0] + 2 * FIT
-BALL = kit.size("ball")[0]
-Y1 = WIDTH - WALL
-POCKETS = {
-    "voyager":   (RAIL + VX / 2, WALL + VY / 2, True, ["voyager_half", "voyager_half"]),
-    "fiio":      (RAIL + FX / 2, STRIP_CY, False, ["fiio"]),
-    "legs":      (RAIL + FX + WALL + (kit.size("voyager_legs")[1] + 2 * FIT) / 2, STRIP_CY, True, ["voyager_legs"]),
-    "trackball": (B0 + TBX / 2, WALL + TBY / 2, False, ["trackball"]),
-    "charger":   (B0 + TBX + WALL + CHX / 2, WALL + CHY / 2, False, ["charger"]),
-    "cord":      (B0 + CDX / 2, WALL + TBY + WALL + CDY / 2, False, ["ac_cord"]),
-    "cables_a":  (B0 + DISC / 2, Y1 - DISC / 2, False, ["usbc_cable", "usbc_cable"]),
-    "cables_b":  (B0 + DISC * 1.5 + WALL, Y1 - DISC / 2, False, ["usbc_cable", "iem"]),
-    "cables_c":  (LENGTH - WALL - DISC / 2, WALL + CHY + WALL + DISC / 2, False, ["keyboard_cables", "usbc_cable"]),
-    "ball":      (LENGTH - WALL - 23.2, Y1 - 21.2, False, ["ball"]),
-}
-INTERLEAF = 1.0                                   # TPU sheet between the two keyboard halves, keycaps to keycaps
-SHELF = {"fiio", "legs"}                          # shallow things get a raised floor so they lie just under the lid
+def lid_closed(m, row, short):
+    yc = sum(TRACKS[row]) / 2
+    if short:
+        return place(m, [[-1, 0, 0, LENGTH], [0, 1, 0, yc], [0, 0, -1, Z_TOP]])
+    return place(m, [[1, 0, 0, 0], [0, -1, 0, yc], [0, 0, -1, Z_TOP]])
 
-def stack_height(key):
-    names = POCKETS[key][3]
-    return sum(kit.size(n)[2] for n in names) + (INTERLEAF + 0.2 if key == "voyager" else 0.0)
 
-def pocket_floor(key):
-    return Z_LID - stack_height(key) - 1.5 if key in SHELF else FLOOR
+def plank_pose(m, row):
+    yc = sum(TRACKS[row]) / 2
+    return place(m, [[-C, 0, S, P_LOW[0] + LID_A * C - T_LID * S], [0, 1, 0, yc], [-S, 0, -C, P_LOW[1] + LID_A * S + T_LID * C]])
 
-# --- The geometry of the lectern --------------------------------------------------------------
-L1, L2 = MID_X - FRONT_X, BAR_X - MID_X
 
-def lectern(tilt):
-    """Apex (mid hinge) and foot-bar seat for a tilt; the strut's angle; the rack notch position."""
-    t = np.radians(tilt)
-    apex = np.array([FRONT_X + L1 * np.cos(t), AXIS_Z + L1 * np.sin(t)])
-    drop = apex[1] - SEAT_Z
-    seat = np.array([apex[0] + np.sqrt(L2 ** 2 - drop ** 2), SEAT_Z])
-    return apex, seat, np.degrees(np.arctan2(seat[1] - apex[1], seat[0] - apex[0]))
+def strut_pose(m, row):
+    yc = sum(TRACKS[row]) / 2
+    return place(m, [[0, 0, -1, STRUT_X + T_LID], [0, 1, 0, yc], [1, 0, 0, STRUT_FOOT]])
 
-NOTCHES = [float(lectern(t)[1][0]) for t in TILTS]
-segs = lambda y0, y1, n: [(y0 + i * (y1 - y0) / n + 0.2, y0 + (i + 1) * (y1 - y0) / n - 0.2) for i in range(n)]
-FRONT_SEGS, MID_SEGS = segs(8.0, WIDTH - 8.0, 7), segs(4.0, WIDTH - 4.0, 7)
 
-# --- Tray: one slab with the pockets carved out, then cut in two at the dovetail comb -------------
-def build_tray():
-    body = Manifold.extrude(OUTLINE, Z_LID)
-    body += Manifold.extrude(OUTLINE, HEIGHT) ^ box(LENGTH - WALL, LENGTH, 0, WIDTH, 0, HEIGHT)      # rear bumper
-    cuts = []
-    for key, (cx, cy, rot, names) in POCKETS.items():
-        zb = pocket_floor(key)
-        if key == "ball":
-            r = BALL / 2 + FIT
-            cuts += [Manifold.sphere(r, 96).translate([cx, cy, zb + r]), tube(r, cx, cy, zb + r, HEIGHT + 1), tube(6, cx, cy, -1, zb + 3)]
-        else:
-            cuts.append(Manifold.extrude(outline(names[0], rot), HEIGHT + 1 - zb).translate([cx, cy, zb]))
-            cuts.append(tube(7 if key == "legs" else 11, cx, cy, -1, zb + 1))                       # push-through
-    # hook stowage: a shallow pocket in the land beside the legs
-    sx, sy = hook_stow_xy()
-    cuts += [box(sx - 8.6, sx + 8.6, sy - 14.8, sy + 14.8, HOOK_STOW_Z, HEIGHT + 1), tube(4, sx, sy, -1, HOOK_STOW_Z + 1)]
-    # finger scoops: through webs between neighbouring wells, and a thumb notch in the side wall for the keyboards
-    a, b, c, bl = POCKETS["cables_a"], POCKETS["cables_b"], POCKETS["cables_c"], POCKETS["ball"]
-    cuts.append(box(a[0], b[0], a[1] - 10, a[1] + 10, FLOOR + 6, HEIGHT + 1))
-    cuts.append(box(bl[0] - 9, bl[0] + 9, c[1], bl[1], FLOOR + 22, HEIGHT + 1))
-    tb, ch = POCKETS["trackball"], POCKETS["charger"]
-    cuts.append(box(tb[0], ch[0], tb[1] - 12, tb[1] + 12, FLOOR + 16, HEIGHT + 1))
-    v = POCKETS["voyager"]
-    cuts.append(box(v[0] - 16, v[0] + 16, -1, v[1], FLOOR + 14, HEIGHT + 1))
-    fi = POCKETS["fiio"]
-    cuts.append(box(fi[0] - 12, fi[0] + 12, fi[1], WIDTH + 1, pocket_floor("fiio") + 3, HEIGHT + 1))
-    # the rack: notches for the strut's foot bar, and channels where the closed lid's barrels and bar lie
-    for x in NOTCHES:
-        cuts += [rod(3.2, x, SEAT_Z + 0.2, -1, WIDTH + 1), box(x - 3.2, x + 3.2, -1, WIDTH + 1, SEAT_Z + 0.2, HEIGHT + 1)]
-    cuts += [rod(3.9, MID_X, AXIS_Z, -1, WIDTH + 1), box(MID_X - 3.9, MID_X + 3.9, -1, WIDTH + 1, AXIS_Z, HEIGHT + 1)]
-    cuts += [rod(3.3, BAR_X, AXIS_Z, -1, WIDTH + 1), box(BAR_X - 3.3, BAR_X + 3.3, -1, WIDTH + 1, AXIS_Z, HEIGHT + 1)]
-    for y in CLIP_Y:                                                                                # sockets for the TPU clips
-        cuts.append(box(BAR_X - CLIP_R - 0.1, BAR_X + CLIP_R + 0.1, y - CLIP_W / 2 - 0.1, y + CLIP_W / 2 + 0.1, AXIS_Z - 12, HEIGHT + 1))
-    body -= union(cuts)
-    # front hinge: tray barrels on the rail, troughs where the lid's barrels turn
-    for i, (y0, y1) in enumerate(FRONT_SEGS):
-        if i % 2 == 0:
-            body += rod(BARREL, FRONT_X, AXIS_Z, y0, y1) + box(0, RAIL, y0, y1, Z_LID - 0.1, AXIS_Z)
-        else:
-            body -= rod(4.6, FRONT_X, AXIS_Z, y0 - 0.4, y1 + 0.4)
-    body -= rod(PIN, FRONT_X, AXIS_Z, -1, WIDTH + 1)
-    body -= rod(PIN - 0.05, JOINT_X + JOINT_DEPTH / 2, 20.0, -1, WIDTH + 1)                         # joint lock pin
-    # split: B carries dovetail tails that drop into A's comb from above; A's floor runs under them
-    tail = CrossSection([[(JOINT_X + JOINT_DEPTH + 0.01, -5.0), (JOINT_X + JOINT_DEPTH + 0.01, 5.0), (JOINT_X, 7.0), (JOINT_X, -7.0)]])
-    ys = np.arange(15.0, WIDTH - 10.0, 30.0)
-    tails = union([Manifold.extrude(tail.translate([0, y]), HEIGHT + 2 - FLOOR).translate([0, 0, FLOOR]) for y in ys])
-    slots = union([Manifold.extrude(tail.offset(0.2).translate([0, y]), HEIGHT + 2 - FLOOR + 0.2).translate([0, 0, FLOOR - 0.2]) for y in ys])
-    seam = JOINT_X + JOINT_DEPTH
-    tray_b = body ^ (box(seam, LENGTH + 1, -1, WIDTH + 1, -1, HEIGHT + 1) + tails)
-    tray_a = (body ^ box(-1, seam - 0.2, -1, WIDTH + 1, -1, HEIGHT + 1)) - slots
-    return tray_a, tray_b
+def mac_pose():
+    depth = kit.size("macbook")[1]
+    return place(kit.ghost("macbook").translate([0, depth / 2, 0]),
+                 [[0, C, -S, MAC0[0]], [-1, 0, 0, DEPTH / 2], [0, S, C, MAC0[1]]])
 
-HOOK_STOW_Z = Z_LID - 2 * HOOK_T - 0.8
-def hook_stow_xy():
-    lg = POCKETS["legs"]
-    x0 = lg[0] + (kit.size("voyager_legs")[1] + 2 * FIT) / 2 + WALL
-    return x0 + 8.6 + 0.6, STRIP_CY
 
-# --- Lid: two panels printed outside-face down ---------------------------------------------------
-def knuckle(axis_x, side, y0, y1):
-    """Hinge barrel for a plate lying on the `side` (+1/-1) of the axis. Round below, square on the outside face."""
-    a, b = sorted((axis_x - side * BARREL, axis_x + side * (PLATE_GAP + 0.05)))
-    c, d = sorted((axis_x, axis_x + side * (PLATE_GAP + 0.05)))
-    return rod(BARREL, axis_x, AXIS_Z, y0, y1) + box(a, b, y0, y1, AXIS_Z, HEIGHT) + box(c, d, y0, y1, Z_LID, AXIS_Z + 0.1)
+# --- Where everything lives: (device, x centre, y centre, quarter turn, [stack bottom to top]) --
+X0, X1 = END + WALL, SLOT[0] - WALL          # usable x in the left trays
+X2, X3 = SLOT[1] + WALL, LENGTH - WALL       # usable x in the right trays (the short lids have no grip rib)
+YA, YB = DEAD, SPINE + DEAD                  # first usable y in each row
+SNUG = {"usbc_cable": 0.1, "iem": 0.1, "keyboard_cables": 0.1, "ac_cord": 0.25}   # soft things are pocketed close to nominal
 
-def pads(x0, x1):
+
+def span(name, turn=False):
+    x, y, _ = kit.size(name)
+    f = SNUG.get(name, FIT)
+    return (y + 2 * f, x + 2 * f) if turn else (x + 2 * f, y + 2 * f)
+
+
+VX, VY = span("voyager_half"); TX, TY = span("trackball"); Q = span("usbc_cable")[0]
+CX, CY = span("charger"); LX, LY = span("voyager_legs", True); AX, AY = span("ac_cord", True); FX, FY = span("fiio"); BX = span("ball")[0]
+yb_mid = YB + (ROW_B - 2 * DEAD) / 2
+x_q1 = X0 + TX + WALL + Q / 2
+x_legs = x_q1 + Q / 2 + WALL + LX / 2
+assert X0 + VX + WALL + AX <= X1 + 0.01 and x_legs + LX / 2 <= X1, "left trays overfull"
+assert X2 + Q + WALL + Q <= X3 + 0.01 and X2 + FX + WALL + BX <= X3 and CY + WALL + FY <= ROW_A - 2 * DEAD, "right trays overfull"
+assert TY <= ROW_B - 2 * DEAD + 0.01, "rear row too shallow"
+POCKETS = [
+    ("voyager_half", X0 + VX / 2, YA + VY / 2, False, ["voyager_half", "MAT", "voyager_half"]),
+    ("ac_cord", X0 + VX + WALL + AX / 2, YA + AY / 2, True, ["ac_cord"]),
+    ("trackball", X0 + TX / 2, yb_mid, False, ["trackball"]),
+    ("iem", x_q1, yb_mid, False, ["iem", "keyboard_cables"]),
+    ("voyager_legs", x_legs, yb_mid, True, ["voyager_legs"]),
+    ("charger", X3 - CX / 2, YA + CY / 2, False, ["charger"]),
+    ("fiio", X2 + FX / 2, YA + CY + WALL + FY / 2, False, ["fiio"]),
+    ("ball", X2 + FX + WALL + BX / 2, YA + CY + WALL + FY / 2, False, ["ball"]),
+    ("usbc_cable", X2 + Q / 2, yb_mid, False, ["usbc_cable", "usbc_cable"]),
+    ("usbc_cable", X2 + Q + WALL + Q / 2, yb_mid, False, ["usbc_cable", "usbc_cable"]),
+]
+
+
+def outline(name, turn, grow=None):
+    grow = SNUG.get(name, FIT) if grow is None else grow
+    x, y, _ = kit.size(name)
+    d = kit.DEVICES[name]
+    if d.get("shape") in ("sphere", "disc"):
+        return CrossSection.circle(x / 2 + grow, 96)
+    if turn:
+        x, y = y, x
+    return kit.rounded_rect(x + 2 * grow, y + 2 * grow, d.get("corner_radius", 2.0) + grow, 24)
+
+
+def height(item):
+    return MAT if item == "MAT" else kit.size(item)[2]
+
+
+def seat_z(stack):
+    if stack == ["charger"]:
+        return CHARGER_SKIN
+    return max(FLOOR, Z_LID - SEAT_GAP - sum(height(i) for i in stack))
+
+
+# --- The base, built whole in the closed frame and then cut into four trays --------------------
+def build_base():
+    shell = Manifold.extrude(kit.rounded_rect(LENGTH - END, DEPTH, 3.0, 16), Z_TOP).translate([(LENGTH + END) / 2, DEPTH / 2, 0])
+    body = shell - box(X0, X3, WALL, DEPTH - WALL, FLOOR, 99)
+    body += box(X0, X3, SPINE - WALL, SPINE + WALL, 0, Z_TOP)
+    for a, b in TRACKS:                                         # dovetail rails, 45 degree corbels
+        z0 = Z_LID + T_LID - BEVEL
+        body += prism_x([(a - 0.1, z0 - 0.1), (a + BEVEL, Z_TOP), (a - 0.1, Z_TOP)], RAIL_START, X3)
+        body += prism_x([(b + 0.1, z0 - 0.1), (b + 0.1, Z_TOP), (b - BEVEL, Z_TOP)], RAIL_START, X3)
+        body += box(SLOT[0] - WALL, SLOT[0], a, b, 0, Z_SUP) + box(SLOT[1], SLOT[1] + WALL, a, b, 0, Z_SUP)   # seam walls
+        body += box(X0, RAIL_START, a, a + DEAD, 0, Z_SUP) + box(X0, RAIL_START, b - DEAD, b, 0, Z_SUP)      # cheeks: the plank seats
+        for x in (END + WALL / 2, LENGTH - WALL / 2):                                                       # lid detents
+            body += Manifold.cylinder(20, 0.9, 0.9, 24).rotate([90, 0, 0]).translate([x, (a + b) / 2 + 10, Z_SUP - 0.1])
+        for k in (-1, 0, 1):                                                                                # what the strut stands on
+            body += box(SLOT[0] + 0.2, SLOT[1] + 0.1, (a + b) / 2 + k * (b - a) * 0.36 - 5, (a + b) / 2 + k * (b - a) * 0.36 + 5, 0, KEY_TOP)
+    cuts, bars_all, holes = Manifold(), Manifold(), Manifold()
+    for name, x, y, turn, stack in POCKETS:
+        shape, z = outline(name, turn), seat_z(stack)
+        body += Manifold.extrude(shape.offset(WALL, kit.JoinType.Round, 2.0, SEG), Z_SUP).translate([x, y, 0])
+        if name == "ball":
+            zc = z + BALL / 2
+            bars_all += Manifold.cylinder(zc - 14.0, 11, 11, SEG).translate([x, y, 0]) - Manifold.sphere(BALL / 2 + 0.3, SEG).translate([x, y, zc])
+            holes += Manifold.cylinder(60, 6, 6, 32).translate([x, y, -1])
+        elif z > FLOOR + 0.5:
+            w = shape.bounds()[2] - shape.bounds()[0]
+            n = max(2, int(w // PED_PITCH))
+            bars = Manifold()
+            for k in range(n):
+                bars += box(-PED_RIB / 2, PED_RIB / 2, -200, 200, 0, z).translate([(k - (n - 1) / 2) * w / n, 0, 0])
+            bars_all += (bars ^ Manifold.extrude(shape, z)).translate([x, y, 0])
+        cuts += Manifold.extrude(shape, 99).translate([x, y, min(z, FLOOR)])
+        if name == "charger":
+            holes += Manifold.extrude(kit.rounded_rect(CX - 36, CY - 36, 8, 16), 9).translate([x, y, -1])
+        elif name != "ball":
+            for dx in ((-35, 35) if name == "voyager_half" else (0,)):
+                holes += Manifold.cylinder(z + 2, HOLE, HOLE, 32).translate([x + dx, y, -1])
+    body = body - cuts + bars_all - holes
+    body -= box(-9, RAIL_START, -9, DEPTH + 9, Z_SUP, 99) + box(X3, 999, -9, DEPTH + 9, Z_SUP, 99)     # lids pass over both ends
+    nubs = body ^ box(SLOT[0], SLOT[1], -9, 999, FLOOR, KEY_TOP)
+    for a, b in TRACKS:
+        body -= box(SLOT[0], SLOT[1], a, b, FLOOR, 99)                                                # the strut slot
+    body += nubs
+    notch = CrossSection([[tuple(MAC0 + LIP * N_), tuple(MAC0), tuple(P_UP), tuple(P_LOW), tuple(P_LOW + 70 * T_),
+                           (P_LOW[0] + 70 * C, 140.0), (MAC0[0] - LIP * S, 140.0)]]).offset(0.25, kit.JoinType.Round, 2.0, 16)
+    body -= prism_y(notch, -9, DEPTH + 9)                                                             # laptop lip and plank seat
+    return body
+
+
+def key(nh, hh, reach_neck, reach_head, turn):
+    """Dovetail tongue in plan, root at the origin, pointing along -x before `turn` degrees."""
+    return CrossSection([[(0.5, -nh), (0.5, nh), (-reach_neck, nh), (-reach_head, hh), (-reach_head, -hh), (-reach_neck, -nh)]]).rotate(turn)
+
+
+def join(t, owner, taker, tongue, pilaster, at, z):
+    t[taker] += pilaster.translate([at[0], at[1], 0])
+    t[taker] -= Manifold.extrude(tongue.offset(KEY_FIT, kit.JoinType.Miter, 2.0), 200).translate([at[0], at[1], -1])
+    t[owner] += Manifold.extrude(tongue, z).translate([at[0], at[1], 0])
+
+
+def build_trays():
+    body = build_base()
+    big = 999
+    quarter = {"fl": box(-big, SLOT[0], -big, SPINE, -big, big), "rl": box(-big, SLOT[0], SPINE, big, -big, big),
+               "fr": box(SLOT[0], big, -big, SPINE, -big, big), "rr": box(SLOT[0], big, SPINE, big, -big, big)}
+    t = {k: body ^ q for k, q in quarter.items()}
+    gap, head = SLOT[1] - SLOT[0], 4.2
+    # Across the strut slot. Front row: tongue on the left tray into a pilaster beside the charger. Rear row: the other way.
+    for y in (YA + 22, YA + CY - 22):
+        join(t, "fl", "fr", key(4.0, 6.5, gap + WALL + 0.6, gap + WALL + 0.6 + head, 180),
+             box(gap + WALL - 0.1, gap + WALL + 0.6 + head + WALL, -8.3, 8.3, 0, KEY_TOP), (SLOT[0], y), KEY_TOP)
+    for y in (yb_mid - 18, yb_mid + 18):
+        join(t, "rr", "rl", key(4.0, 6.5, gap + WALL + 0.6, gap + WALL + 0.6 + head, 0),
+             box(-(gap + WALL + 0.6 + head + WALL), -(gap + WALL - 0.1), -8.3, 8.3, 0, KEY_TOP), (SLOT[1], y), KEY_TOP)
+    # Across the spine: tongue on the front tray, pilaster in the rear tray in the spare corners beside a round pocket.
+    for front, rear, xs in (("fl", "rl", (x_q1, x_legs)), ("fr", "rr", (X2 + Q / 2, X2 + Q + WALL + Q / 2))):
+        for x in xs:
+            join(t, front, rear, key(3.0, 5.0, WALL + 0.6, WALL + 0.6 + head, -90),
+                 box(-6.8, 6.8, WALL - 0.1, WALL + 0.6 + head + WALL, 0, SPINE_KEY_Z), (x, SPINE), SPINE_KEY_Z)
+    return t
+
+
+def ghosts():
     out = []
-    for key, (cx, cy, rot, names) in POCKETS.items():
-        h = Z_LID - (pocket_floor(key) + stack_height(key)) - PAD_GAP
-        spots = [(cx, cy - 35), (cx, cy + 35)] if key == "voyager" else [(cx, cy)]
-        if h >= 1.0 and key not in SHELF:
-            out += [tube(9, px, py, Z_LID - h, Z_LID + 0.1) for px, py in spots if x0 + 10 < px < x1 - 10]
+    for name, x, y, turn, stack in POCKETS:
+        z = seat_z(stack)
+        for item in stack:
+            if item != "MAT":
+                g = kit.ghost(item).rotate([0, 0, 90 if turn else 0]).translate([x, y, z])
+                out.append((item, g))
+            z += height(item)
     return out
 
-def build_lid():
-    prism = Manifold.extrude(OUTLINE, HEIGHT + 10)
-    fx0, fx1, bx0 = FRONT_X + PLATE_GAP, MID_X - PLATE_GAP, MID_X + PLATE_GAP
-    front = box(fx0, fx1, 0, WIDTH, Z_LID, HEIGHT) + union(pads(fx0, fx1))
-    front += union([knuckle(FRONT_X, +1, *s) for i, s in enumerate(FRONT_SEGS) if i % 2 == 1])
-    front += union([knuckle(MID_X, -1, *s) for i, s in enumerate(MID_SEGS) if i % 2 == 0])
-    for y in HOOK_Y:                                                     # quarter-turn slots and the recess the hook nests in
-        x = FRONT_X + HOOK_S
-        front -= box(x - SLOT[0] / 2, x + SLOT[0] / 2, y - SLOT[1] / 2, y + SLOT[1] / 2, Z_LID - 1, HEIGHT + 1)
-        front -= box(x - 7.2, x + 7.2, y - HOOK_T / 2 - 0.2, y + HOOK_T / 2 + 0.2, HEIGHT - RECESS, HEIGHT + 1)
-    front -= rod(PIN, FRONT_X, AXIS_Z, -1, WIDTH + 1) + rod(PIN, MID_X, AXIS_Z, -1, WIDTH + 1)
-    back = box(bx0, BAR_X, 0, WIDTH, Z_LID, HEIGHT) + union(pads(bx0, BAR_X))
-    back += union([knuckle(MID_X, +1, *s) for i, s in enumerate(MID_SEGS) if i % 2 == 1])
-    for y in CLIP_Y:                                                     # windows where the clips reach the bare bar
-        back -= box(BAR_X - CLIP_R - 0.6, BAR_X + 1, y - CLIP_W / 2 - 1, y + CLIP_W / 2 + 1, 0, HEIGHT + 1)
-    back += rod(BARREL, BAR_X, AXIS_Z, 0.5, WIDTH - 0.5)
-    back -= rod(PIN, MID_X, AXIS_Z, -1, WIDTH + 1)
-    return front ^ prism, back ^ prism
 
-# --- Small parts ---------------------------------------------------------------------------------
-def build_hook():
-    """Quarter-turn hook, profile on the bed. x = along the panel (0 at the neck), y = out of the panel face."""
-    r = lambda x0, x1, y0, y1: CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
-    under = LID + 1.2                                                    # the foot clears the panel underside by RECESS + 0.2
-    lap = kit.size("macbook")[2]
-    prof = (r(-8, 8, -under - 3.5, -under) + r(-2.5, 2.5, -under - 0.1, -RECESS + 0.1) + r(-7, 7, -RECESS, 0.01)
-            + r(-7, 3, 0, lap + 0.8) + r(-7, 8, lap + 0.8, lap + 3.8))
-    prof = prof.offset(-0.8, __import__("manifold3d").JoinType.Round, 2.0, 24).offset(0.8, __import__("manifold3d").JoinType.Round, 2.0, 24)
-    return Manifold.extrude(prof, HOOK_T).translate([0, LID + 1.2 + 3.5, 0])
+def scene(parts, colour, gloss=0.25):
+    return [(kit.to_mesh(p), colour, gloss) for p in parts]
 
-HOOK_Y0 = LID + 1.2 + 3.5                                                # profile y of the panel face, in print coordinates
-def hook_on_lid(hook, y):
-    """Place a printed hook into its slot on the CLOSED lid; the lid's pose transform then carries it."""
-    return hook.translate([0, -HOOK_Y0, -HOOK_T / 2]).rotate([90, 0, 0]).translate([FRONT_X + HOOK_S, y, HEIGHT])
 
-def build_clip():
-    """TPU C-clip, profile on the bed: x along the case, y up. Origin at the bar axis."""
-    ring = CrossSection.circle(CLIP_R, 48) - CrossSection.circle(BARREL + 0.05, 48)
-    ring -= CrossSection.square([4.6, 10]).translate([-2.3, 0])
-    ring = ring ^ CrossSection.square([20, 14.9]).translate([-10, -12])
-    foot = CrossSection.square([2 * CLIP_R, 8.6]).translate([-CLIP_R, -12])
-    return Manifold.extrude(ring + foot, CLIP_W).translate([CLIP_R, 12, 0])
+def main():
+    trays = build_trays()
+    lids = {"plank-a": lid(LID_A, LID_W[0]), "plank-b": lid(LID_A, LID_W[1]), "strut-a": lid(LID_B, LID_W[0], False), "strut-b": lid(LID_B, LID_W[1], False)}
+    mat_name, mx, my = POCKETS[0][0], POCKETS[0][1], POCKETS[0][2]
+    mat = Manifold.extrude(outline("voyager_half", False, 0.0), MAT)
 
-def clip_in_tray(clip, y):
-    return clip.translate([-CLIP_R, -12, -CLIP_W / 2]).rotate([90, 0, 0]).translate([BAR_X, y, AXIS_Z])
+    # Print orientation: trays as built (floor down), moved to the origin; lids as built.
+    printed = {}
+    for k, m in trays.items():
+        lo = m.bounding_box()[:3]
+        printed["tray-" + k] = (m.translate([-lo[0], -lo[1], -lo[2]]), "PETG", "floor")
+    for k, m in lids.items():
+        printed[k] = (m, "PETG", "outer face")
+    printed["feltro"] = (mat, "TPU", "either face")
+    assert LENGTH <= BAG[0] and DEPTH <= BAG[1] and Z_TOP <= BAG[2], "closed case does not fit the bag"
+    print("Leggio  closed %.1f x %.1f x %.1f mm   tilt %.1f deg   seam slot x %.1f..%.1f   strut stands on nubs at z %.1f" % (
+        LENGTH, DEPTH, Z_TOP, TILT_DEG, SLOT[0], SLOT[1], KEY_TOP))
+    facts = {"name": "Leggio", "closed_mm": [LENGTH, round(DEPTH, 1), round(Z_TOP, 1)], "parts": []}
+    for label, (m, material, face) in printed.items():
+        f = kit.check_part("leggio-" + label, m, material)
+        f.update({"bed_face": face, "supports": "none"})
+        facts["parts"].append(f)
+        kit.to_mesh(m).export(os.path.join(HERE, "leggio-%s.stl" % label))
 
-def build_sheet():
-    x, y, _ = kit.size("voyager_half")
-    cs = kit.rounded_rect(x, y, kit.DEVICES["voyager_half"]["corner_radius"]) - CrossSection.circle(9, 48).translate([0, -y / 2 + 16])
-    return Manifold.extrude(cs, INTERLEAF)
+    # Poses
+    closed_lids = [lid_closed(lids["plank-a"], 0, False), lid_closed(lids["strut-a"], 0, True),
+                   lid_closed(lids["plank-b"], 1, False), lid_closed(lids["strut-b"], 1, True)]
+    mat_closed = mat.translate([mx, my, seat_z(POCKETS[0][4]) + kit.size("voyager_half")[2]])
+    base = sum(trays.values(), Manifold())
+    case = base + sum(closed_lids, Manifold()) + mat_closed
+    gear = ghosts()
+    planks = [plank_pose(lids["plank-a"], 0), plank_pose(lids["plank-b"], 1)]
+    struts = [strut_pose(lids["strut-a"], 0), strut_pose(lids["strut-b"], 1)]
+    mac = mac_pose()
 
-# --- Build, check ----------------------------------------------------------------------------------
-print("Leggio: rack notches at x = %s for tilts %s" % ([round(n, 1) for n in NOTCHES], list(TILTS)))
-tray_a, tray_b = build_tray()
-lid_front, lid_back = build_lid()
-hook, clip, sheet = build_hook(), build_clip(), build_sheet()
+    names = list(trays)
+    clash = {
+        "devices_vs_closed_case_max": max(kit.clash(g, case) for _, g in gear),
+        "devices_vs_each_other_max": max(kit.clash(a[1], b[1]) for i, a in enumerate(gear) for b in gear[i + 1:]),
+        "lids_vs_base_closed": sum(kit.clash(l, base) for l in closed_lids),
+        "lids_vs_each_other_closed": sum(kit.clash(a, b) for i, a in enumerate(closed_lids) for b in closed_lids[i + 1:]),
+        "mat_vs_base_and_lids": kit.clash(mat_closed, base) + sum(kit.clash(mat_closed, l) for l in closed_lids),
+        "tray_vs_tray": sum(kit.clash(trays[a], trays[b]) for i, a in enumerate(names) for b in names[i + 1:]),
+        "macbook_vs_stand": kit.clash(mac, base) + sum(kit.clash(mac, p) for p in planks + struts),
+        "planks_vs_base": sum(kit.clash(p, base) for p in planks),
+        "struts_vs_base": sum(kit.clash(s, base) for s in struts),
+        "planks_vs_struts": sum(kit.clash(p, s) for p in planks for s in struts),
+    }
+    for n, g in gear:
+        if kit.clash(g, case) > 0.01:
+            print("  device clash: %s %.1f mm3 (base %.1f)" % (n, kit.clash(g, case), kit.clash(g, base)))
+    for k, v in clash.items():
+        print("clash %-28s %8.2f mm3  %s" % (k, v, "OK" if v < 0.01 else "FAIL"))
 
-def bed(m, flip=False):
-    """Put a part on the bed: lids are printed outside-face down."""
-    if flip:
-        m = m.rotate([180, 0, 0])
-    lo = m.bounding_box()[:3]
-    return m.translate([-lo[0], -lo[1], -lo[2]])
+    # Stand numbers
+    mac_x, mac_y, mac_z = kit.size("macbook"); mac_n = kit.DEVICES["macbook"]["grams"] / 1000 * 9.81
+    rear_low = MAC0 + mac_y * T_; hinge = rear_low + mac_z * N_
+    com = MAC0 + (mac_y / 2 + 20.0) * T_ + mac_z / 2 * N_                      # screen open: 20 mm behind the footprint centre
+    plank_end = P_LOW + LID_A * T_ + T_LID * N_                                # last point of the bed under the laptop
+    base_x = (END, LENGTH)
+    petg = sum(f["solid_grams"] for f in facts["parts"] if f["material"] == "PETG")
+    case_n = petg / 1000 * 9.81
+    push_z = hinge[1] + 215.0
+    rock = mac_n * (plank_end[0] - com[0]) / (push_z - plank_end[1])           # laptop rocks back over the plank ends
+    tip = (mac_n * (base_x[1] - com[0]) + case_n * (base_x[1] - LENGTH / 2)) / push_z   # whole stand over its rear edge
+    slide = 0.3 * (mac_n + case_n)
+    stand = {"tilt_deg": TILT_DEG, "front_edge_lift_mm": round(MAC0[1], 1), "rear_edge_lift_mm": round(rear_low[1], 1),
+             "hinge_line_height_mm": round(hinge[1], 1), "com_x_mm": round(com[0], 1),
+             "margin_com_to_rear_of_bed_mm": round(plank_end[0] - com[0], 1), "margin_com_to_front_of_base_mm": round(com[0] - base_x[0], 1),
+             "margin_com_to_rear_of_base_mm": round(base_x[1] - com[0], 1), "margin_sideways_mm": round(DEPTH / 2, 1),
+             "push_to_rock_laptop_off_bed_N": round(rock, 2), "push_to_tip_whole_stand_N": round(tip, 2),
+             "push_to_slide_on_desk_mu0.3_N": round(slide, 2), "bed_supports_laptop_from_to_mm": [PLANK_START, round(PLANK_START + LID_A, 1)],
+             "strut_height_mm": round(LID_B, 1), "seam_key_top_z_mm": round(KEY_TOP, 1)}
+    print("solid PETG %d g, TPU %d g" % (petg, sum(f["solid_grams"] for f in facts["parts"] if f["material"] == "TPU")))
+    for k, v in stand.items():
+        print("stand %-34s %s" % (k, v))
+    facts.update({"stand": stand, "clash_mm3": {k: round(v, 3) for k, v in clash.items()},
+                  "solid_grams_petg": petg, "solid_grams_tpu": sum(f["solid_grams"] for f in facts["parts"] if f["material"] == "TPU"),
+                  "estimated_print_grams": round(sum(f["solid_grams"] * (0.9 if "tray" in f["part"] else 0.75 if f["material"] == "PETG" else 1.0) for f in facts["parts"])),
+                  "bag_mm": list(BAG), "fits_bag": True, "charger_mm": list(kit.size("charger")),
+                  "all_parts_fit_bed": all(f["fits_bed"] for f in facts["parts"]), "all_clashes_zero": all(v < 0.01 for v in clash.values())})
+    json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
 
-PRINT = {  # name: (solid in print orientation, material, bed face, count, supports note)
-    "tray-a":    (bed(tray_a), "PETG", "floor", 1, "none"),
-    "tray-b":    (bed(tray_b), "PETG", "floor", 1, "none"),
-    "lid-front": (bed(lid_front, True), "PETG", "outside face", 1, "none"),
-    "lid-back":  (bed(lid_back, True), "PETG", "outside face", 1, "none; the round foot bar starts tangent to the bed"),
-    "hook":      (hook, "PETG", "side (profile on the bed)", 2, "none"),
-    "clip":      (clip, "TPU", "side (profile on the bed)", 2, "none"),
-    "sheet":     (sheet, "TPU", "flat", 1, "none"),
-}
-facts = {"name": "Leggio", "slug": NAME, "closed_size_mm": [LENGTH, WIDTH, HEIGHT], "parts": []}
-total_solid = total_est = 0.0
-grams = {}
-for label, (m, material, face, count, supports) in PRINT.items():
-    f = kit.check_part(label, m, material)
-    shell = m.surface_area() * 1.5 / 1000                               # cm3 in perimeters and skins
-    est = (min(f["solid_cm3"], shell) + 0.15 * max(f["solid_cm3"] - shell, 0)) * kit.DENSITY[material]
-    f.update(bed_face=face, count=count, supports=supports, estimated_grams_15pct_infill=round(est))
-    grams[label] = est
-    total_solid += f["solid_grams"] * count; total_est += est * count
-    facts["parts"].append(f)
-    kit.to_mesh(m).export(os.path.join(HERE, "%s-%s.stl" % (NAME, label)))
-facts["weight_g"] = {"solid_upper_bound": round(total_solid), "estimated_at_15pct_infill": round(total_est)}
-print("printed weight: <= %d g solid, about %d g at 15%% infill" % (total_solid, total_est))
-
-# --- Poses ---------------------------------------------------------------------------------------
-sx, sy = hook_stow_xy()
-stowed = [hook.translate([-0.0, 0, 0]).rotate([0, 0, 90]).translate([sx + HOOK_Y0 - 5.2 + 0.0, sy - 0.0, HOOK_STOW_Z + 0.1 + i * HOOK_T]) for i in (0, 1)]
-stowed = [s.translate([sx - (s.bounding_box()[0] + s.bounding_box()[3]) / 2, sy - (s.bounding_box()[1] + s.bounding_box()[4]) / 2, 0]) for s in stowed]
-clips = [clip_in_tray(clip, y) for y in CLIP_Y]
-v = POCKETS["voyager"]
-sheet_in = sheet.rotate([0, 0, 90]).translate([v[0], v[1], FLOOR + kit.size("voyager_half")[2] + 0.1])
-
-def devices():
-    out = []
-    for key, (cx, cy, rot, names) in POCKETS.items():
-        z = pocket_floor(key) + 0.05
-        for i, n in enumerate(names):
-            g = kit.ghost(n)
-            g = g.rotate([0, 0, 90]) if rot else g
-            if key == "ball":
-                z = pocket_floor(key) + FIT
-            out.append((n, g.translate([cx, cy, z])))
-            z += kit.size(n)[2] + (INTERLEAF + 0.2 if key == "voyager" else 0.0)
-    return out
-
-DEV = devices()
-closed = {"tray-a": tray_a, "tray-b": tray_b, "lid-front": lid_front, "lid-back": lid_back, "hook-1": stowed[0], "hook-2": stowed[1],
-          "clip-1": clips[0], "clip-2": clips[1], "sheet": sheet_in}
-
-def stand_pose(tilt):
-    apex, seat, strut = lectern(tilt)
-    f = lambda m: swing(m, tilt, FRONT_X, AXIS_Z)
-    back = swing(lid_back, strut, MID_X, AXIS_Z).translate([apex[0] - MID_X, 0, apex[1] - AXIS_Z])
-    hooks = [f(hook_on_lid(hook, y)) for y in HOOK_Y]
-    mx, my, mz = kit.size("macbook")
-    s0 = HOOK_S + 3.0 + 0.3                                             # laptop front edge, measured up the panel from the hinge
-    mac = f(kit.ghost("macbook").rotate([0, 0, 0]).translate([FRONT_X + s0 + my / 2, WIDTH / 2, HEIGHT + 0.3]).translate([0, 0, 0])
-            if False else kit.ghost("macbook").rotate([0, 0, 90]).translate([FRONT_X + s0 + my / 2, WIDTH / 2, HEIGHT + 0.3]))
-    parts = {"tray-a": tray_a, "tray-b": tray_b, "lid-front": f(lid_front), "lid-back": back, "hook-1": hooks[0], "hook-2": hooks[1],
-             "clip-1": clips[0], "clip-2": clips[1]}
-    t = np.radians(tilt)
-    rear_under = AXIS_Z + (s0 + my) * np.sin(t) + BARREL * np.cos(t)
-    front_under = AXIS_Z + s0 * np.sin(t) + BARREL * np.cos(t)
-    geo = {"tilt_deg": tilt, "rear_edge_lift_mm": round(rear_under, 1), "front_edge_lift_mm": round(front_under, 1),
-           "hinge_line_height_mm": round(rear_under + HINGE_UP * np.cos(t), 1), "notch_x_mm": round(float(seat[0]), 1),
-           "strut_deg_from_desk": round(-strut, 1), "laptop_overhang_past_apex_mm": round(s0 + my - L1 - BARREL, 1)}
-    return parts, mac, geo, s0
-
-open_deg = 180.0 + np.degrees(np.arcsin((AXIS_Z - BARREL) / (BAR_X + BARREL - FRONT_X)))
-opened = {"tray-a": tray_a, "tray-b": tray_b, "lid-front": swing(lid_front, open_deg, FRONT_X, AXIS_Z),
-          "lid-back": swing(lid_back, open_deg, FRONT_X, AXIS_Z), "hook-1": stowed[0], "hook-2": stowed[1], "clip-1": clips[0], "clip-2": clips[1], "sheet": sheet_in}
-
-# --- Clash checks ---------------------------------------------------------------------------------
-def pairs(parts):
-    return {"%s/%s" % (a, b): round(kit.clash(parts[a], parts[b]), 2) for a, b in itertools.combinations(parts, 2)}
-
-case = union(closed.values())
-dev_clash = {}
-for n, g in DEV:
-    dev_clash[n] = round(dev_clash.get(n, 0.0) + kit.clash(g, case), 2)
-dev_dev = sum(kit.clash(a, b) for (_, a), (_, b) in itertools.combinations(DEV, 2))
-closed_pairs = pairs(closed)
-open_pairs = pairs(opened)
-print("(a) devices vs closed case, mm3: worst %.2f  %s" % (max(dev_clash.values()), dev_clash))
-print("    devices vs each other: %.2f mm3" % dev_dev)
-print("(b) closed case parts vs each other: worst %.2f mm3 over %d pairs" % (max(closed_pairs.values()), len(closed_pairs)))
-print("    opened (lid swung %.1f deg) parts vs each other: worst %.2f mm3" % (open_deg, max(open_pairs.values())))
-stand_facts = []
-for tilt in TILTS:
-    parts, mac, geo, s0 = stand_pose(tilt)
-    geo["macbook_clash_mm3"] = round(sum(kit.clash(p, mac) for p in parts.values()), 2)
-    geo["parts_clash_mm3"] = round(max(pairs(parts).values()), 2)
-    stand_facts.append(geo)
-    print("(c) stand %2.0f deg: rear edge %.0f mm, hinge line %.0f mm, MacBook clash %.2f mm3, parts clash %.2f mm3" % (
-        tilt, geo["rear_edge_lift_mm"], geo["hinge_line_height_mm"], geo["macbook_clash_mm3"], geo["parts_clash_mm3"]))
-
-# --- Tipping (drawn tilt), no ballast assumed: the printed parts at their ESTIMATED weight only ------
-def tipping(tilt, ballast=()):
-    parts, mac, geo, s0 = stand_pose(tilt)
-    t = np.radians(tilt); my = kit.size("macbook")[1]
-    s_cm = s0 + my / 2 + 20.0                                           # brief: 20 mm behind the footprint centre, screen open
-    n_cm = BARREL + kit.size("macbook")[2] / 2
-    loads = [(kit.DEVICES["macbook"]["grams"], FRONT_X + s_cm * np.cos(t) - n_cm * np.sin(t), WIDTH / 2)]
-    for k, m in parts.items():
-        label = k.rsplit("-", 1)[0] if k[-1].isdigit() else k
-        c = kit.to_mesh(m).center_mass
-        loads.append((grams[label], c[0], c[1]))
-    for key in ballast:
-        loads.append((sum(kit.DEVICES[n]["grams"] for n in POCKETS[key][3]), POCKETS[key][0], POCKETS[key][1]))
-    w = np.array([l[0] for l in loads]) * 9.81e-3
-    x = np.array([l[1] for l in loads]); y = np.array([l[2] for l in loads])
-    push_z = geo["hinge_line_height_mm"] + SCREEN                       # screen taken upright: the worst lever
-    lap = loads[0]
-    return {"laptop_cm_xy_mm": [round(lap[1], 1), round(lap[2], 1)],
-            "cm_margin_mm": {"front": round(lap[1], 1), "rear": round(LENGTH - lap[1], 1), "left": round(lap[2], 1), "right": round(WIDTH - lap[2], 1)},
-            "push_height_mm": round(push_z, 1),
-            "tip_force_N": {"backward_push": round(float((w * (LENGTH - x)).sum() / push_z), 1), "forward_pull": round(float((w * x).sum() / push_z), 1),
-                            "sideways": round(float(min((w * y).sum(), (w * (WIDTH - y)).sum()) / push_z), 1)},
-            "hook_pull_at_8N_push_N": round(float((8.0 * (SCREEN + 25) - lap[0] * 9.81e-3 * ((L1 + BARREL - s_cm) * np.cos(t) - n_cm * np.sin(t))) / (L1 + BARREL - s0)), 1),
-            "laptop_alone_lifts_off_at_N": round(float(lap[0] * 9.81e-3 * ((L1 + BARREL - s_cm) * np.cos(t) - n_cm * np.sin(t)) / (SCREEN + 25)), 1)}
-
-tip = {"%d" % t: tipping(t) for t in TILTS}
-tip_ballast = tipping(TILT, ballast=("charger", "cord"))
-for t in TILTS:
-    k = tip["%d" % t]
-    print("tipping %2.0f deg: CoM margins %s mm; tips at %.1f N pushed back, %.1f N pulled forward, %.1f N sideways (push at %.0f mm)" % (
-        t, k["cm_margin_mm"], k["tip_force_N"]["backward_push"], k["tip_force_N"]["forward_pull"], k["tip_force_N"]["sideways"], k["push_height_mm"]))
-print("   with charger and mains cord left in their pockets (%.0f deg): %s" % (TILT, tip_ballast["tip_force_N"]))
-print("   without the hooks the laptop alone pitches off the panel at %.1f N; at 8 N the two hooks share %.1f N" % (
-    tip["%d" % TILT]["laptop_alone_lifts_off_at_N"], tip["%d" % TILT]["hook_pull_at_8N_push_N"]))
-
-facts.update(stand={"drawn_tilt_deg": TILT, "positions": stand_facts, "assumed_hinge_above_underside_mm": HINGE_UP},
-             tipping={"no_ballast": tip, "drawn_tilt_with_charger_and_cord_in_place": tip_ballast,
-                      "note": "Support footprint is the tray, %g x %g mm. Printed parts counted at estimated (15%% infill) weight. No ballast is relied on." % (LENGTH, WIDTH)},
-             clash_mm3={"devices_vs_closed_case": dev_clash, "devices_vs_each_other": round(dev_dev, 2), "closed_parts_worst_pair": max(closed_pairs.values()),
-                        "opened_parts_worst_pair": max(open_pairs.values()), "closed_pairs": {k: v for k, v in closed_pairs.items() if v > 0}},
-             pockets={k: {"holds": p[3], "centre": [round(p[0], 1), round(p[1], 1)], "floor_z": round(pocket_floor(k), 1)} for k, p in POCKETS.items()},
-             hardware="1.75 mm filament pins: front hinge 194 mm, lid fold 202 mm, tray joint lock 210 mm")
-json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
-
-# --- Sheet ------------------------------------------------------------------------------------------
-if "--no-render" not in sys.argv:
-    COL = {"clip-1": render.TPU, "clip-2": render.TPU, "sheet": render.TPU}
-    scene = lambda parts: [(kit.to_mesh(m), COL.get(k, render.PETG), 0.25) for k, m in parts.items()]
-    gear = [(kit.to_mesh(g), render.ACCENT if n == "ball" else render.DEVICE, 0.5 if n == "ball" else 0.15) for n, g in DEV]
-    parts40, mac40, _, _ = stand_pose(TILT)
-    stand = scene(parts40) + [(kit.to_mesh(mac40), render.ALUMINIUM, 0.35)]
+    if "--no-render" in sys.argv:
+        return
+    P, T, D, A = render.PETG, render.TPU, render.DEVICE, render.ACCENT
+    gear_scene = [(kit.to_mesh(g), A if n == "ball" else D, 0.35) for n, g in gear] + scene([mat_closed], T)
+    packed = scene(trays.values(), P) + gear_scene
+    stand_scene = scene(list(trays.values()) + planks + struts, P) + scene([mac], render.ALUMINIUM, 0.5)
     layout, x = [], 0.0
-    for row, labels in enumerate((("tray-a", "tray-b"), ("lid-front", "lid-back", "sheet"), ("hook", "hook", "clip", "clip"))):
-        x = 0.0
-        for label in labels:
-            m, material = PRINT[label][0], PRINT[label][1]
-            ex = m.bounding_box()
-            layout.append((kit.to_mesh(m.translate([x, -row * 225.0 if row < 2 else -2 * 225.0 + 150, 0])), render.TPU if material == "TPU" else render.PETG, 0.25))
-            x += ex[3] - ex[0] + 15
-    g = stand_facts[TILTS.index(TILT)]
-    render.sheet(os.path.join(HERE, NAME + ".png"),
-                 "Leggio - the lid folds into a lectern on the case: hinge line %.0f mm up at %.0f deg, %g x %g x %g closed" % (g["hinge_line_height_mm"], TILT, LENGTH, WIDTH, HEIGHT),
-                 [("Closed, as it goes in the bag", scene(closed), -60, 28),
-                  ("Open and packed, from above", scene(opened) + gear, -90, 89.9),
-                  ("Open and packed", scene(opened) + gear, -55, 38),
-                  ("Lectern with the MacBook Pro 14", stand, -128, 20),
-                  ("Lectern from the side: rack at %s deg" % "/".join("%d" % t for t in TILTS), stand, -90, 0),
-                  ("Printed parts, as they lie on the bed", layout, -70, 50)], pixel=0.45)
-print("done")
+    row_y = {"tray": 0.0, "plank": 190.0, "strut": 190.0, "feltro": 370.0}
+    cursor = {0.0: 0.0, 190.0: 0.0, 370.0: 0.0}
+    for label, (m, material, _) in printed.items():
+        y = row_y[label.split("-")[0]]
+        lo = m.bounding_box()
+        layout += scene([m.translate([cursor[y] - lo[0], y - lo[1], 0])], T if material == "TPU" else P)
+        cursor[y] += lo[3] - lo[0] + 14
+    panels = [
+        ("Closed: %.0f x %.0f x %.1f mm" % (LENGTH, DEPTH, Z_TOP), scene(list(trays.values()) + closed_lids, P), -62, 30),
+        ("Open and packed, from above", packed, -90, 89.9),
+        ("Open and packed", packed, -62, 38),
+        ("Stand: %.0f deg, hinge line %.0f mm up" % (TILT_DEG, hinge[1]), stand_scene, -38, 15),
+        ("Stand from the side (user at left)", stand_scene, -90, 0.5),
+        ("Nine parts in print orientation", layout, -70, 42),
+    ]
+    render.sheet(os.path.join(HERE, "leggio.png"), "Leggio: four trays, four sliding lids; the lids plug in as planks and struts", panels)
+
+
+if __name__ == "__main__":
+    main()

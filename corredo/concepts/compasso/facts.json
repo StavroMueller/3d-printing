@@ -1,0 +1,489 @@
+{
+ "name": "Compasso",
+ "slug": "compasso",
+ "closed_size_mm": [
+  345.0,
+  245.0,
+  43.0
+ ],
+ "bag_mm": [
+  345.0,
+  245.0,
+  43.0
+ ],
+ "parts": [
+  {
+   "part": "tray-fl",
+   "material": "PETG",
+   "extents": [
+    156.0,
+    146.8,
+    43.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22149,
+   "unsupported_overhang_mm2": 407,
+   "solid_cm3": 98.6,
+   "solid_grams": 125,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 125
+  },
+  {
+   "part": "tray-fr",
+   "material": "PETG",
+   "extents": [
+    156.0,
+    102.2,
+    43.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 14087,
+   "unsupported_overhang_mm2": 434,
+   "solid_cm3": 165.9,
+   "solid_grams": 211,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 211
+  },
+  {
+   "part": "tray-rl",
+   "material": "PETG",
+   "extents": [
+    193.0,
+    146.8,
+    38.8
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 26053,
+   "unsupported_overhang_mm2": 436,
+   "solid_cm3": 140.2,
+   "solid_grams": 178,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 178
+  },
+  {
+   "part": "tray-rr",
+   "material": "PETG",
+   "extents": [
+    193.0,
+    102.2,
+    38.8
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 17391,
+   "unsupported_overhang_mm2": 610,
+   "solid_cm3": 104.4,
+   "solid_grams": 133,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 133
+  },
+  {
+   "part": "lid-front-l",
+   "material": "PETG",
+   "extents": [
+    196.0,
+    122.3,
+    8.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22503,
+   "unsupported_overhang_mm2": 214,
+   "solid_cm3": 98.0,
+   "solid_grams": 124,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels and the foot bar start tangent to the bed",
+   "estimated_grams": 74
+  },
+  {
+   "part": "lid-front-r",
+   "material": "PETG",
+   "extents": [
+    196.0,
+    126.7,
+    11.3
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22851,
+   "unsupported_overhang_mm2": 215,
+   "solid_cm3": 99.3,
+   "solid_grams": 126,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels and the foot bar start tangent to the bed",
+   "estimated_grams": 76
+  },
+  {
+   "part": "lid-back-l",
+   "material": "PETG",
+   "extents": [
+    154.0,
+    122.3,
+    11.3
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 17682,
+   "unsupported_overhang_mm2": 274,
+   "solid_cm3": 66.5,
+   "solid_grams": 85,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels and the foot bar start tangent to the bed",
+   "estimated_grams": 51
+  },
+  {
+   "part": "lid-back-r",
+   "material": "PETG",
+   "extents": [
+    154.0,
+    126.7,
+    6.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 18022,
+   "unsupported_overhang_mm2": 275,
+   "solid_cm3": 48.0,
+   "solid_grams": 61,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels and the foot bar start tangent to the bed",
+   "estimated_grams": 37
+  },
+  {
+   "part": "hook",
+   "material": "PETG",
+   "extents": [
+    16.0,
+    28.2,
+    6.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 295,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 1.8,
+   "solid_grams": 2,
+   "pieces": 1,
+   "bed_face": "side (profile on the bed)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 2
+  },
+  {
+   "part": "clip",
+   "material": "TPU",
+   "extents": [
+    8.0,
+    14.9,
+    12.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 83,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 1.0,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "side (profile on the bed)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 1
+  },
+  {
+   "part": "sheet",
+   "material": "TPU",
+   "extents": [
+    140.0,
+    145.0,
+    1.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 19991,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 20.0,
+   "solid_grams": 24,
+   "pieces": 1,
+   "bed_face": "flat",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 24
+  }
+ ],
+ "weight_g": {
+  "solid_upper_bound": 1073,
+  "estimated_lids_as_sandwich": 915
+ },
+ "stand": {
+  "drawn_tilt_deg": 40.0,
+  "positions": [
+   {
+    "tilt_deg": 36.0,
+    "rear_edge_lift_mm": 182.6,
+    "front_edge_lift_mm": 52.6,
+    "hinge_line_height_mm": 191.5,
+    "notch_x_mm": 251.8,
+    "strut_deg_from_desk": 50.0,
+    "laptop_overhang_past_apex_mm": 45.5,
+    "macbook_clash_mm3": 0.0,
+    "parts_clash_mm3": 0.0
+   },
+   {
+    "tilt_deg": 40.0,
+    "rear_edge_lift_mm": 195.6,
+    "front_edge_lift_mm": 53.4,
+    "hinge_line_height_mm": 204.0,
+    "notch_x_mm": 229.6,
+    "strut_deg_from_desk": 56.8,
+    "laptop_overhang_past_apex_mm": 45.5,
+    "macbook_clash_mm3": 0.0,
+    "parts_clash_mm3": 0.01
+   },
+   {
+    "tilt_deg": 44.0,
+    "rear_edge_lift_mm": 207.8,
+    "front_edge_lift_mm": 54.2,
+    "hinge_line_height_mm": 215.7,
+    "notch_x_mm": 203.2,
+    "strut_deg_from_desk": 64.6,
+    "laptop_overhang_past_apex_mm": 45.5,
+    "macbook_clash_mm3": 0.0,
+    "parts_clash_mm3": 0.01
+   }
+  ],
+  "assumed_hinge_above_underside_mm": 11.0
+ },
+ "tipping": {
+  "no_ballast": {
+   "36": {
+    "laptop_cm_xy_mm": [
+     116.3,
+     122.5
+    ],
+    "cm_margin_mm": {
+     "front": 116.3,
+     "rear": 228.7,
+     "left": 122.5,
+     "right": 122.5
+    },
+    "push_height_mm": 406.5,
+    "tip_force_N": {
+     "backward_push": 12.9,
+     "forward_pull": 7.5,
+     "sideways": 7.0
+    },
+    "laptop_alone_pitches_off_at_N": 1.9,
+    "hook_pull_at_8N_push_N": 8.3
+   },
+   "40": {
+    "laptop_cm_xy_mm": [
+     109.4,
+     122.5
+    ],
+    "cm_margin_mm": {
+     "front": 109.4,
+     "rear": 235.6,
+     "left": 122.5,
+     "right": 122.5
+    },
+    "push_height_mm": 419.0,
+    "tip_force_N": {
+     "backward_push": 12.8,
+     "forward_pull": 6.9,
+     "sideways": 6.8
+    },
+    "laptop_alone_pitches_off_at_N": 1.8,
+    "hook_pull_at_8N_push_N": 8.5
+   },
+   "44": {
+    "laptop_cm_xy_mm": [
+     101.9,
+     122.5
+    ],
+    "cm_margin_mm": {
+     "front": 101.9,
+     "rear": 243.1,
+     "left": 122.5,
+     "right": 122.5
+    },
+    "push_height_mm": 430.7,
+    "tip_force_N": {
+     "backward_push": 12.7,
+     "forward_pull": 6.4,
+     "sideways": 6.6
+    },
+    "laptop_alone_pitches_off_at_N": 1.6,
+    "hook_pull_at_8N_push_N": 8.8
+   }
+  },
+  "drawn_tilt_with_cord_and_usb_cables_in_place": {
+   "laptop_cm_xy_mm": [
+    109.4,
+    122.5
+   ],
+   "cm_margin_mm": {
+    "front": 109.4,
+    "rear": 235.6,
+    "left": 122.5,
+    "right": 122.5
+   },
+   "push_height_mm": 419.0,
+   "tip_force_N": {
+    "backward_push": 13.9,
+    "forward_pull": 8.1,
+    "sideways": 7.3
+   },
+   "laptop_alone_pitches_off_at_N": 1.8,
+   "hook_pull_at_8N_push_N": 8.5
+  },
+  "note": "Support footprint is the tray, 345 x 245 mm. Printed parts counted at estimated weight (lids x 0.6). No ballast is relied on."
+ },
+ "clash_mm3": {
+  "devices_vs_closed_case": {
+   "voyager_half": 0.0,
+   "ac_cord": 0.0,
+   "fiio": 0.0,
+   "voyager_legs": 0.0,
+   "trackball": 0.0,
+   "ball": 0.0,
+   "keyboard_cables": 0.0,
+   "iem": 0.0,
+   "usbc_cable": 0.0,
+   "charger": 0.0
+  },
+  "devices_vs_each_other": 0.0,
+  "closed_parts_worst_pair": 0.0,
+  "opened_parts_worst_pair": 0.0,
+  "closed_pairs_over_zero": {}
+ },
+ "pockets": {
+  "voyager": {
+   "holds": [
+    "voyager_half",
+    "voyager_half"
+   ],
+   "centre": [
+    79.0,
+    72.3
+   ],
+   "floor_z": 1.2
+  },
+  "cord": {
+   "holds": [
+    "ac_cord"
+   ],
+   "centre": [
+    91.5,
+    171.8
+   ],
+   "floor_z": 1.2
+  },
+  "fiio": {
+   "holds": [
+    "fiio"
+   ],
+   "centre": [
+    103.6,
+    219.8
+   ],
+   "floor_z": 26.9
+  },
+  "legs": {
+   "holds": [
+    "voyager_legs"
+   ],
+   "centre": [
+    17.6,
+    180.3
+   ],
+   "floor_z": 13.3
+  },
+  "trackball": {
+   "holds": [
+    "trackball"
+   ],
+   "centre": [
+    198.1,
+    43.4
+   ],
+   "floor_z": 1.2
+  },
+  "ball": {
+   "holds": [
+    "ball"
+   ],
+   "centre": [
+    177.6,
+    114.8
+   ],
+   "floor_z": 0.2
+  },
+  "cables_a": {
+   "holds": [
+    "keyboard_cables",
+    "iem"
+   ],
+   "centre": [
+    302.5,
+    37.3
+   ],
+   "floor_z": 1.2
+  },
+  "cables_b": {
+   "holds": [
+    "usbc_cable",
+    "usbc_cable"
+   ],
+   "centre": [
+    282.5,
+    107.3
+   ],
+   "floor_z": 1.2
+  },
+  "cables_c": {
+   "holds": [
+    "usbc_cable",
+    "usbc_cable"
+   ],
+   "centre": [
+    193.5,
+    184.3
+   ],
+   "floor_z": 1.2
+  },
+  "charger": {
+   "holds": [
+    "charger"
+   ],
+   "centre": [
+    284.4,
+    195.6
+   ],
+   "floor_z": 1.2
+  }
+ },
+ "hardware": "1.75 mm filament pins: front hinge and lid fold (about 240 mm each), two tray seam lock pins (245 and 345 mm)"
+}

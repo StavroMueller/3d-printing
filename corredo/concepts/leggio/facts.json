@@ -1,0 +1,220 @@
+{
+ "name": "Leggio",
+ "closed_mm": [
+  345.0,
+  245.0,
+  43.0
+ ],
+ "parts": [
+  {
+   "part": "leggio-tray-fl",
+   "material": "PETG",
+   "extents": [
+    202.3,
+    159.8,
+    43.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 29005,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 137.3,
+   "solid_grams": 174,
+   "pieces": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-tray-rl",
+   "material": "PETG",
+   "extents": [
+    192.5,
+    91.8,
+    43.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 16673,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 114.5,
+   "solid_grams": 145,
+   "pieces": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-tray-fr",
+   "material": "PETG",
+   "extents": [
+    149.1,
+    159.8,
+    43.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 18348,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 111.7,
+   "solid_grams": 142,
+   "pieces": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-tray-rr",
+   "material": "PETG",
+   "extents": [
+    155.7,
+    91.8,
+    43.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 13202,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 85.2,
+   "solid_grams": 108,
+   "pieces": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-plank-a",
+   "material": "PETG",
+   "extents": [
+    208.0,
+    148.4,
+    10.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 30118,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 76.9,
+   "solid_grams": 98,
+   "pieces": 1,
+   "bed_face": "outer face",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-plank-b",
+   "material": "PETG",
+   "extents": [
+    208.0,
+    87.0,
+    10.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 17347,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 44.8,
+   "solid_grams": 57,
+   "pieces": 1,
+   "bed_face": "outer face",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-strut-a",
+   "material": "PETG",
+   "extents": [
+    136.6,
+    148.4,
+    2.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 19579,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 47.7,
+   "solid_grams": 61,
+   "pieces": 1,
+   "bed_face": "outer face",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-strut-b",
+   "material": "PETG",
+   "extents": [
+    136.6,
+    87.0,
+    2.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 11192,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 27.5,
+   "solid_grams": 35,
+   "pieces": 1,
+   "bed_face": "outer face",
+   "supports": "none"
+  },
+  {
+   "part": "leggio-feltro",
+   "material": "TPU",
+   "extents": [
+    140.0,
+    145.0,
+    2.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 20243,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 40.5,
+   "solid_grams": 49,
+   "pieces": 1,
+   "bed_face": "either face",
+   "supports": "none"
+  }
+ ],
+ "stand": {
+  "tilt_deg": 31.0,
+  "front_edge_lift_mm": 32.8,
+  "rear_edge_lift_mm": 146.8,
+  "hinge_line_height_mm": 160.1,
+  "com_x_mm": 118.0,
+  "margin_com_to_rear_of_bed_mm": 81.7,
+  "margin_com_to_front_of_base_mm": 114.6,
+  "margin_com_to_rear_of_base_mm": 227.0,
+  "margin_sideways_mm": 122.5,
+  "push_to_rock_laptop_off_bed_N": 5.44,
+  "push_to_tip_whole_stand_N": 12.9,
+  "push_to_slide_on_desk_mu0.3_N": 6.97,
+  "bed_supports_laptop_from_to_mm": [
+   13.2,
+   221.2
+  ],
+  "strut_height_mm": 136.6,
+  "seam_key_top_z_mm": 4.9
+ },
+ "clash_mm3": {
+  "devices_vs_closed_case_max": 0.0,
+  "devices_vs_each_other_max": 0.0,
+  "lids_vs_base_closed": 0.0,
+  "lids_vs_each_other_closed": 0.0,
+  "mat_vs_base_and_lids": 0.0,
+  "tray_vs_tray": 0.0,
+  "macbook_vs_stand": 0.0,
+  "planks_vs_base": 0.0,
+  "struts_vs_base": 0.0,
+  "planks_vs_struts": 0.0
+ },
+ "solid_grams_petg": 820,
+ "solid_grams_tpu": 49,
+ "estimated_print_grams": 749,
+ "bag_mm": [
+  345.0,
+  245.0,
+  43.0
+ ],
+ "fits_bag": true,
+ "charger_mm": [
+  106.2,
+  92.5,
+  40.2
+ ],
+ "all_parts_fit_bed": true,
+ "all_clashes_zero": true
+}
