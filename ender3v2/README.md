@@ -1,16 +1,18 @@
 # Ender 3 V2 — setup, profiles and everything learned
 
-Notes from tuning an Ender 3 V2 for PETG, Nov–Dec 2026. Files:
+Notes from tuning an Ender 3 V2 for PETG, Nov–Dec 2026. See `AUDIT_LOG.md` for the dated
+history of every change and what it did. Files:
 
-- `gcode/start.gcode`, `gcode/end.gcode` — PrusaSlicer start/end G-code. Loads the saved mesh, never probes.
-- `prusaslicer/Ender3V2_0.6_nozzle_PETG_bundle.ini` — print + filament presets for the 0.6 nozzle (current daily driver).
-- `prusaslicer/Ender3V2_Clear_PETG_bundle.ini` — 0.4 nozzle "as transparent as possible" print + filament presets.
-- `prusaslicer/Inland_PETG+_Transparent_Purple.ini` — 0.4 nozzle PETG+ filament preset.
-- `prusaslicer/Inland_TPU_95A_Transparent_Green.ini` — TPU filament preset.
+- `gcode/start.gcode`, `gcode/end.gcode` — reference copy of the start/end G-code. The copy that
+  actually prints is inside `presets/printer/*.ini`; `make check` lints both.
+- `presets/{printer,print,filament}/` — exact mirror of the PrusaSlicer preset files. `make pull`
+  refreshes it, `make push` sends it back. `presets/ACTIVE.txt` records which were selected.
+- `bundles/*.ini` — importable config bundles (File > Import > Import Config Bundle) for setting
+  up a fresh PrusaSlicer. The `presets/` mirror is newer than these.
+- `printer-state/` — EEPROM dumps from `make snapshot` (optional, needs USB).
 
-Import bundles with File > Import > Import Config Bundle. Do **not** use Import Config on a
-partial `.ini`: it creates a phantom printer preset with a bare `G28` start G-code that ignores
-the mesh. If bed leveling ever shows OFF mid-print, that is why.
+Do **not** use Import Config on a partial `.ini`: it creates a phantom printer preset with a bare
+`G28` start G-code that ignores the mesh. If bed leveling ever shows OFF mid-print, that is why.
 
 ## Hardware
 

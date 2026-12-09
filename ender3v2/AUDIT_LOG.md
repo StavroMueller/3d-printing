@@ -1,0 +1,111 @@
+# Ender 3 V2 audit log
+
+Every change to the printer, firmware settings, slicer presets or workflow, with what it was
+meant to fix, what actually happened, and the lesson. Newest at the bottom. Add an entry with
+`make log` before committing a preset change. If a change is not here, it did not happen.
+
+Format: **date** — change — *why* — **result** — lesson.
+
+---
+
+## 2026-11-09 — Start/end G-code written; mesh loads instead of probing
+- Start G-code: `G28` then `M420 S1`, `M420 V`. End G-code retract/park.
+- *Why:* prints had "weird offsets". `G28` disables leveling in Marlin, so the saved mesh was never used.
+- **Result:** worked once the right printer preset was active (see 11-10).
+- Lesson: Marlin cannot abort on a missing mesh (no conditionals). `M420 V` is the only built-in check.
+
+## 2026-11-09 — Temp tower, Inland PETG+ transparent purple, 0.4 nozzle
+- gaaZolee tower, 220–260 °C. Downloaded pre-sliced G-code contained `M92 E137` and `G29`; both stripped.
+- **Result:** 230 °C print, 235 first layer, bed 80. Owner: "230 is about the right temp."
+- Lesson: never trust a downloaded G-code's header. Check for `M92`, `G29`, `M851` before sending.
+- Feedback: "just tell me which one to download, don't gen your own" — do not generate models when a known-good one exists.
+- Feedback: "you don't have to slice it, it's already gcode" / "don't overcomplicate" — PrusaSlicer has no USB print; microSD is the path.
+
+## 2026-11-10 — Phantom printer preset found; first layer thin front-right
+- Import Config on a partial `.ini` had created a printer preset with bare `G28` start G-code. Bed Leveling was OFF.
+- Fix: switch to the "Modified Gcode" printer preset; delete the phantom.
+- 9x9 mesh had a bogus point (8,8) = -1.37. `M421 I8 J8 Z0.04` + `M500`.
+- Z offset had drifted to -1.65 and crushed layers.
+- **Result:** leveling ON confirmed with `M420 V` during the next print.
+- Lesson: only import presets with Import Config **Bundle**. After any import, open Printer Settings and read the start G-code.
+
+## 2026-11-13 — Scraping, globs on nozzle, dragged strings
+- Owner: "the head drags filament along ... globs of filament that ride up the nozzle ... scraping off as it builds."
+- Tried: retraction tweaks, Z offset, bed temps. Partial help only.
+- **Result:** root cause was wet filament (spool open since June, 35% RH).
+- Lesson: when PETG bubbles, strings and blobs all at once, dry it before touching any setting.
+
+## 2026-11-17 — Capricorn tube, geared extruder, filament dryer
+- Hardware: Capricorn Bowden, geared extruder (E-steps NOT recalibrated), dryer.
+- Dried PETG to ~15% RH. Retraction 6 → 4 mm @ 40.
+- **Result:** bubbling, blobs and rough layers gone. Owner: "it is working great, no need for your checks."
+- Lesson: a geared extruder changes E-steps; this came back as a 120% flow requirement on 11-27.
+- Feedback: once it works, stop running diagnostics unless asked.
+
+## 2026-11-20 — Clear PETG bundle (0.4 nozzle) and TPU preset
+- `0.30mm CLEAR PETG @Ender3V2` + `Inland PETG+ Transparent Purple CLEAR`: 0.3 layers, 100% aligned rectilinear, 245 °C, no fan, overlap 35%, slow. TPU 95A preset.
+- Feedback: "just let me download it through this UI" — deliver files, not instructions to retype.
+- **Result:** not yet evaluated for transparency.
+
+## 2026-11-22 — First purge/first extrusion never sticks
+- Owner: "the first protrusion from the nozzle when it picks up and puts back down never sticks ... it sticks eventually."
+- Tried: priming/wipe changes. "same problem but a little less bad."
+- Lesson: this was a bed-prep and Z-offset symptom, resolved by the 11-23/11-27 work, not by slicer changes.
+
+## 2026-11-23 — Textured glass side: nothing sticks
+- Owner flipped to the textured side. Cleaned with Simple Green, vinegar, alcohol. "Does not stick AT ALL."
+- Bed is Creality carborundum glass, previously used only with PLA.
+- Tried: bed 95 ("seemed to stick a bit"), nozzle closer, 0.7 mm first-layer width for the 0.6 nozzle. No glue stick on hand.
+- **Result:** dish soap + running water, 90 °C first layer, soak, nozzle 0.05–0.1 closer. Smooth side sticks better.
+- Lesson: Simple Green and vinegar leave a surfactant film. Alcohol does not remove it. Soap and water only.
+- Lesson: glass runs 5–10 °C below setpoint. "Filament climbs the nozzle" on this bed = too far from the glass.
+- Owner asked "would a 0.4 nozzle just be better" — no; the fix was width ≥ nozzle and bed prep.
+
+## 2026-11-25 — Paper-set Z offset floats; mesh vs offset confusion
+- Owner: set offset by paper (-1.19), print floats, live-tuned to -1.39, then everything above scrapes.
+- "wait so does the mesh set its own z index?" — no; mesh and Z offset are additive.
+- **Result:** the scrape above the first layer was mesh **fade** (`M420 Z10`): the live offset was being faded out over 10 mm.
+- Fix: `M420 Z0` in the start G-code. Z offset set LIVE on a real first layer, then stored.
+- Lesson: never set Z by paper on this printer. Never leave fade on with a live-tuned offset.
+
+## 2026-11-26 — Perimeters not adhering a few layers up; infill fine
+- Fan was ramping at layer 4. Lowered fan, enabled dynamic fan speeds.
+- Owner, four photos: "This looks so bad." Wispy tops, rough walls. Spool at 15% RH so not moisture.
+- **Result:** volumetric cap 11 → 6 mm³/s (stock hotend) fixed the wispy tops.
+- Lesson: at 0.3 mm layers and 0.65 width the 0.6 nozzle hits the hotend limit at ~30 mm/s; the slicer must cap it.
+
+## 2026-11-27 — Prints "coming out great"; loose Y belt
+- Owner found the Y belt lying slack on the rail and tightened it.
+- **Result:** wavy walls and perimeter misses gone.
+- Owner: prints better at ~120% screen flow. E-steps on the geared extruder ~17% low.
+- Proposed `M92 E112` + `M500`. Owner: "I'm not gonna do that proper fix, too much." Quick fix via screen offered. **Not confirmed applied.**
+- Lesson: check belts before blaming the slicer for wall quality.
+
+## 2026-12-01 — Infill not bonding to walls
+- Infill/perimeters overlap was 25%. → 40%.
+- Live preset check 12-09 confirms 40% is in `0.30mm PETG 0.6 nozzle @Ender3V2 V2`.
+
+## 2026-12-02 — Top layer ridged, "lines too far apart" (photo)
+- Top pattern was Archimedean chords; top solid layers 3.
+- → Monotonic, 5 top layers, top speed 20–25. Flow checked first (lean flow is the primary cause).
+- Live preset 12-09: monotonic, 5 layers, top speed 25. Multiplier set to 1.00.
+
+## 2026-12-03 — Lighter/matte band on transparent wall (photo)
+- Diagnosis: fan/speed change (layer-time slowdown + overhang fan) → more opaque band.
+- Advice: lock min fan = max fan, slowdown threshold 5 s, disable dynamic overhang fan.
+- Live preset 12-09: owner instead set fan 20–30, dynamic fan ON at 80/60/35/20, slowdown 15 s. Colour bands will persist with those values; accepted trade-off for overhangs.
+
+## 2026-12-06 — Layer height for final prints
+- Keep 0.3 for working prints. 0.2 on the 0.6 nozzle for cosmetic; variable layer height (L key, Adaptive + Smooth) for domes.
+- Lesson: layer height does not fix top-surface ridges.
+
+## 2026-12-08 — Outer walls not fusing to each other or the infill
+- Still open. Plan: 250 °C, fan max 25, perimeters 30/25, infill 35, multiplier 1.00, confirm volumetric 6 is in the *filament* preset, reseat the Bowden tube in the heat break.
+- Live preset 12-09: temp 240/245, fan 20–30, perimeter 40/25, infill 50. The 250/25 test has not been run yet.
+
+## 2026-12-09 — Repo becomes home base; drift found
+- Moved gcode, bundles and notes into `~/git/3d-printing/ender3v2`. Added this log and `tools/printlab.py`.
+- **Drift found by the first `make check`:** both live printer presets still had `M420 Z10` (fade ON). The repo `start.gcode` had `Z0` since 11-25, but the fix never made it into the PrusaSlicer printer preset. Every print since 11-25 ran with fade on. Fixed in the repo copy and pushed to PrusaSlicer the same day (`make push`, app was closed). Next print is the first with fade actually off.
+- Lesson: the slicer's printer preset is the source of truth for start G-code, not a file in a repo. Hence `make check` runs before every commit and diffs live presets against the repo.
+- Live filament preset has `filament_max_volumetric_speed = 11`; the 6 cap lives in the print preset. PrusaSlicer uses the lower of the two, so it is effective, but the check flags the filament value so it does not get lost if the print preset changes.
+- Feedback: "the USB snapshot steps should be optional, it won't always be plugged in" — `make snapshot` is a separate target, never part of `check` or the commit hook, and exits 0 with "skipped" when the port is absent.

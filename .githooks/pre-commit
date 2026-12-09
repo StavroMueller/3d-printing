@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuse to commit preset/gcode changes that fail the lint or lack an audit entry.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+python3 -I tools/printlab.py check --no-drift || {
+  echo
+  echo "pre-commit: fix the errors above, or 'git commit --no-verify' if you really mean it."
+  exit 1
+}
