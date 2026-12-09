@@ -1,0 +1,38 @@
+{
+ "key_half": 12.0,
+ "chord_gap": 1.1,
+ "key_top": null,
+ "pivot_x": -29.7,
+ "hinge": "torsion",
+ "width": 3.9000000000000004,
+ "thickness": 0.6,
+ "free": 4.0,
+ "pad": 2.2,
+ "screw": true,
+ "pilot_radius": 1.25,
+ "well_radius": 3.3,
+ "name": "vite-m3",
+ "pivot_z": -4.3,
+ "switch_arm": 8.3,
+ "hinge_boxes": [
+  [
+   -31.95,
+   -27.45,
+   -18.0,
+   -10.0
+  ],
+  [
+   -31.95,
+   -27.45,
+   10.0,
+   18.0
+  ]
+ ],
+ "key_mass": 2.5415425895686754,
+ "felt_mass": 2.971675675801849,
+ "chord_x": -19.9,
+ "nose_x": -17.3,
+ "face_foot_x": -34.0,
+ "lean": 0.24932800284318068,
+ "top_z": 12.0
+}

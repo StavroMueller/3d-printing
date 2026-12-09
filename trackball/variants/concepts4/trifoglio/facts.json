@@ -1,0 +1,72 @@
+{
+ "key_half": 12.0,
+ "chord_gap": 1.1,
+ "key_top": null,
+ "pivot_x": -29.7,
+ "hinge": "torsion",
+ "width": 3.9000000000000004,
+ "thickness": 0.6,
+ "free": 4.0,
+ "pad": 2.2,
+ "screw": true,
+ "pilot_radius": 1.25,
+ "well_radius": 3.3,
+ "name": "trifoglio",
+ "pivot_z": -4.3,
+ "switch_arm": 8.3,
+ "hinge_boxes": [
+  [
+   -31.95,
+   -27.45,
+   -18.0,
+   -10.0
+  ],
+  [
+   -31.95,
+   -27.45,
+   10.0,
+   18.0
+  ]
+ ],
+ "form": {
+  "apothem": 8.0,
+  "radius": 26.0,
+  "waist": 26.5,
+  "tuck_radius": 30.0,
+  "tuck_blend": 6.0,
+  "deck": 12.0,
+  "edge": 5.0,
+  "lean_deg": 14.0,
+  "flare": 0.97,
+  "plinth": 0.0,
+  "feet": [
+   [
+    33.0,
+    0.0
+   ],
+   [
+    -2.0,
+    27.0
+   ],
+   [
+    -2.0,
+    -27.0
+   ],
+   [
+    -21.0,
+    25.0
+   ],
+   [
+    -21.0,
+    -25.0
+   ],
+   [
+    -28.5,
+    0.0
+   ]
+  ]
+ },
+ "total_mass": 133.88127795161134,
+ "top_cm3": 44.95295059746962,
+ "bottom_cm3": 36.03217877014202
+}
