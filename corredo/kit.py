@@ -22,7 +22,7 @@ MAX_OVERHANG_DEG = 50.0           # from vertical; steeper than this needs suppo
 MAX_BRIDGE = 25.0
 DENSITY = {"PETG": 1.27, "TPU": 1.21}   # g/cm3
 
-DEVICES = json.load(open(os.path.join(HERE, "devices.json")))
+DEVICES = {k: v for k, v in json.load(open(os.path.join(HERE, "devices.json"))).items() if not k.startswith("_")}
 
 
 def size(name):
@@ -43,21 +43,27 @@ def slab(x, y, z, r=0.0):
     return Manifold.extrude(rounded_rect(x, y, r), z)
 
 
-def pocket(name, depth=None, fit=FIT, r=None):
-    """Cutter for a device lying flat: its footprint grown by `fit`, `depth` tall (default: full height)."""
+def _solid(x, y, z, shape, r):
+    if shape == "sphere":
+        return Manifold.sphere(x / 2, 96).translate([0, 0, x / 2])
+    if shape == "disc":
+        return Manifold.cylinder(z, x / 2, x / 2, 96)
+    return slab(x, y, z, r)
+
+
+def pocket(name, depth=None, fit=FIT):
+    """Cutter for a device lying flat: its shape grown by `fit` all round, `depth` tall (default: full height)."""
     x, y, z = size(name)
-    r = DEVICES[name].get("corner_radius", 2.0) if r is None else r
-    return slab(x + 2 * fit, y + 2 * fit, (z if depth is None else depth), r + fit)
+    d = DEVICES[name]
+    cutter = _solid(x + 2 * fit, y + 2 * fit, z + 2 * fit, d.get("shape"), d.get("corner_radius", 2.0) + fit).translate([0, 0, -fit])
+    return cutter if depth is None else cutter ^ slab(x + 4 * fit + 2, y + 4 * fit + 2, depth)
 
 
 def ghost(name):
-    """The device itself, for renders and collision checks. Centred in x/y, on z = 0."""
+    """The device itself, for renders and clash checks. Centred in x/y, on z = 0."""
     x, y, z = size(name)
     d = DEVICES[name]
-    body = slab(x, y, z, d.get("corner_radius", 2.0))
-    if name == "trackball":   # body plus the 38.1 mm ball standing proud
-        body = slab(x, y, d["body_height"], 14.0) + Manifold.sphere(19.05, 64).translate([0, 0, z - 19.05])
-    return body
+    return _solid(x, y, z, d.get("shape"), d.get("corner_radius", 2.0))
 
 
 def to_mesh(manifold):

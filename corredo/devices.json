@@ -1,0 +1,15 @@
+{
+  "_note": "Envelopes in mm as the item lies flat: [x, y, z]. status: measured = from the repo STLs; published = manufacturer figure; estimate = placeholder until the owner measures.",
+  "charger":      {"size": [112.0, 76.0, 35.0], "corner_radius": 6.0, "grams": 563, "status": "published", "what": "Anker Prime 200W 6-port (A2683). Ports assumed on one 76x35 end, C7 inlet on the other. If the owner has the 250W A2345 instead it is 106.2 x 92.5 x 40.2."},
+  "voyager_half": {"size": [140.0, 145.0, 16.0], "corner_radius": 8.0, "grams": 217, "count": 2, "status": "published", "what": "ZSA Voyager, one half, keycaps up. Bounding box; thumb cluster corner assumed inside it. USB-C and TRRS assumed on the far edge."},
+  "voyager_legs": {"size": [60.0, 24.0, 12.0], "corner_radius": 2.0, "grams": 30, "status": "estimate", "what": "The four magnetic tenting legs, as one bundle."},
+  "trackball":    {"size": [79.2, 82.2, 31.4], "corner_radius": 14.0, "grams": 134, "status": "measured", "what": "Trifoglio trackball body with the ball lifted out. With the ball in it stands 52 mm, too tall for the bag."},
+  "ball":         {"size": [38.1, 38.1, 38.1], "shape": "sphere", "grams": 70, "status": "measured", "what": "The trackball's 38.1 mm ball, carried in its own socket. It is the tallest single item and sets the inside height."},
+  "fiio":         {"size": [95.8, 45.4, 10.4], "corner_radius": 4.0, "grams": 70, "status": "published", "what": "FiiO M3 Pro. Buttons on the left long edge, USB-C and 3.5 mm on the bottom short edge."},
+  "iem":          {"size": [70.0, 70.0, 24.0], "shape": "disc", "grams": 40, "status": "estimate", "what": "In-ear monitors with a 1.2 m cable, coiled."},
+  "usbc_cable":   {"size": [70.0, 70.0, 15.0], "shape": "disc", "grams": 40, "count": 4, "status": "estimate", "what": "One 1 m USB-C cable, coiled. Four of them. Plug overmold about 12 x 7 x 30."},
+  "keyboard_cables": {"size": [70.0, 70.0, 15.0], "shape": "disc", "grams": 45, "status": "estimate", "what": "Voyager TRRS (90 cm) plus its USB-C cable, coiled together."},
+  "ac_cord":      {"size": [120.0, 45.0, 30.0], "corner_radius": 10.0, "grams": 120, "status": "estimate", "what": "The charger's 1.5 m C7 mains cord, folded into a hank."},
+  "macbook":      {"size": [312.6, 221.2, 15.5], "corner_radius": 10.0, "grams": 1550, "status": "published", "what": "MacBook Pro 14 (M5), lid closed. NOT carried in the case. Intakes are slots low on the left and right edges, exhaust at the hinge: support it on the flat underside, keep the sides and the rear open."},
+  "bag":          {"size": [355.0, 265.0, 45.0], "status": "estimate", "what": "Largest closed case the Saddleback Thin Front Pocket Briefcase takes beside the laptop. Main compartment is about 368 x 279 x 76 inside; the laptop takes 15.5 of the 76."}
+}
