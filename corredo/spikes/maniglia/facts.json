@@ -1,0 +1,442 @@
+{
+ "name": "Maniglia",
+ "variant": "Altalena: a grip bar on two swinging links",
+ "parts": [
+  {
+   "part": "link",
+   "material": "PETG",
+   "extents": [
+    46.1,
+    15.5,
+    8.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 344,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 2.8,
+   "solid_grams": 3,
+   "pieces": 1,
+   "bed_face": "flat: the pull runs along the layers",
+   "count": 2,
+   "supports": "none",
+   "stl": "maniglia-link.stl",
+   "estimated_print_min": 20
+  },
+  {
+   "part": "bar-nut",
+   "material": "PETG",
+   "extents": [
+    138.8,
+    19.0,
+    12.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1838,
+   "unsupported_overhang_mm2": 74,
+   "solid_cm3": 22.0,
+   "solid_grams": 28,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; four 6.5 mm nut-pocket ceilings bridge",
+   "stl": "maniglia-bar-nut.stl",
+   "estimated_print_min": 54
+  },
+  {
+   "part": "bar-head",
+   "material": "PETG",
+   "extents": [
+    138.8,
+    19.0,
+    12.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1829,
+   "unsupported_overhang_mm2": 84,
+   "solid_cm3": 21.7,
+   "solid_grams": 28,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; four 6.2 mm counterbore ceilings bridge",
+   "stl": "maniglia-bar-head.stl",
+   "estimated_print_min": 53
+  },
+  {
+   "part": "skin",
+   "material": "TPU",
+   "extents": [
+    27.2,
+    124.0,
+    13.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2450,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 9.4,
+   "solid_grams": 11,
+   "pieces": 1,
+   "bed_face": "underside of the grip",
+   "count": 1,
+   "supports": "none; 45 degree lips",
+   "stl": "maniglia-skin.stl",
+   "estimated_print_min": 74
+  },
+  {
+   "part": "test-base",
+   "material": "PETG",
+   "extents": [
+    176.0,
+    36.6,
+    12.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 3535,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 40.6,
+   "solid_grams": 52,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none",
+   "stl": "maniglia-test-base.stl",
+   "estimated_print_min": 88
+  },
+  {
+   "part": "test-cap",
+   "material": "PETG",
+   "extents": [
+    24.7,
+    36.6,
+    4.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 805,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 3.2,
+   "solid_grams": 4,
+   "pieces": 1,
+   "bed_face": "flat; print two, turn one over",
+   "count": 2,
+   "supports": "none",
+   "stl": "maniglia-test-cap.stl",
+   "estimated_print_min": 21
+  }
+ ],
+ "illustrative_case_edge": [
+  {
+   "part": "edge-base",
+   "material": "PETG",
+   "extents": [
+    200.0,
+    45.6,
+    25.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 6177,
+   "unsupported_overhang_mm2": 74,
+   "solid_cm3": 158.4,
+   "solid_grams": 201,
+   "pieces": 1
+  },
+  {
+   "part": "edge-cap",
+   "material": "PETG",
+   "extents": [
+    36.7,
+    45.6,
+    17.3
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1578,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 27.0,
+   "solid_grams": 34,
+   "pieces": 1
+  }
+ ],
+ "kinematics": {
+  "pivot_xy_mm": [
+   72.0,
+   8.1
+  ],
+  "link_pivot_to_pin_mm": 32.0,
+  "swing_deg": 62.0,
+  "rise_mm": 28.25,
+  "pin_groove_in_bar_mm": [
+   40.0,
+   56.98
+  ],
+  "groove_travel_mm": 16.98,
+  "stops": "out: both pins at the outer ends of their grooves (the links lean in 28 degrees, so a pull squares it up); in: the grip skin lands on the notch floor",
+  "one_end_lifted_fully_other_link_follows_deg": 12.4,
+  "freedom_between_clicks": "three (lift, tilt, shift) as on the Toughbook; both clicks remove all three"
+ },
+ "finger_opening_mm": [
+  104.9,
+  28.3
+ ],
+ "added_height_mm": {
+  "band_stowed": 20.6,
+  "bar_top_when_out": 48.9,
+  "case_stowed": 265.6,
+  "case_in_the_hand": 293.9
+ },
+ "thickness_mm": {
+  "bar_with_skin": 27.2,
+  "limit": 43.0
+ },
+ "detent": {
+  "type": "PETG hook-shaped cantilever curling round each link foot; bump rides a track in the cheek with a notch at stowed and at out",
+  "finger_mm": [
+   1.8,
+   8.0,
+   19.5
+  ],
+  "stiffness_N_per_mm": 8.12,
+  "peak_strain_percent": 0.68,
+  "click_force_on_bar_N": 7.9,
+  "drag_between_clicks_N": 1.3,
+  "strain_left_in_a_notch_percent": 0.21,
+  "assumed": {
+   "E_MPa": 2000.0,
+   "friction": 0.3
+  },
+  "range_note": "E 1700-2100 MPa and friction 0.2-0.4 put the click between about 6 and 11 N"
+ },
+ "loads": {
+  "assumed_allowables_MPa": {
+   "PETG_in_plane": 25.0,
+   "PETG_across_layers": 10.0,
+   "M3_steel": 400.0
+  },
+  "snatch_100N_shared": {
+   "link_tension_N": 56.6,
+   "bar_bending_flanges_only_MPa": {
+    "stress": 1.7,
+    "allow": 25.0,
+    "safety_factor": 14.7
+   },
+   "link_net_at_foot_MPa": {
+    "stress": 1.44,
+    "allow": 25.0,
+    "safety_factor": 17.3
+   },
+   "link_net_at_pin_MPa": {
+    "stress": 1.34,
+    "allow": 25.0,
+    "safety_factor": 18.7
+   },
+   "link_bearing_on_sleeve_MPa": {
+    "stress": 1.18,
+    "allow": 25.0,
+    "safety_factor": 21.2
+   },
+   "pin_bearing_in_groove_MPa": {
+    "stress": 2.36,
+    "allow": 25.0,
+    "safety_factor": 10.6
+   },
+   "groove_lip_bending_ACROSS_layers_MPa": {
+    "stress": 2.16,
+    "allow": 10.0,
+    "safety_factor": 4.6
+   },
+   "pivot_screw_bearing_in_4mm_skin_MPa": {
+    "stress": 2.36,
+    "allow": 25.0,
+    "safety_factor": 10.6
+   },
+   "pivot_screw_bending_steel_MPa": {
+    "stress": 44.36,
+    "allow": 400.0,
+    "safety_factor": 9.0
+   },
+   "pin_screw_bending_steel_MPa": {
+    "stress": 48.59,
+    "allow": 400.0,
+    "safety_factor": 8.2
+   },
+   "governing": "groove_lip_bending_ACROSS_layers_MPa",
+   "governing_safety_factor": 4.6
+  },
+  "snatch_100N_all_on_one_link": {
+   "link_tension_N": 113.3,
+   "bar_bending_flanges_only_MPa": {
+    "stress": 3.41,
+    "allow": 25.0,
+    "safety_factor": 7.3
+   },
+   "link_net_at_foot_MPa": {
+    "stress": 2.89,
+    "allow": 25.0,
+    "safety_factor": 8.7
+   },
+   "link_net_at_pin_MPa": {
+    "stress": 2.67,
+    "allow": 25.0,
+    "safety_factor": 9.4
+   },
+   "link_bearing_on_sleeve_MPa": {
+    "stress": 2.36,
+    "allow": 25.0,
+    "safety_factor": 10.6
+   },
+   "pin_bearing_in_groove_MPa": {
+    "stress": 4.72,
+    "allow": 25.0,
+    "safety_factor": 5.3
+   },
+   "groove_lip_bending_ACROSS_layers_MPa": {
+    "stress": 4.33,
+    "allow": 10.0,
+    "safety_factor": 2.3
+   },
+   "pivot_screw_bearing_in_4mm_skin_MPa": {
+    "stress": 4.72,
+    "allow": 25.0,
+    "safety_factor": 5.3
+   },
+   "pivot_screw_bending_steel_MPa": {
+    "stress": 88.73,
+    "allow": 400.0,
+    "safety_factor": 4.5
+   },
+   "pin_screw_bending_steel_MPa": {
+    "stress": 97.18,
+    "allow": 400.0,
+    "safety_factor": 4.1
+   },
+   "governing": "groove_lip_bending_ACROSS_layers_MPa",
+   "governing_safety_factor": 2.3
+  },
+  "static_27N_shared": {
+   "link_tension_N": 15.3,
+   "bar_bending_flanges_only_MPa": {
+    "stress": 0.46,
+    "allow": 25.0,
+    "safety_factor": 54.4
+   },
+   "link_net_at_foot_MPa": {
+    "stress": 0.39,
+    "allow": 25.0,
+    "safety_factor": 64.1
+   },
+   "link_net_at_pin_MPa": {
+    "stress": 0.36,
+    "allow": 25.0,
+    "safety_factor": 69.3
+   },
+   "link_bearing_on_sleeve_MPa": {
+    "stress": 0.32,
+    "allow": 25.0,
+    "safety_factor": 78.5
+   },
+   "pin_bearing_in_groove_MPa": {
+    "stress": 0.64,
+    "allow": 25.0,
+    "safety_factor": 39.2
+   },
+   "groove_lip_bending_ACROSS_layers_MPa": {
+    "stress": 0.58,
+    "allow": 10.0,
+    "safety_factor": 17.1
+   },
+   "pivot_screw_bearing_in_4mm_skin_MPa": {
+    "stress": 0.64,
+    "allow": 25.0,
+    "safety_factor": 39.2
+   },
+   "pivot_screw_bending_steel_MPa": {
+    "stress": 11.98,
+    "allow": 400.0,
+    "safety_factor": 33.4
+   },
+   "pin_screw_bending_steel_MPa": {
+    "stress": 13.12,
+    "allow": 400.0,
+    "safety_factor": 30.5
+   },
+   "governing": "groove_lip_bending_ACROSS_layers_MPa",
+   "governing_safety_factor": 17.1
+  }
+ },
+ "hardware": {
+  "case_edge_full": {
+   "M3x30": 4,
+   "M3x20": 4,
+   "M3x12": 2,
+   "M3_nut": 8
+  },
+  "test_piece": {
+   "M3x20": 8,
+   "M3x12": 2,
+   "M3_nut": 8,
+   "M3_flat_washer": 4
+  }
+ },
+ "print_time_estimate_min": {
+  "test_piece_PETG_0.3mm": 236,
+  "grip_skin_TPU": 74,
+  "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"
+ },
+ "clash_mm3": {
+  "test_piece": {
+   "links_vs_edge": 0.0,
+   "bar_vs_edge": 0.0,
+   "links_vs_bar": 0.0,
+   "pins_vs_bar": 0.0,
+   "screws_vs_printed": 0.0,
+   "skin_vs_all": 0.0,
+   "poses_checked": 20,
+   "detent_preload_overlap_stowed_mm3": 2.53,
+   "detent_preload_overlap_out_mm3": 2.51,
+   "skin_seated_on_bar_mm3": 2.9,
+   "pin_thread_in_link_mm3": 10.7
+  },
+  "full_case_edge": {
+   "links_vs_edge": 0.0,
+   "bar_vs_edge": 0.0,
+   "links_vs_bar": 0.0,
+   "pins_vs_bar": 0.0,
+   "screws_vs_printed": 0.0,
+   "skin_vs_all": 0.0,
+   "poses_checked": 20,
+   "detent_preload_overlap_stowed_mm3": 2.53,
+   "detent_preload_overlap_out_mm3": 2.51,
+   "skin_seated_on_bar_mm3": 2.9,
+   "pin_thread_in_link_mm3": 10.7
+  }
+ },
+ "variants": {
+  "altalena_chosen": {
+   "band_mm": 20.6,
+   "opening_mm": [
+    104.9,
+    28.3
+   ]
+  },
+  "asola_rail_slide": {
+   "band_mm": 43.0,
+   "travel_mm": 26.0,
+   "opening_mm": [
+    96.0,
+    26.0
+   ],
+   "status": "worked out on paper before the photographs; drawn as a schematic only, not modelled or clash-checked"
+  },
+  "aste_bar_on_M3x30_rods": {
+   "band_mm": 37.0,
+   "travel_mm": 14.0,
+   "status": "schematic only; fails the 25 mm opening"
+  }
+ }
+}
