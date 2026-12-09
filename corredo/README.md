@@ -53,7 +53,7 @@ means every tray and lid is split and joined.
 |---|---|---|
 | Anker Prime 250W 6-port charger (A2345) | 106.2 x 92.5 x 40.2 | Anker |
 | Its C7 mains cord, 1.5 m | about 120 x 45 x 30 folded | estimate |
-| ZSA Voyager, two halves | 140 x 145 x 16 each | ZSA |
+| ZSA Voyager (wired), two halves | 140 x 145 x 17 each; 34 stacked face to face | ZSA footprint, owner's stack height |
 | Voyager tenting legs, four | about 60 x 24 x 12 bundled | estimate |
 | Voyager TRRS and USB-C cables | 70 dia x 15 coil | estimate |
 | Trifoglio trackball, ball out | 79.2 x 82.2 x 31.4 | this repo's STLs |
