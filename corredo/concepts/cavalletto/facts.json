@@ -1,0 +1,279 @@
+{
+ "name": "Cavalletto",
+ "idea": "Two half-cases that part into a pair of trestles: each lid is a ramp and its back wall folds under as the leg.",
+ "closed_size_mm": [
+  354.4,
+  264.0,
+  45.0
+ ],
+ "bag_limit_mm": [
+  355.0,
+  265.0,
+  45.0
+ ],
+ "fits_bag": true,
+ "inside_clear_height_mm": 39.8,
+ "charger_nests_into_lid_mm": 0.4,
+ "printed_grams_solid_upper_bound": 1153,
+ "printed_grams_estimate": 999,
+ "estimate_note": "estimate = solid volume with the two prows at 40 percent (walls plus sparse infill)",
+ "gear_grams": 1743,
+ "parts": [
+  {
+   "part": "tray-left-front",
+   "material": "PETG",
+   "extents": [
+    179.4,
+    201.8,
+    43.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 32664,
+   "unsupported_overhang_mm2": 148,
+   "solid_cm3": 241.4,
+   "solid_grams": 307,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "tray-left-rear",
+   "material": "PETG",
+   "extents": [
+    179.4,
+    62.1,
+    41.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 10121,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 77.9,
+   "solid_grams": 99,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "tray-right-front",
+   "material": "PETG",
+   "extents": [
+    177.0,
+    169.0,
+    43.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 27012,
+   "unsupported_overhang_mm2": 148,
+   "solid_cm3": 198.0,
+   "solid_grams": 252,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "tray-right-rear",
+   "material": "PETG",
+   "extents": [
+    177.0,
+    94.9,
+    41.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 16099,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 102.7,
+   "solid_grams": 130,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "floor",
+   "supports": "none"
+  },
+  {
+   "part": "lid-left",
+   "material": "PETG",
+   "extents": [
+    177.0,
+    207.1,
+    5.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 34782,
+   "unsupported_overhang_mm2": 376,
+   "solid_cm3": 76.7,
+   "solid_grams": 97,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face",
+   "supports": "none"
+  },
+  {
+   "part": "lid-right",
+   "material": "PETG",
+   "extents": [
+    177.0,
+    207.1,
+    5.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 34782,
+   "unsupported_overhang_mm2": 324,
+   "solid_cm3": 85.0,
+   "solid_grams": 108,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face",
+   "supports": "none"
+  },
+  {
+   "part": "leg",
+   "material": "PETG",
+   "extents": [
+    177.0,
+    47.3,
+    41.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 7485,
+   "unsupported_overhang_mm2": 131,
+   "solid_cm3": 34.6,
+   "solid_grams": 44,
+   "pieces": 1,
+   "count": 2,
+   "bed_face": "top face",
+   "supports": "none"
+  },
+  {
+   "part": "grappa",
+   "material": "PETG",
+   "extents": [
+    76.0,
+    32.0,
+    5.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1392,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 7.0,
+   "solid_grams": 9,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "one flat side",
+   "supports": "none"
+  },
+  {
+   "part": "rail",
+   "material": "TPU",
+   "extents": [
+    9.0,
+    199.0,
+    3.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1788,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 3.0,
+   "solid_grams": 4,
+   "pieces": 1,
+   "count": 4,
+   "bed_face": "running face",
+   "supports": "none"
+  },
+  {
+   "part": "lip",
+   "material": "TPU",
+   "extents": [
+    150.0,
+    17.0,
+    3.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2550,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 7.3,
+   "solid_grams": 9,
+   "pieces": 1,
+   "count": 2,
+   "bed_face": "front face",
+   "supports": "none"
+  },
+  {
+   "part": "interleaf",
+   "material": "TPU",
+   "extents": [
+    140.0,
+    145.0,
+    1.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 20244,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 24.3,
+   "solid_grams": 29,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "either face",
+   "supports": "none"
+  }
+ ],
+ "bought": "4 offcuts of 1.75 mm filament as hinge pins; glue for the two tray seams",
+ "stand": {
+  "tilt_deg": 16.03,
+  "front_edge_height_mm": 41.2,
+  "rear_edge_lift_mm": 102.4,
+  "hinge_line_height_mm": 117.3,
+  "lip_height_mm": 3.8,
+  "gap_between_trestles_mm": 40.0,
+  "footprint_mm": [
+   394.0,
+   264.0
+  ],
+  "cg_inside_footprint_front_mm": 127.9,
+  "cg_inside_footprint_rear_mm": 136.1,
+  "cg_ahead_of_last_support_mm": 84.5,
+  "tipping_margin_mm": 84.5,
+  "push_to_rock_laptop_over_ridge_N": 5.56,
+  "push_to_roll_whole_stand_N": 10.72,
+  "push_5N_verdict": "holds",
+  "sliding": "laptop pushes 4.2 N down the ramp against TPU rails and the 3.8 mm TPU lip"
+ },
+ "clash_mm3": {
+  "devices_vs_closed_case_mm3": 0.0,
+  "left_module_vs_right_module_closed_mm3": 0.0,
+  "grappa_asleep_vs_both_modules_mm3": 0.0,
+  "left_lid_and_leg_vs_its_tray_closed_mm3": 0.0,
+  "right_lid_and_leg_vs_its_tray_closed_mm3": -0.0,
+  "stand_vs_macbook_mm3": 0.0,
+  "stand_lid_and_leg_vs_tray_left_mm3": 0.0,
+  "stand_lid_and_leg_vs_tray_right_mm3": 0.0,
+  "stand_lid_vs_leg_mm3": 0.0,
+  "grappa_on_desk_vs_trays_mm3": 0.0,
+  "open_lid_and_leg_vs_tray_left_mm3": 0.0
+ },
+ "clash_per_device_mm3": {
+  "charger": 0.0,
+  "fiio": 0.0,
+  "trackball": 0.0,
+  "keyboard_cables": 0.0,
+  "iem": 0.0,
+  "ac_cord": 0.0,
+  "ball": 0.0,
+  "voyager_half": 0.0,
+  "voyager_legs": 0.0,
+  "usbc_cable": 0.0
+ },
+ "all_parts_fit_bed": true
+}

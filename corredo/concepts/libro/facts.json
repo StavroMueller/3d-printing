@@ -1,0 +1,393 @@
+{
+ "name": "libro",
+ "parts": [
+  {
+   "part": "strumenti-dorso-sx",
+   "material": "PETG",
+   "extents": [
+    155.3,
+    114.4,
+    20.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 14575,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 107.3,
+   "solid_grams": 136,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 84
+  },
+  {
+   "part": "strumenti-fronte-sx",
+   "material": "PETG",
+   "extents": [
+    155.3,
+    156.2,
+    17.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22533,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 71.1,
+   "solid_grams": 90,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 80
+  },
+  {
+   "part": "strumenti-dorso-dx",
+   "material": "PETG",
+   "extents": [
+    204.7,
+    114.4,
+    20.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 18935,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 166.1,
+   "solid_grams": 211,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 103
+  },
+  {
+   "part": "strumenti-fronte-dx",
+   "material": "PETG",
+   "extents": [
+    204.7,
+    156.2,
+    17.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 30000,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 222.2,
+   "solid_grams": 282,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 134
+  },
+  {
+   "part": "fili-dorso-sx",
+   "material": "PETG",
+   "extents": [
+    155.3,
+    114.4,
+    29.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 13587,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 150.0,
+   "solid_grams": 191,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 114
+  },
+  {
+   "part": "fili-fronte-sx",
+   "material": "PETG",
+   "extents": [
+    155.3,
+    156.2,
+    34.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22800,
+   "unsupported_overhang_mm2": 38,
+   "solid_cm3": 105.6,
+   "solid_grams": 134,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 108
+  },
+  {
+   "part": "fili-dorso-dx",
+   "material": "PETG",
+   "extents": [
+    204.7,
+    114.4,
+    29.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 17960,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 173.3,
+   "solid_grams": 220,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 129
+  },
+  {
+   "part": "fili-fronte-dx",
+   "material": "PETG",
+   "extents": [
+    204.7,
+    156.2,
+    34.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 30575,
+   "unsupported_overhang_mm2": 38,
+   "solid_cm3": 134.8,
+   "solid_grams": 171,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "outer face",
+   "supports": "none",
+   "printed_grams_estimate": 139
+  },
+  {
+   "part": "pagina-a1",
+   "material": "TPU",
+   "extents": [
+    145.6,
+    82.9,
+    6.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 10718,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 13.2,
+   "solid_grams": 16,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face, pegs up",
+   "supports": "none",
+   "printed_grams_estimate": 16
+  },
+  {
+   "part": "pagina-a2",
+   "material": "TPU",
+   "extents": [
+    71.9,
+    82.9,
+    6.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 5284,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 6.6,
+   "solid_grams": 8,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face, pegs up",
+   "supports": "none",
+   "printed_grams_estimate": 8
+  },
+  {
+   "part": "pagina-b1",
+   "material": "TPU",
+   "extents": [
+    145.6,
+    82.9,
+    6.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 10718,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 13.2,
+   "solid_grams": 16,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face, pegs up",
+   "supports": "none",
+   "printed_grams_estimate": 16
+  },
+  {
+   "part": "pagina-b2",
+   "material": "TPU",
+   "extents": [
+    71.9,
+    82.9,
+    6.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 5284,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 6.6,
+   "solid_grams": 8,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face, pegs up",
+   "supports": "none",
+   "printed_grams_estimate": 8
+  },
+  {
+   "part": "pagina-tastiera",
+   "material": "TPU",
+   "extents": [
+    145.6,
+    154.3,
+    6.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 21665,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 26.3,
+   "solid_grams": 32,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "top face, pegs up",
+   "supports": "none",
+   "printed_grams_estimate": 32
+  },
+  {
+   "part": "cinturino",
+   "material": "TPU",
+   "extents": [
+    16.0,
+    31.4,
+    3.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 440,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.9,
+   "solid_grams": 1,
+   "pieces": 1,
+   "count": 2,
+   "bed_face": "front face",
+   "supports": "none",
+   "printed_grams_estimate": 1
+  },
+  {
+   "part": "piedino",
+   "material": "TPU",
+   "extents": [
+    16.0,
+    8.4,
+    3.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 101,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.3,
+   "solid_grams": 0,
+   "pieces": 1,
+   "count": 2,
+   "bed_face": "front face",
+   "supports": "none",
+   "printed_grams_estimate": 0
+  },
+  {
+   "part": "fascia",
+   "material": "TPU",
+   "extents": [
+    169.8,
+    12.0,
+    3.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2038,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 2.6,
+   "solid_grams": 3,
+   "pieces": 1,
+   "count": 1,
+   "bed_face": "flat",
+   "supports": "none",
+   "printed_grams_estimate": 3
+  }
+ ],
+ "idea": "A book: two mitred covers on a filament-pin spine. Folded back past flat the mitres meet and it stands as a tent.",
+ "closed_size_mm": [
+  354.4,
+  265.0,
+  44.8
+ ],
+ "bag_limit_mm": [
+  355.0,
+  265.0,
+  45.0
+ ],
+ "cover_heights_mm": {
+  "A strumenti": 17.9,
+  "B fili": 26.9
+ },
+ "weight_g": {
+  "petg_solid_upper_bound": 1435,
+  "tpu_solid_upper_bound": 85,
+  "printed_estimate": 976
+ },
+ "hinge": "17 interleaved knuckles, 1.75 mm filament pin, stop = mitre faces at 250 deg of opening",
+ "joints": "each cover is four quarters: interleaved fingers 5.8 mm long, fit 0.15 mm, locked by two crossing filament pins",
+ "fascia_flat_length_mm": 169.8,
+ "stand": {
+  "mitre_deg": 35.0,
+  "bed_tilt_deg": 34.0,
+  "macbook_rear_edge_lift_mm": 147.9,
+  "macbook_front_edge_lift_mm": 24.4,
+  "macbook_hinge_line_height_mm": 160.8,
+  "book_spine_height_mm": 168.6,
+  "footprint_depth_mm": 403.6,
+  "com_to_front_feet_mm": 92.0,
+  "com_to_rear_feet_mm": 311.6,
+  "tipping_margin_mm": 92.0,
+  "push_5N_back_on_screen_top": {
+   "stand_overturning_Nm": 1.88,
+   "stand_restoring_Nm": 6.66,
+   "friction_needed_at_feet": 0.2,
+   "laptop_rocks_on_its_rear_edge_above_N": 5.3
+  },
+  "pull_forward_on_screen_top_tips_laptop_over_lip_above_N": 4.5,
+  "max_screen_lean_back_deg_if_lid_opens_135": 11.0
+ },
+ "clash": {
+  "devices_vs_closed_case_mm3": {
+   "voyager_half sx": 0.0,
+   "charger": 0.0,
+   "trackball": 0.0,
+   "ac_cord": 0.0,
+   "fiio": 0.0,
+   "voyager_legs": 0.0,
+   "ball": 0.0,
+   "usbc_cable 1": 0.0,
+   "usbc_cable 2": 0.0,
+   "usbc_cable 3": 0.0,
+   "usbc_cable 4": 0.0,
+   "keyboard_cables": 0.0,
+   "iem": 0.0,
+   "voyager_half dx": 0.0
+  },
+  "cover_a_vs_cover_b_closed_mm3": 0.0,
+  "cover_a_vs_cover_b_stand_mm3": 0.0,
+  "macbook_vs_stand_mm3": 0.0,
+  "tpu_squeeze_in_sockets_closed_mm3": 228.5,
+  "latch_strap_vs_cover_b_closed_mm3": 0.0
+ },
+ "all_parts_fit_bed": true,
+ "all_parts_one_piece": true
+}
