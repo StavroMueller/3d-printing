@@ -11,5 +11,5 @@
   "keyboard_cables": {"size": [70.0, 70.0, 15.0], "shape": "disc", "grams": 45, "status": "estimate", "what": "Voyager TRRS (90 cm) plus its USB-C cable, coiled together."},
   "ac_cord":      {"size": [120.0, 45.0, 30.0], "corner_radius": 10.0, "grams": 120, "status": "estimate", "what": "The charger's 1.5 m C7 mains cord, folded into a hank."},
   "macbook":      {"size": [312.6, 221.2, 15.5], "corner_radius": 10.0, "grams": 1550, "status": "published", "what": "MacBook Pro 14 (M5), lid closed. NOT carried in the case. Intakes are slots low on the left and right edges, exhaust at the hinge: support it on the flat underside, keep the sides and the rear open."},
-  "bag":          {"size": [355.0, 265.0, 45.0], "status": "estimate", "what": "Largest closed case the Saddleback Thin Front Pocket Briefcase takes beside the laptop. Main compartment is about 368 x 279 x 76 inside; the laptop takes 15.5 of the 76."}
+  "bag":          {"size": [345.0, 245.0, 43.0], "status": "measured", "what": "Largest closed case the Saddleback Thin Front Pocket Briefcase takes beside the laptop. The owner measured the main compartment at 14 x 10 x 2.5 in inside (355.6 x 254 x 63.5 mm); the laptop takes 15.5 of the 63.5, leaving 48."}
 }

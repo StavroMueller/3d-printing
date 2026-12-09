@@ -13,8 +13,10 @@ Concept stage. Five concepts are being drawn in `concepts/`; nothing has been pr
 
 1. **Nothing floats.** Closed, the case is one rigid object. Every device and every cable is captured;
    shake it and nothing moves. An empty pocket shows what is missing.
-2. **It fits the bag beside the laptop.** Saddleback Thin Front Pocket Briefcase: closed case at most
-   355 x 265 x 45 mm, thinner is better, no hooks or sharp corners against leather or laptop.
+2. **It fits the bag beside the laptop.** Saddleback Thin Front Pocket Briefcase, main compartment
+   measured by the owner at 355.6 x 254 x 63.5 mm inside. With the 15.5 mm laptop in, 48 mm is left:
+   closed case at most 345 x 245 x 43 mm, thinner is better, no hooks or sharp corners against leather
+   or laptop.
 3. **It becomes a laptop stand.** MacBook Pro 14 (312.6 x 221.2 x 15.5 mm, 1.55 kg), not carried in the
    case. In use the keyboard, trackball and charger are out on the desk, so the case is nearly empty and
    free to transform. Lift the screen as far toward eye level as the idea allows: a rear-edge lift under
