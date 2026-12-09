@@ -7,7 +7,8 @@ keyboard. *Corredo*: the kit one travels with.
 ## Status
 
 Concept stage. Five concepts are drawn in `concepts/`, each with a generator, a six-view sheet, a
-`facts.json` and STLs; nothing has been printed and none is chosen. Every STL was checked to fit the
+`facts.json` and STLs; nothing has been printed. The owner prefers Compasso's high, steep stand and
+found Cavalletto and Guscio too shallow; Compasso is in a second round with M3 seams and TPU nests. Every STL was checked to fit the
 bed and be watertight. Clash checks, stand angles and tipping figures are each generator's own
 calculation, not measurements. Dimensions marked *estimate* in `devices.json` are placeholders until the
 owner measures them; the cable coil sizes matter most, because every layout stacks coils two high.
@@ -40,7 +41,8 @@ means every tray and lid is split and joined.
    and it must not tip when the lid is opened or the screen is poked.
 4. **It prints on an Ender 3 V2.** Every part within 210 x 210 x 240 mm, PETG for structure, TPU 95A
    where something grips, bends or cushions, 0.6 mm nozzle, no supports unless defended. Hardware the
-   owner has: M3 screws and nuts (lengths not yet listed) and 1.75 mm filament offcuts for hinge pins.
+   owner has: M3 socket-head cap screws in 6, 8, 10, 12 mm (20 each), 20 mm (40), 25 and 30 mm (15 each), 150 M3
+   nuts, flat and lock washers; and 1.75 mm filament offcuts for hinge pins.
    Magnets only as an option.
 
 ## What goes in
