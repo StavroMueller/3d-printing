@@ -6,8 +6,23 @@ keyboard. *Corredo*: the kit one travels with.
 
 ## Status
 
-Concept stage. Five concepts are being drawn in `concepts/`; nothing has been printed. Dimensions marked
-*estimate* in `devices.json` are placeholders until the owner measures them.
+Concept stage. Five concepts are drawn in `concepts/`, each with a generator, a six-view sheet, a
+`facts.json` and STLs; nothing has been printed and none is chosen. Every STL was checked to fit the
+bed and be watertight. Clash checks, stand angles and tipping figures are each generator's own
+calculation, not measurements. Dimensions marked *estimate* in `devices.json` are placeholders until the
+owner measures them; the cable coil sizes matter most, because every layout stacks coils two high.
+
+| Concept | Idea | Closed, mm | Hinge line | Printed parts | Solid weight |
+|---|---|---|---|---|---|
+| `libro` | A book with mitred spine edges; folded back past flat it stands as a tent | 345 x 245 x 43 | 160 mm at 34 deg | 8 PETG, 9 TPU | about 1.1 kg |
+| `cavalletto` | Two half-cases part into trestles; lid is the ramp, back wall the leg | 345 x 245 x 43 | 104 mm at 13 deg | 9 PETG, 7 TPU | about 1.0 kg |
+| `leggio` | No hinge: sliding lids plug into the base as planks and struts | 345 x 245 x 43 | 160 mm at 31 deg | 8 PETG, 1 TPU | about 0.87 kg |
+| `compasso` | The lid folds into an A-frame whose foot drops into a rack on the case | 345 x 245 x 43 | 192 to 216 mm at 36 to 44 deg | 10 PETG, 3 TPU | about 1.1 kg |
+| `guscio` | TPU nests in a chain of PETG plates that tents on its own floor | 345 x 241 x 43 | 136 mm at 26 deg | 9 PETG, 8 TPU | about 0.64 kg |
+
+Common to all five: the case is at the bag limit with no slack, the charger sits under a skin of about
+1 mm, the Voyager halves stack keycaps to keycaps on a TPU sheet, and a 345 mm skin from a 210 mm bed
+means every tray and lid is split and joined.
 
 ## The brief
 
