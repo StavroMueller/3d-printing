@@ -1,0 +1,44 @@
+# Compasso test coupons
+
+Seven small prints cut out of the real Compasso parts by `../coupons.py`, so a coupon that fits proves that fit in the case. Nothing has been printed yet. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray.
+
+## Parts to print
+
+| # | Coupon | Files (`compasso-test-<n>-<name>-…`) | Material | Face on the bed | Supports | Hardware | Time |
+|---|---|---|---|---|---|---|---|
+| 1 | seam-spine | `plate-PETG` (or `head-side-PETG` + `nut-side-PETG`) | PETG | floor | off | 1 x M3x8, 1 nut | about 37 min |
+| 4 | rack | `plate-PETG` (or `spine-notch`, `foot-bar`, `rear-rail`), `clip-TPU` | PETG, TPU | cut face; outside face; floor; clip on its foot | off | none | about 72 min |
+| 2 | seam-cross | `plate-PETG` (or `head-side-PETG` + `nut-side-PETG`) | PETG | floor | off | 1 x M3x6, 1 nut | about 27 min |
+| 6 | tooth | `plate-PETG` (or `panel-PETG` + `tooth-PETG`), `shoe-TPU` | PETG, TPU | panel outside face; tooth and shoe on their side | off | 1 x M3x20, 1 nut | about 31 min |
+| 3 | hinge | `plate-PETG` (or `tray-leaf-PETG` + `lid-leaf-PETG`) | PETG | cut face; outside face | off | 85 mm of 1.75 mm filament | about 32 min |
+| 7 | runner | `rail-PETG`, `runner-TPU` | PETG, TPU | floor; pad face | off | none | about 15 min |
+| 5 | nest | `tray-stub-PETG`, `ball-trackball-TPU`, `fiio-pocket-TPU` | PETG, TPU | floor | off | none | about 156 min |
+
+Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozzle at 0.3 mm layers. They are not sliced; expect more with travel and heat-up. Hardware in total: one each of M3x6, M3x8 and M3x20, three nuts, a filament offcut.
+
+`coupons.png` shows each coupon assembled. `coupons.json` holds the same table as data.
+
+## What each one proves
+
+**1 seam-spine.** A 30 mm slice of the spine at the screw at x = 66: both flanges, the V tongue, the counterbore and the nut slot at full height. Drop the nut down its slot, push the halves together, drive the M3x8 from the head side. Pass: the nut falls to the bottom without a tool and does not turn, the tongue seats with no visible gap, the screw pulls up firm with its head below the wall face, and the halves cannot be slid past each other by hand. Nut tight or loose: `M3["slot_w"]`, `M3["slot_t"]`. Tongue tight: the `0.15` grow in the `tongue(...)` calls in `build_tray`. Head proud: `M3["cbore_h"]`.
+
+**4 rack.** Three pieces and a clip: the spine with the 40 degree notch, 40 mm of the lid's foot bar on its strut edge, and the rear-rail corner. Lay the bar in the notch and lean on it at about 55 degrees from the desk; push the clip up through the rail from below and snap the bar into it. Pass: the bar drops in and lifts out freely but cannot roll out forwards or backwards under a hard push; the clip's wings stop it at the underside, the bar snaps in with a click and takes a deliberate pull to release. Notch tight: the `3.2` radius in `RACK_CUT`. Latch too weak or too stiff: the `2.5` half-mouth and `BARREL + 0.05` bore in `clip()`, then `CLIP_W`.
+
+**2 seam-cross.** The same joint on a cross seam, where the walls are thinner and the M3x6 ends flush with the far face of the nut. Pass: as coupon 1, and the screw can be tightened firmly without stripping out of the nut. If the engagement feels short, the cure is in `XS_H` / `XS_N` (thicker walls) and an M3x8 in the two cross-seam `joint(...)` calls, at the cost of about 1 mm of pocket length.
+
+**6 tooth.** One hold-down tooth, its TPU shoe and a 45 x 50 mm piece of laptop panel with the window, ledge, cheeks and pivot. Slide the shoe onto the tooth's dovetail from the side, set the tooth between the cheeks, drop the nut into its slot from the underside, fit the M3x20. Pass: stowed, the tooth lies flush and its tip rests on the ledge; a fingernail in the notch flicks it up; at 90 degrees its back lands flat on the window wall and it will not go further; the screw sets how stiffly it turns. Tooth binds in the window: `TOOTH_W` (the window is fixed at 14.0). Shoe loose: the `0.1` clearance in `rib(...)` in `build_tooth`. Lip height over the laptop's edge: `BASE_T`, which is still an assumption.
+
+**3 hinge.** Knuckles 2, 3 and 4 of the front hinge: two on the tray rail, one on the lid, with 15 mm of real panel. Push a filament offcut through. Pass: the pin goes in by hand, the lid leaf swings from closed to past 180 degrees without rubbing and with under about 0.5 mm of side play. Pin tight: `PIN`. Knuckles rub: the `0.2` end gap in `segs`, or the `4.6` trough radius in `build_tray`. Look at the root of the lid knuckle too: part of it stands on the 1 mm skin of the cable-stack relief (see the report), and this coupon shows whether that is acceptable.
+
+**7 runner.** 60 mm of the real spine runner with two stems, and the flange it presses into. Press the stems home with a thumb. Pass: both bulbs pop into their chambers, the strip sits 0.3 mm proud along its length, and it cannot be picked out with a fingernail but comes out with pliers. Then drag the rail across the table you care about, with and without the runner. Stems will not go in, or fall out: `STEM["bulb"]`, `STEM["hole"]`, `STEM["room"]`. Height: `FOOT` and `RUN_IN`.
+
+**5 nest.** The ball socket and one corner of the trackball pocket in TPU, in the stub of tray they sit in (two closing walls added so the nest is held on all four sides), and the FiiO pocket alone. The FiiO's size is a manufacturer figure, so it is the clean test of the squeeze. Pass: the nest drops into the stub with slight play and does not buckle; the ball seats in the floor hole and stays when the stub is turned on edge; the FiiO pushes in with a firm thumb, stays in when the piece is held upside down and shaken, and comes out at the scoop without bending the player. Too tight or loose: `GRIP` in `compasso.py` (it reads `kit.TPU_GRIP`; override it there rather than editing `kit.py`), then `TW`. Nest tight in the tray: `GAP`.
+
+## Rebuilding
+
+```bash
+cd corredo
+python3 -I concepts/compasso/coupons.py
+```
+
+It imports the built parts from `compasso.py` and slices them with boxes; change a parameter there and the coupons follow.

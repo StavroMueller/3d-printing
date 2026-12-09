@@ -1,0 +1,145 @@
+[
+ {
+  "n": 1,
+  "name": "seam-spine",
+  "files": [
+   "compasso-test-1-seam-spine-head-side-PETG.stl",
+   "compasso-test-1-seam-spine-nut-side-PETG.stl",
+   "compasso-test-1-seam-spine-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG"
+  ],
+  "minutes": 37,
+  "hardware": "1 x M3x8, 1 nut",
+  "notes": [],
+  "faces": {
+   "head-side": "floor",
+   "nut-side": "floor"
+  }
+ },
+ {
+  "n": 2,
+  "name": "seam-cross",
+  "files": [
+   "compasso-test-2-seam-cross-head-side-PETG.stl",
+   "compasso-test-2-seam-cross-nut-side-PETG.stl",
+   "compasso-test-2-seam-cross-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG"
+  ],
+  "minutes": 27,
+  "hardware": "1 x M3x6, 1 nut",
+  "notes": [],
+  "faces": {
+   "head-side": "floor",
+   "nut-side": "floor"
+  }
+ },
+ {
+  "n": 3,
+  "name": "hinge",
+  "files": [
+   "compasso-test-3-hinge-tray-leaf-PETG.stl",
+   "compasso-test-3-hinge-lid-leaf-PETG.stl",
+   "compasso-test-3-hinge-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG"
+  ],
+  "minutes": 32,
+  "hardware": "85 mm of 1.75 mm filament",
+  "notes": [],
+  "faces": {
+   "tray-leaf": "cut face at z = 22",
+   "lid-leaf": "outside face"
+  }
+ },
+ {
+  "n": 4,
+  "name": "rack",
+  "files": [
+   "compasso-test-4-rack-spine-notch-PETG.stl",
+   "compasso-test-4-rack-foot-bar-PETG.stl",
+   "compasso-test-4-rack-rear-rail-PETG.stl",
+   "compasso-test-4-rack-clip-TPU.stl",
+   "compasso-test-4-rack-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 72,
+  "hardware": "none",
+  "notes": [],
+  "faces": {
+   "spine-notch": "cut face at z = 20",
+   "foot-bar": "outside face",
+   "rear-rail": "floor",
+   "clip": "foot"
+  }
+ },
+ {
+  "n": 5,
+  "name": "nest",
+  "files": [
+   "compasso-test-5-nest-ball-trackball-TPU.stl",
+   "compasso-test-5-nest-tray-stub-PETG.stl",
+   "compasso-test-5-nest-fiio-pocket-TPU.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 156,
+  "hardware": "none",
+  "notes": [],
+  "faces": {
+   "ball-trackball": "floor",
+   "tray-stub": "floor",
+   "fiio-pocket": "floor"
+  }
+ },
+ {
+  "n": 6,
+  "name": "tooth",
+  "files": [
+   "compasso-test-6-tooth-panel-PETG.stl",
+   "compasso-test-6-tooth-tooth-PETG.stl",
+   "compasso-test-6-tooth-shoe-TPU.stl",
+   "compasso-test-6-tooth-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 31,
+  "hardware": "1 x M3x20, 1 nut (a split lock washer under the head if you like)",
+  "notes": [],
+  "faces": {
+   "panel": "outside face",
+   "tooth": "side",
+   "shoe": "side"
+  }
+ },
+ {
+  "n": 7,
+  "name": "runner",
+  "files": [
+   "compasso-test-7-runner-rail-PETG.stl",
+   "compasso-test-7-runner-runner-TPU.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 15,
+  "hardware": "none",
+  "notes": [],
+  "faces": {
+   "rail": "floor",
+   "runner": "pad face"
+  }
+ }
+]
