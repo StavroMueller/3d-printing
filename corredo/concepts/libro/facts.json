@@ -93,8 +93,8 @@
    "on_bed_z0": true,
    "bed_contact_mm2": 20855,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 81.4,
-   "solid_grams": 103,
+   "solid_cm3": 81.6,
+   "solid_grams": 104,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
@@ -112,7 +112,7 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 11169,
-   "unsupported_overhang_mm2": 4,
+   "unsupported_overhang_mm2": 0,
    "solid_cm3": 69.4,
    "solid_grams": 88,
    "pieces": 1,
@@ -152,7 +152,7 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 20317,
-   "unsupported_overhang_mm2": 4,
+   "unsupported_overhang_mm2": 0,
    "solid_cm3": 86.2,
    "solid_grams": 109,
    "pieces": 1,
@@ -226,20 +226,20 @@
    "material": "TPU",
    "extents": [
     140.6,
-    160.4,
+    156.6,
     6.2
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 22442,
+   "bed_contact_mm2": 21908,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 27.2,
-   "solid_grams": 33,
+   "solid_cm3": 26.6,
+   "solid_grams": 32,
    "pieces": 1,
    "count": 1,
    "bed_face": "top face, pegs up",
    "supports": "none",
-   "printed_grams_estimate": 33
+   "printed_grams_estimate": 32
   },
   {
    "part": "cinturino",
@@ -318,11 +318,11 @@
   "B fili": 25.3
  },
  "weight_g": {
-  "petg_solid_upper_bound": 1032,
-  "tpu_solid_upper_bound": 73,
-  "printed_estimate": 831
+  "petg_solid_upper_bound": 1033,
+  "tpu_solid_upper_bound": 72,
+  "printed_estimate": 830
  },
- "hinge": "17 interleaved knuckles, 1.75 mm filament pin, stop = mitre faces at 250 deg of opening",
+ "hinge": "15 interleaved knuckles, 1.75 mm filament pin, stop = mitre faces at 250 deg of opening",
  "joints": "each cover is four quarters that drop together on dovetail teeth 2.6 mm deep at 16 mm pitch, fit 0.10 mm",
  "fascia_flat_length_mm": 168.5,
  "stand": {
@@ -338,7 +338,7 @@
   "tipping_margin_mm": 92.8,
   "push_5N_back_on_screen_top": {
    "stand_overturning_Nm": 1.87,
-   "stand_restoring_Nm": 5.76,
+   "stand_restoring_Nm": 5.75,
    "friction_needed_at_feet": 0.21,
    "laptop_rocks_on_its_rear_edge_above_N": 5.3
   },
@@ -365,8 +365,18 @@
   "cover_a_vs_cover_b_closed_mm3": 0.0,
   "cover_a_vs_cover_b_stand_mm3": 0.0,
   "macbook_vs_stand_mm3": 0.0,
-  "tpu_squeeze_in_sockets_closed_mm3": 518.8,
-  "latch_strap_vs_cover_b_closed_mm3": 0.0
+  "tpu_squeeze_in_sockets_closed_mm3": {
+   "pagina-a": 53.8,
+   "cinturino 1": 0.0,
+   "cinturino 2": 0.0,
+   "pagina-b": 53.8,
+   "pagina-pozzo": 35.9,
+   "pagina-tastiera": 49.1,
+   "piedino 1": 0.0,
+   "piedino 2": 0.0
+  },
+  "latch_strap_vs_cover_b_closed_mm3": 0.0,
+  "cover_a_vs_cover_b_through_the_swing_worst_mm3": 0.0
  },
  "all_parts_fit_bed": true,
  "all_parts_one_piece": true

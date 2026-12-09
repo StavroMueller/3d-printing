@@ -222,7 +222,7 @@ def lug_section(grow=0.0):
     """Hook on the strap's tip in closed-case (y, z): its lower face is undercut 45 degrees, so pulling seats it."""
     y0, z0 = Y_BODY - STRAP_T, H_A + 6.0
     s = poly([(y0 + 0.5, z0 + 0.5), (y0 - 2.2, z0 - 2.2), (y0 - 2.2, z0 + 0.8), (y0 + 0.5, z0 + 4.0)])
-    return s.offset(grow, JoinType.Miter, 2.0) if grow else s
+    return s.offset(grow, JoinType.Miter, 8.0) if grow else s
 
 
 def cinturino(xc):
@@ -364,9 +364,9 @@ b = b - (up(outline("voyager_half", VOYAGER[0], VOYAGER[1]), FLOOR, H_B + 1) ^ i
 b = b + (join([box(VOYAGER[0] + dx - WALL / 2, VOYAGER[0] + dx + WALL / 2, Y0 - 9, YL + 0.1, FLOOR - 0.01, voy_seat) for dx in (-52, -18, 18, 52)]) ^ interior(H_B))
 b = b - up(circle(VOYAGER[0], VOYAGER[1], 9, 48), -1, 3)
 # The page you turn: bound at the spine with four pegs, closed by two studs in the seam band.
-turn_pegs = [(x, 9.2) for x in (22.0, 56.0, 90.0, 124.0)]
+turn_pegs = [(x, 11.6) for x in (22.0, 56.0, 90.0, 124.0)]
 turn_studs = [(X0 + 22, YSL), (XC - 22, YSL)]
-turn_plan = rect(X0 + 0.2, XC - 0.2, 5.6, YSL + 2.2) - circle(VOYAGER[0], YSL + 3.2, 9.0, 48)      # thumb notch at the free edge
+turn_plan = rect(X0 + 0.2, XC - 0.2, 9.4, YSL + 2.2) - circle(VOYAGER[0], YSL + 3.2, 9.0, 48)      # thumb notch at the free edge
 b = b - up(turn_plan.offset(0.2, JoinType.Miter, 2.0), H_B - PAGE, H_B + 1)
 b = b - join([up(circle(x, y, PEG_HOLE_R, 24), H_B - PAGE - PEG_LEN - 1, H_B) for x, y in turn_pegs])
 b = b - join([up(circle(x, y, STUD_R + kit.TPU_GRIP / 2, 24), H_B - PAGE - PEG_LEN - 1, H_B) for x, y in turn_studs])
@@ -501,14 +501,17 @@ clash = {
     "cover_a_vs_cover_b_closed_mm3": round(kit.clash(closed["strumenti"][0], closed["fili"][0]), 2),
     "cover_a_vs_cover_b_stand_mm3": round(kit.clash(stand["strumenti"][0], stand["fili"][0]), 2),
     "macbook_vs_stand_mm3": round(kit.clash(stand_mac, join([s for s, _ in stand.values()])), 2),
-    "tpu_squeeze_in_sockets_closed_mm3": round(sum(kit.clash(closed[k][0], closed[h][0]) for k, h in
+    "tpu_squeeze_in_sockets_closed_mm3": {k: round(kit.clash(closed[k][0], closed[h][0]), 1) for k, h in
         [("pagina-a", "strumenti"), ("cinturino 1", "strumenti"), ("cinturino 2", "strumenti"),
-         ("pagina-b", "fili"), ("pagina-pozzo", "fili"), ("pagina-tastiera", "fili"), ("piedino 1", "fili"), ("piedino 2", "fili")]), 1),
+         ("pagina-b", "fili"), ("pagina-pozzo", "fili"), ("pagina-tastiera", "fili"), ("piedino 1", "fili"), ("piedino 2", "fili")]},
     "latch_strap_vs_cover_b_closed_mm3": round(kit.clash(closed["cinturino 1"][0] + closed["cinturino 2"][0], closed["fili"][0]), 2),
 }
+sweep = {int(phi): round(kit.clash(a, put(b, about_axis(phi - 180.0, H_A) @ B_HOME)), 2) for phi in range(0, int(180 + 2 * TILT) + 1, 10)}
+clash["cover_a_vs_cover_b_through_the_swing_worst_mm3"] = max(sweep.values())
 worst_device = max(clash["devices_vs_closed_case_mm3"].values())
 print("clash  devices vs closed case: worst %.2f mm3 of %d items | A vs B closed %.2f | A vs B stand %.2f | MacBook vs stand %.2f | strap vs B %.2f" % (
     worst_device, len(closed_gear), clash["cover_a_vs_cover_b_closed_mm3"], clash["cover_a_vs_cover_b_stand_mm3"], clash["macbook_vs_stand_mm3"], clash["latch_strap_vs_cover_b_closed_mm3"]))
+print("swing  A vs B every 10 deg from closed to the %d deg stop: worst %.2f mm3" % (180 + 2 * TILT, max(sweep.values())))
 
 # Stand numbers, read off the posed geometry.
 _, mb = pose_matrices("stand")
@@ -563,7 +566,7 @@ facts.update({
     "closed_size_mm": [X_LEN, Y_BODY + KNUCKLE_R, round(TOTAL, 1)], "bag_limit_mm": kit.size("bag"),
     "cover_heights_mm": {"A strumenti": round(H_A, 1), "B fili": round(H_B, 1)},
     "weight_g": {"petg_solid_upper_bound": petg_g, "tpu_solid_upper_bound": tpu_g, "printed_estimate": est_g},
-    "hinge": "17 interleaved knuckles, 1.75 mm filament pin, stop = mitre faces at %.0f deg of opening" % (180 + 2 * TILT),
+    "hinge": "%d interleaved knuckles, " % (len(edges) - 1) + "1.75 mm filament pin, stop = mitre faces at %.0f deg of opening" % (180 + 2 * TILT),
     "joints": "each cover is four quarters that drop together on dovetail teeth %.1f mm deep at %.0f mm pitch, fit %.2f mm" % (TOOTH, SEAM_PITCH, SEAM_GAP),
     "fascia_flat_length_mm": round(fascia_length, 1),
     "stand": stand_facts, "clash": clash,
@@ -574,8 +577,8 @@ json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
 # --- Sheet -------------------------------------------------------------------------------------------------
 if "--no-render" not in sys.argv:
     opened, open_gear, _ = assembly("open")
-    turning = np.eye(4); turning[1, 3], turning[2, 3] = -5.6, -H_B                  # the page, half turned about its bound edge
-    back = np.eye(4); back[1, 3], back[2, 3] = 5.6, H_B
+    turning = np.eye(4); turning[1, 3], turning[2, 3] = -9.4, -H_B                  # the page, half turned about its bound edge
+    back = np.eye(4); back[1, 3], back[2, 3] = 9.4, H_B
     opened["pagina-tastiera"] = (put(page_turn, pose_matrices("open")[1] @ back @ about_axis(105.0, 0.0) @ turning), "TPU")
     laid, cursor_x, cursor_y, row_h = [], 0.0, 0.0, 0.0
     for label, (solid, material, count, _) in parts.items():
