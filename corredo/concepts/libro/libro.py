@@ -23,44 +23,57 @@ NAME = "libro"
 WALL, FLOOR, FIT = kit.WALL, kit.FLOOR, kit.FIT
 
 # --- Parameters -------------------------------------------------------------------------------
-TILT = 35.0            # deg: mitre of each spine edge = slope of the laptop bed in stand mode
-X_LEN, Y_BODY = 354.4, 262.0   # cover length along the spine, depth from hinge axis to free edge
-PAGE = 1.2             # TPU page thickness; pages sit flush in a rebate
-RAIL = 7.7             # solid front rail of each cover: lip teeth, latch, feet
-FINGER = 5.8           # length of the interleaved fingers that join the four quarters of a cover
-SEAM = FINGER + 2 * WALL
-SEAM_GAP = 0.15        # fixed fit between quarters
+TILT = 35.0            # deg: mitre of each spine edge; the bed of the stand lies at about this slope
+BAG = kit.size("bag")
 KNUCKLE_R, PIN_R = 3.0, 1.1    # hinge barrel; 1.75 mm filament in a 2.2 mm teardrop bore
+X_LEN, Y_BODY = BAG[0], BAG[1] - KNUCKLE_R     # cover length along the spine, depth from hinge axis to free edge
+PAGE = 1.2             # TPU page thickness
+COIL_FIT = 0.3         # a coil of cable under a page is soft; it gets less air than a hard device
+TOOTH = 2.6            # depth of the dovetail teeth that join the four quarters of a cover
+SEAM = TOOTH + 2 * WALL
+SEAM_PITCH, SEAM_UNDERCUT, SEAM_GAP = 16.0, 0.9, 0.10
 GUSSET = 10.0          # how far down the mitre the knuckle's printable gusset runs
 MOVING = 0.4           # clearance between parts that move
-TOOTH_W, TOOTH_T, TOOTH_H = 30.0, 3.4, 8.0     # front lip teeth on cover B; they key into cover A
-TOOTH_X = (100.0, 260.0)
-STRAP_X = (60.0, 300.0)        # latch straps anchored in cover A; their anchors are A's feet
-FOOT_X = (25.0, 330.0)         # plain feet of cover B
+TOOTH_W, TOOTH_T, TOOTH_H = 24.0, 3.4, 8.0     # front lip teeth on cover B; closed, they key into cover A
+TOOTH_X = (70.0, 275.0)
+STRAP_X = (120.0, 300.0)       # latch straps anchored in cover A; their anchors are A's feet
+FOOT_X = (20.0, 325.0)         # plain feet of cover B
 STRAP_W, STRAP_T, STRAP_REACH = 14.0, 1.4, 13.5
 PEG_R, PEG_LEN = 2.0, 5.0
 PEG_HOLE_R = PEG_R + kit.TPU_GRIP / 2          # TPU pegs squeeze into undersize holes
 STUD_R = 1.5
-PIN_Z_ALONG_X, PIN_Z_ALONG_Y = 11.0, 5.0       # the two seam pins cross at different heights
 PLAN_CORNER = 8.0
 SCOOP_R = 8.0
+FASCIA_W = 12.0
 
 vx, vy, vz = kit.size("voyager_half")
-disc = kit.size("usbc_cable")[0] + 2 * FIT     # diameter of a cable-coil pocket
-H_A = FLOOR + kit.size("usbc_cable")[2] + FIT + PAGE          # a coil under a flush page
-H_B = FLOOR + kit.size("iem")[2] + FIT + PAGE                 # the IEM coil under a flush page
-TOTAL = H_A + H_B
-assert TOTAL >= 2 * FLOOR + kit.size("charger")[2] + FIT, "charger does not fit between the floors"
-TAN = np.tan(np.radians(TILT))
-Y0 = H_B * TAN + WALL                         # where pockets may start behind the mitred spine beam
-Y3 = Y_BODY - RAIL
-Y2 = Y3 - (vx + 2 * FIT)                      # front row: the keyboard halves lie turned a quarter
-Y1 = Y2 - SEAM
-YS = (Y1 + Y2) / 2                            # seam between spine quarters and front quarters
-XV = WALL + vy + 2 * FIT                      # right edge of the keyboard pocket
-XS = XV + SEAM / 2                            # seam between left and right quarters
-XB = XV + SEAM
-assert Y1 - Y0 >= kit.size("trackball")[1] + 2 * FIT, "spine row too shallow for the trackball"
+chx, chy, chz = kit.size("charger")
+tbx, tby, tbz = kit.size("trackball")
+cdx, cdy, cdz = kit.size("ac_cord")
+fx, fy, fz = kit.size("fiio")
+lgx, lgy, lgz = kit.size("voyager_legs")
+coil_z, iem_z = kit.size("usbc_cable")[2], kit.size("iem")[2]
+ball_r = kit.size("ball")[0] / 2
+disc = kit.size("usbc_cable")[0] + 2 * FIT     # diameter of a coil pocket
+TOTAL = BAG[2]
+H_A = FLOOR + coil_z + COIL_FIT + PAGE         # cover A: a coil under a flush page
+H_B = TOTAL - H_A
+assert FLOOR + chz + 0.4 + FLOOR <= TOTAL + 1e-6, "the charger does not fit between the two skins"
+assert FLOOR + iem_z + PAGE + coil_z + FLOOR <= TOTAL, "IEM coil + page + cable coil do not stack"
+TAN, COS = np.tan(np.radians(TILT)), np.cos(np.radians(TILT))
+
+# Plan grid (closed-plan coordinates). Left column: the keyboard halves, one per cover, then a round stack.
+# Right block: cord and two round stacks at the spine, the player and the ball, then charger and trackball.
+Y0 = (H_B - (H_B - PAGE - FIT - vz)) * TAN + WALL / COS + 0.1   # the keyboard in B sits high, so it may start this close to the spine
+X0, XC = WALL, WALL + vx + 2 * FIT
+XS, XR, X1 = XC + SEAM / 2, XC + SEAM, X_LEN - WALL
+YL = Y0 + vy + 2 * FIT                         # left column: seam band YL .. YL + SEAM
+YR = Y0 + cdx + 2 * FIT                        # right block: seam band YR .. YR + SEAM
+YSL, YSR = YL + SEAM / 2, YR + SEAM / 2
+Y_FRONT_L, Y_FRONT_R = YL + SEAM, YR + SEAM
+RAIL_R = Y_BODY - (Y_FRONT_R + chy + 2 * FIT)  # solid front rail of the right block
+assert RAIL_R >= 6.0 and Y_FRONT_L + disc + WALL <= Y_BODY, "front row does not fit the depth"
+assert X_LEN - (XS - TOOTH / 2) <= kit.USABLE[0] and YSL + TOOTH / 2 + KNUCKLE_R <= kit.USABLE[1]
 
 
 # --- Small geometry helpers ---------------------------------------------------------------------
@@ -136,28 +149,27 @@ def scoop(x, y, top, r=SCOOP_R):
 
 
 # --- Layout (closed-plan coordinates, shared by both covers) -----------------------------------------
-row_s = (Y0 + Y1) / 2
-disc_x = [WALL + (XV - WALL) / 2 - (disc + WALL) / 2, WALL + (XV - WALL) / 2 + (disc + WALL) / 2]
-ZONE_1 = (WALL, XV, Y0, Y1)                            # two coils in A, two in B, under pages
-ZONE_2 = (XB, XB + disc + 1.3, Y0, Y1)                 # one coil in A, the IEMs in B
-zone2_x = (ZONE_2[0] + ZONE_2[1]) / 2
-tbx, tby, tbz = kit.size("trackball")
-TRACKBALL = (ZONE_2[1] + WALL + tbx / 2 + FIT, Y0 + tby / 2 + FIT)
-ball_r = kit.size("ball")[0] / 2
-BALL = (X_LEN - WALL - ball_r - FIT, row_s, FLOOR + FIT + ball_r)      # centre of the ball, closed case
-VOYAGER = (WALL + vy / 2 + FIT, (Y2 + Y3) / 2)
-chx, chy, chz = kit.size("charger")
-CHARGER = (XB + chy / 2 + FIT, Y2 + chx / 2 + FIT)                      # turned a quarter
-lgx, lgy, lgz = kit.size("voyager_legs")
-LEGS = (XB + lgx / 2 + FIT, CHARGER[1] + chx / 2 + FIT + WALL + lgy / 2 + FIT)
-cdx, cdy, cdz = kit.size("ac_cord")
-CORD = (CHARGER[0] + chy / 2 + FIT + WALL + cdy / 2 + FIT, (Y2 + Y3) / 2)   # turned a quarter
-fx, fy, fz = kit.size("fiio")
-FIIO = (CORD[0] + cdy / 2 + FIT + WALL + fy / 2 + FIT, Y2 + fx / 2 + FIT)   # turned a quarter
-assert FIIO[0] + fy / 2 + FIT <= X_LEN - WALL and LEGS[1] + lgy / 2 + FIT <= Y3 and BALL[0] - ball_r - FIT >= TRACKBALL[0] + tbx / 2 + FIT + WALL
-CORD_Y = (CORD[1] - cdx / 2 - FIT, CORD[1] + cdx / 2 + FIT)
-STRAP_ANCHOR_Y = (CORD_Y[0] - 5.2, CORD_Y[1] + 5.2)                         # keyholes for the cord strap
-FASCIA_W = 12.0
+VOYAGER = (X0 + vx / 2 + FIT, Y0 + vy / 2 + FIT)                 # both halves, one above the other
+STACK_3 = (X0 + disc / 2, Y_FRONT_L + disc / 2)                  # IEMs in A, a coil in B
+LEGS = (XC - lgx / 2 - FIT - 3.0, Y_FRONT_L + 22.0)
+CORD = (XR + cdy / 2 + FIT, Y0 + cdx / 2 + FIT)                  # turned a quarter, along the seam
+ZONE_12 = (XR + cdy + 2 * FIT + WALL, X1, Y0, YR - (fy + 2 * FIT) - WALL)   # two round stacks under pages
+zx = (ZONE_12[0] + ZONE_12[1]) / 2
+STACKS_12 = [(zx - (disc + WALL) / 2, Y0 + disc / 2 + 0.4), (zx + (disc + WALL) / 2, Y0 + disc / 2 + 0.4)]
+FIIO = (ZONE_12[0] + fx / 2 + FIT, YR - fy / 2 - FIT)
+BALL = ((FIIO[0] + fx / 2 + FIT + WALL + X1) / 2, YR - ball_r - FIT - 3.0, FLOOR + FIT + ball_r)   # ball centre, closed case
+CHARGER = (XR + chx / 2 + FIT, Y_FRONT_R + chy / 2 + FIT)
+TRACKBALL = (CHARGER[0] + chx / 2 + FIT + WALL + tbx / 2 + FIT, Y_FRONT_R + tby / 2 + FIT)
+ZONE_3 = (X0, X0 + disc + WALL, Y_FRONT_L, Y_FRONT_L + disc)
+assert TRACKBALL[0] + tbx / 2 + FIT <= X1 and ZONE_12[1] - ZONE_12[0] >= 2 * disc + WALL and BALL[0] - ball_r - FIT >= FIIO[0] + fx / 2 + FIT + WALL
+CORD_Y = (CORD[1] - cdx / 2, CORD[1] + cdx / 2)
+ANCHOR_Y = (Y0 - 5.6, YSR)                                       # keyholes for the cord strap: spine beam and seam band
+
+
+def interior(height):
+    """Everything a pocket may occupy: behind the mitred spine face by one wall, measured square to the face."""
+    w = WALL / COS
+    return along_x(poly([(height * TAN + w, 0), (Y_BODY + 5, 0), (Y_BODY + 5, height + 5), (w - 5 * TAN, height + 5)]), -1, X_LEN + 1)
 
 
 def cover_body(height):
@@ -172,15 +184,15 @@ def cover_body(height):
 def knuckle_section():
     """Section in (y, z) about the hinge axis: barrel, plus a gusset down the mitre so it prints unsupported."""
     barrel = CrossSection.circle(KNUCKLE_R, 32)
-    web = poly([(0, 0), (GUSSET * TAN, -GUSSET), (GUSSET * TAN + 3, -GUSSET), (GUSSET * TAN + 3, 0)])
-    return (barrel + poly([(GUSSET * TAN, -GUSSET), (GUSSET * TAN + 3, -GUSSET), (GUSSET * TAN + 3, -GUSSET + 0.5)])).hull() + web
+    web = poly([(0, 0), (GUSSET * TAN, -GUSSET), (GUSSET * TAN + 2, -GUSSET), (GUSSET * TAN + 2, 0)])
+    return (barrel + poly([(GUSSET * TAN, -GUSSET), (GUSSET * TAN + 2, -GUSSET), (GUSSET * TAN + 2, -GUSSET + 0.5)])).hull() + web
 
 
 K = knuckle_section()
 # What the other cover's knuckle sweeps, seen from this cover, from closed (0) to the stop (180 + 2 TILT).
 fat = K.mirror((1, 0)).offset(MOVING, JoinType.Round, 2.0, 24)
 K_SWEEP = join2([fat.rotate(phi - 180.0) for phi in np.arange(0.0, 180.0 + 2 * TILT + 0.1, 5.0)])
-edges = np.concatenate([np.linspace(0, XS, 7), np.linspace(XS, X_LEN, 10)[1:]])   # A owns even zones, B odd
+edges = np.concatenate([np.linspace(0, XS, 7), np.linspace(XS, X_LEN, 10)[1:]])   # A owns even zones, B odd; the seam sits on a zone edge
 
 
 def spine(body, height, own):
@@ -209,7 +221,7 @@ def foot(xc):
 def lug_section(grow=0.0):
     """Hook on the strap's tip in closed-case (y, z): its lower face is undercut 45 degrees, so pulling seats it."""
     y0, z0 = Y_BODY - STRAP_T, H_A + 6.0
-    s = poly([(y0 + 0.5, z0), (y0 - 2.2, z0 - 2.2), (y0 - 2.2, z0 + 0.8), (y0 + 0.5, z0 + 4.0)])
+    s = poly([(y0 + 0.5, z0 + 0.5), (y0 - 2.2, z0 - 2.2), (y0 - 2.2, z0 + 0.8), (y0 + 0.5, z0 + 4.0)])
     return s.offset(grow, JoinType.Miter, 2.0) if grow else s
 
 
@@ -228,32 +240,29 @@ def tooth(xc):
     return along_y(section, Y_BODY - TOOTH_T, Y_BODY)
 
 
-# --- Seams: each cover is four quarters, joined by interleaved fingers and a filament pin ----------------
-def wave(centre, rows, first_sign):
-    """Points of a square-wave seam: (position along the seam, offset across it)."""
-    pts, sign = [], first_sign
-    for a, b in zip(rows[:-1], rows[1:]):
-        pts += [(a, centre + sign * FINGER / 2), (b, centre + sign * FINGER / 2)]; sign = -sign
+# --- Seams: each cover is four quarters that drop into one another on dovetail teeth -------------------
+def dovetails(s0, s1, sign):
+    """(along, across) points of a seam with dovetail teeth between s0 and s1; flat at -sign elsewhere."""
+    h, u, pts = TOOTH / 2, SEAM_UNDERCUT, []
+    n = int((s1 - s0) // SEAM_PITCH)
+    start = (s0 + s1 - n * SEAM_PITCH) / 2
+    for k in range(n):
+        s = start + k * SEAM_PITCH
+        pts += [(s + 4 + u, -h * sign), (s + 4 - u, h * sign), (s + 12 + u, h * sign), (s + 12 - u, -h * sign)]
     return pts
 
 
-def quarters(cover, beam_sign):
-    big = 600.0
-    rows_y = np.concatenate([[-big, Y0], np.linspace(Y0, Y1 - 3, 7)[1:], np.linspace(Y2 + 3, Y3, 11), [big]])
-    rows_x = np.concatenate([[-big], np.linspace(0, XS - 8, 11)[1:], np.linspace(XS + 8, X_LEN, 15)[:-1], [big]])
-    left = poly([(-big, -big)] + [(x, y) for y, x in wave(XS, rows_y, beam_sign)] + [(-big, big)])
-    spine_side = poly([(-big, -big)] + wave(YS, rows_x, 1.0) + [(big, -big)])
+def quarters(cover, sign):
+    """Split a cover on its seams. `sign` shifts the seam in the spine beam so it never falls under one of the cover's own knuckles."""
+    big, h = 600.0, TOOTH / 2 * sign
+    xs = [(-big, -h)] + dovetails(Y0 + 2, YSR - 5, sign) + dovetails(YSR + 5, YSL - 5, sign) + dovetails(YSL + 5, Y_BODY - 4, sign) + [(big, -h)]
+    left = poly([(-big, -big)] + [(XS + off, along) for along, off in xs] + [(-big, big)])
+    below_l = poly([(-big, -big)] + [(along, YSL + off) for along, off in [(-big, -h)] + dovetails(X0 + 2, XC - 2, sign) + [(big, -h)]] + [(big, -big)])
+    below_r = poly([(-big, -big)] + [(along, YSR + off) for along, off in [(-big, -h)] + dovetails(XR + 2, X1 - 2, sign) + [(big, -h)]] + [(big, -big)])
     everything = rect(-big, big, -big, big)
-    out = {}
-    for xn, xr in (("sx", left), ("dx", everything - left)):
-        for yn, yr in (("dorso", spine_side), ("fronte", everything - spine_side)):
-            region = (xr ^ yr).offset(-SEAM_GAP / 2, JoinType.Miter, 4.0)
-            out["%s-%s" % (yn, xn)] = cover ^ up(region, -5, 60)
-    return out
-
-
-def seam_pins(cover):
-    return cover - along_x(teardrop(PIN_R).translate((YS, PIN_Z_ALONG_X)), -1, X_LEN + 1) - along_y(teardrop(PIN_R).translate((XS, PIN_Z_ALONG_Y)), Y0, Y_BODY + 1)
+    right = everything - left
+    regions = {"dorso-sx": left ^ below_l, "fronte-sx": left - below_l, "dorso-dx": right ^ below_r, "fronte-dx": right - below_r}
+    return {k: cover ^ up(r.offset(-SEAM_GAP / 2, JoinType.Miter, 4.0), -5, 60) for k, r in regions.items()}
 
 
 # --- Pages -------------------------------------------------------------------------------------
@@ -263,113 +272,119 @@ def fingers(cx, cy):
     return join2([circle(cx, cy, 13.0, 48)] + [slit.rotate(a).translate((cx, cy)) for a in range(0, 360, 45)])
 
 
-def zone_pegs(zone, extra=()):
-    x0, x1, y0, y1 = zone
-    return [(x0 + 5.5, y0 + 5.5), (x1 - 5.5, y0 + 5.5), (x0 + 5.5, y1 - 5.5), (x1 - 5.5, y1 - 5.5)] + list(extra)
-
-
-def coil_zone(cover, height, zone, centres, pegs, spokes):
+def coil_zone(cover, height, zone, centres, pegs, seat_z, page_top):
     """Cut a pegged page zone: rebate, coil pockets, lightening voids under the page. Returns (cover, page)."""
     x0, x1, y0, y1 = zone
-    top = height - PAGE
+    top = page_top - PAGE
     pockets = join2([circle(cx, cy, disc / 2, 96) for cx, cy in centres])
     bosses = join2([circle(px, py, PEG_HOLE_R + 2.2, 24) for px, py in pegs])
     void = rect(x0, x1, y0, y1).offset(-WALL, JoinType.Miter, 2.0) - (pockets + bosses).offset(WALL, JoinType.Round, 2.0, 48)
-    cover = cover - up(rect(x0, x1, y0, y1), top, height + 1) - up(pockets + void, FLOOR, height)
+    cover = cover - up(rect(x0, x1, y0, y1), top, height + 1) - (up(pockets + void, FLOOR, height) ^ interior(height))
     cover = cover - join([up(circle(px, py, PEG_HOLE_R, 24), top - PEG_LEN - 1, height) for px, py in pegs])
-    if spokes > FLOOR:       # three spokes lift a thin coil up to the page
+    if seat_z > FLOOR:       # three spokes lift a thin coil up to the page
         bars = join2([rect(-disc / 2, disc / 2, -WALL / 2, WALL / 2).rotate(a) for a in (0, 60, 120)])
-        cover = cover + join([up(bars.translate(c) ^ circle(c[0], c[1], disc / 2, 96), FLOOR - 0.01, spokes) for c in centres])
+        cover = cover + join([up(bars.translate(c) ^ circle(c[0], c[1], disc / 2, 96), FLOOR - 0.01, seat_z) for c in centres])
     sheet = rect(x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2) - join2([fingers(cx, cy) for cx, cy in centres])
-    page = up(sheet, top, height) + join([up(circle(px, py, PEG_R, 24), top - PEG_LEN, top) for px, py in pegs])
+    page = up(sheet, top, page_top) + join([up(circle(px, py, PEG_R, 24), top - PEG_LEN, top) for px, py in pegs])
     return cover, page
 
 
-# --- Cover A: strumenti -------------------------------------------------------------------------
+def corner_pegs(zone, inset=5.0, extra=()):
+    x0, x1, y0, y1 = zone
+    return [(x0 + inset, y0 + inset), (x1 - inset, y0 + inset), (x0 + inset, y1 - inset), (x1 - inset, y1 - inset)] + list(extra)
+
+
+PEGS_12 = corner_pegs(ZONE_12, 5.5, [(zx, ZONE_12[2] + 5.5), (zx, ZONE_12[3] - 5.5)])
+PEGS_3 = corner_pegs(ZONE_3, 4.6)
+keyhole = poly([(-0.8, 1), (-0.8, -3.2), (-2.2, -5.0), (0, -7.2), (2.2, -5.0), (0.8, -3.2), (0.8, 1)])   # a slit over a diamond bore
+
+# --- Cover A: strumenti (the cover that stays on the desk) -------------------------------------------
 ghosts_a, ghosts_b = {}, {}
 a = cover_body(H_A)
 cuts = []
 for key, name, (cx, cy), z, quarter in [
-        ("voyager_half sx", "voyager_half", VOYAGER, FLOOR, True), ("charger", "charger", CHARGER, FLOOR, True),
+        ("voyager_half sx", "voyager_half", VOYAGER, FLOOR, False), ("charger", "charger", CHARGER, FLOOR, False),
         ("trackball", "trackball", TRACKBALL, FLOOR, False), ("ac_cord", "ac_cord", CORD, FLOOR, True),
-        ("fiio", "fiio", FIIO, H_A - FIT - fz, True), ("voyager_legs", "voyager_legs", LEGS, H_A - FIT - lgz, False)]:
+        ("iem", "iem", STACK_3, FLOOR, False), ("fiio", "fiio", FIIO, H_A - FIT - fz, False),
+        ("voyager_legs", "voyager_legs", LEGS, H_A - FIT - lgz, False)]:
     cutter, ghosts_a[key] = seat(name, cx, cy, z, quarter)
     cuts.append(cutter)
 cuts.append(Manifold.sphere(ball_r + FIT, 96).translate(list(BALL)))
 ghosts_a["ball"] = kit.ghost("ball").translate([BALL[0], BALL[1], BALL[2] - ball_r])
-a = a - join(cuts)
-fiio_rails = join([box(FIIO[0] + dx - WALL / 2, FIIO[0] + dx + WALL / 2, Y2, FIIO[1] + fx / 2, FLOOR - 0.01, H_A - FIT - fz) for dx in (-14, 0, 14)])
-a = a + (fiio_rails ^ up(outline("fiio", FIIO[0], FIIO[1], True), 0, H_A))
-A1_CENTRES = [(disc_x[0], row_s), (disc_x[1], row_s)]
-a, page_a1 = coil_zone(a, H_A, ZONE_1, A1_CENTRES, zone_pegs(ZONE_1, [((XV + WALL) / 2, Y0 + 5.5), ((XV + WALL) / 2, Y1 - 5.5)]), 0)
-a, page_a2 = coil_zone(a, H_A, ZONE_2, [(zone2_x, row_s)], zone_pegs(ZONE_2), 0)
-for i, c in enumerate(A1_CENTRES + [(zone2_x, row_s)]):
+cuts.append(up(outline("fiio", FIIO[0], FIIO[1]), FLOOR, H_A))
+a = a - (join(cuts) ^ interior(H_A))
+a = a + join([box(FIIO[0] + dx - WALL / 2, FIIO[0] + dx + WALL / 2, FIIO[1] - fy / 2 - FIT - 0.1, YR + 0.1, FLOOR - 0.01, H_A - FIT - fz) for dx in (-32, 0, 32)])
+a, page_a = coil_zone(a, H_A, ZONE_12, STACKS_12, PEGS_12, FLOOR, H_A)
+for i, c in enumerate(STACKS_12):
     ghosts_a["usbc_cable %d" % (i + 1)] = kit.ghost("usbc_cable").translate([c[0], c[1], FLOOR])
 push = [(VOYAGER[0] - 35, VOYAGER[1], 9), (VOYAGER[0] + 35, VOYAGER[1], 9), (CHARGER[0], CHARGER[1], 9), (TRACKBALL[0], TRACKBALL[1], 9),
-        (CORD[0], CORD[1], 9), (LEGS[0], LEGS[1], 5), (BALL[0], BALL[1], 6)]
+        (CORD[0], CORD[1], 9), (STACK_3[0], STACK_3[1], 9), (LEGS[0], LEGS[1], 5), (FIIO[0] + 16, FIIO[1], 7), (BALL[0], BALL[1], 6)]
 a = a - join([up(circle(x, y, r, 48), -1, 12) for x, y, r in push])
-a = a - join([scoop(XV + 1.5, VOYAGER[1], H_A), scoop(XB - 1.5, CHARGER[1], H_A), scoop(LEGS[0] + lgx / 2 + 3, LEGS[1], H_A),
-              scoop(FIIO[0], FIIO[1] + fx / 2 + 3, H_A), scoop(TRACKBALL[0] + tbx / 2 + 4, Y0 + 60, H_A)])
-keyhole = poly([(-0.8, 1), (-0.8, -3.2), (-2.2, -5.0), (0, -7.2), (2.2, -5.0), (0.8, -3.2), (0.8, 1)])   # slit over a diamond bore
-a = a - join([along_x(keyhole.translate((y, H_A)), CORD[0] - FASCIA_W / 2 - 0.5, CORD[0] + FASCIA_W / 2 + 0.5) for y in STRAP_ANCHOR_Y])
+a = a - join([scoop(XC + 1.5, VOYAGER[1], H_A), scoop(XR - 1.5, CHARGER[1], H_A), scoop(LEGS[0], LEGS[1] + lgy / 2 + 4, H_A),
+              scoop(STACK_3[0] + disc / 2 + 2.5, STACK_3[1] + 12, H_A), scoop(FIIO[0], YR + 1.0, H_A), scoop(TRACKBALL[0], TRACKBALL[1] + tby / 2 + 4, H_A)])
+a = a - join([along_x(keyhole.translate((y, H_A)), CORD[0] - FASCIA_W / 2 - 0.5, CORD[0] + FASCIA_W / 2 + 0.5) for y in ANCHOR_Y])
 a = a - join([box(x - TOOTH_W / 2 - 0.2, x + TOOTH_W / 2 + 0.2, Y_BODY - TOOTH_T - 0.2, Y_BODY + 1, H_A - TOOTH_H - 0.2, H_A + 1) for x in TOOTH_X])
 a = a - join([strap_channel(x, -1, H_A + 1) + foot_slot(x) for x in STRAP_X])
-a = seam_pins(spine(a, H_A, 0))
+a = spine(a, H_A, 0)
 
-# --- Cover B: fili (plan coordinates; z from its own outer face) --------------------------------------
+# --- Cover B: fili (the cover you lift; plan coordinates, z from its own outer face) ---------------------
 b = cover_body(H_B)
-basin = rect(XB, X_LEN - WALL, Y2, Y3, 4.0) + rect(ZONE_2[1] + WALL, X_LEN - WALL, Y0, Y1, 4.0)     # room over A's tall things
-b = b - up(basin, FLOOR, H_B + 1)
+front = Y_FRONT_R + chy + 2 * FIT
+basins = [rect(XR, ZONE_12[0] - WALL, Y0 - 6, YR, 3.0),                     # over the cord
+          rect(ZONE_12[0], X1, ZONE_12[3] + WALL, YR, 3.0),                 # over the player and the ball
+          rect(XR, X1, Y_FRONT_R, front, 3.0),                              # over the charger and the trackball
+          rect(ZONE_3[1] + WALL, XC, Y_FRONT_L, front, 3.0)]                # over the legs
+b = b - (up(join2(basins), FLOOR, H_B + 1) ^ interior(H_B))
 
 
 def rib(x, y0, y1, a_top):
-    """A rib on B's floor that comes down to FIT above something in A whose top is at a_top (closed-case z)."""
+    """A rib on B's floor that stops FIT above something in A whose top is at a_top (closed-case z)."""
     return box(x - WALL / 2, x + WALL / 2, y0, y1, FLOOR - 0.01, TOTAL - a_top - FIT)
 
 
-ribs = [rib(CHARGER[0] + dx, Y2 - 0.1, CHARGER[1] + chx / 2, FLOOR + chz) for dx in (-25, 0, 25)]
-ribs += [rib(FIIO[0] + dx, Y2 - 0.1, FIIO[1] + fx / 2, H_A - FIT) for dx in (-12, 12)]
-ribs += [rib(LEGS[0] + dx, LEGS[1] - 8, Y3 + 0.1, H_A - FIT) for dx in (-15, 15)]
-ribs += [rib(TRACKBALL[0] + dx, Y0 - 0.1, TRACKBALL[1] + tby / 2 - 6, FLOOR + tbz) for dx in (-20, 0, 20)]
-cup = up(circle(BALL[0], BALL[1], ball_r + FIT + WALL, 72), 0.01, H_B) + box(BALL[0], X_LEN - WALL / 2, BALL[1] - 6, BALL[1] + 6, 0.01, H_B)
+ribs = [rib(FIIO[0] + dx, FIIO[1] - 16, YR + 0.1, H_A - FIT) for dx in (-30, 0, 30)]
+ribs += [rib(LEGS[0] + dx, Y_FRONT_L - 0.1, LEGS[1] + 8, H_A - FIT) for dx in (-18, 18)]
+ribs += [rib(TRACKBALL[0] + dx, Y_FRONT_R - 0.1, TRACKBALL[1] + 20, FLOOR + tbz) for dx in (-22, 0, 22)]
 ball_b = [BALL[0], BALL[1], TOTAL - BALL[2]]
+cup = up(circle(BALL[0], BALL[1], ball_r + FIT + WALL, 72), 0.01, H_B) + box(BALL[0] - WALL / 2, BALL[0] + WALL / 2, BALL[1], YR + 0.1, 0.01, H_B)
 b = b + join(ribs) + cup
 b = b - Manifold.sphere(ball_r + FIT, 96).translate(ball_b) - up(circle(BALL[0], BALL[1], ball_r + FIT, 96), ball_b[2], H_B + 1) - up(circle(BALL[0], BALL[1], 6, 48), -1, H_B)
-b, page_b1 = coil_zone(b, H_B, ZONE_1, A1_CENTRES, zone_pegs(ZONE_1, [((XV + WALL) / 2, Y0 + 5.5), ((XV + WALL) / 2, Y1 - 5.5)]), H_B - PAGE - FIT - kit.size("usbc_cable")[2])
-b, page_b2 = coil_zone(b, H_B, ZONE_2, [(zone2_x, row_s)], zone_pegs(ZONE_2), 0)
-coil_z = H_B - PAGE - FIT - kit.size("usbc_cable")[2]
-ghosts_b["usbc_cable 4"] = kit.ghost("usbc_cable").translate([disc_x[0], row_s, coil_z])
-ghosts_b["keyboard_cables"] = kit.ghost("keyboard_cables").translate([disc_x[1], row_s, coil_z])
-ghosts_b["iem"] = kit.ghost("iem").translate([zone2_x, row_s, FLOOR])
-# The right keyboard half, keys toward the page, on rails.
+coil_seat = H_B - PAGE - COIL_FIT - coil_z
+b, page_b = coil_zone(b, H_B, ZONE_12, STACKS_12, PEGS_12, coil_seat, H_B)
+ghosts_b["usbc_cable 3"] = kit.ghost("usbc_cable").translate([STACKS_12[0][0], STACKS_12[0][1], coil_seat])
+ghosts_b["usbc_cable 4"] = kit.ghost("usbc_cable").translate([STACKS_12[1][0], STACKS_12[1][1], coil_seat])
+# Third stack: the coil lies on B's skin and its page sits down in a well, just clear of the IEMs in A.
+well_page_top = H_B - (FLOOR + iem_z + 0.1 - H_A)
+b, page_well = coil_zone(b, H_B, ZONE_3, [STACK_3], PEGS_3, FLOOR, well_page_top)
+ghosts_b["keyboard_cables"] = kit.ghost("keyboard_cables").translate([STACK_3[0], STACK_3[1], FLOOR])
+# The right keyboard half, keys toward its page, on rails.
 voy_seat = H_B - PAGE - FIT - vz
-cutter, ghosts_b["voyager_half dx"] = seat("voyager_half", VOYAGER[0], VOYAGER[1], voy_seat, True)
-voy_plan = outline("voyager_half", VOYAGER[0], VOYAGER[1], True)
-b = b - up(voy_plan, FLOOR, H_B + 1)
-b = b + join([box(VOYAGER[0] + dx - WALL / 2, VOYAGER[0] + dx + WALL / 2, Y2 - 0.1, Y3 + 0.1, FLOOR - 0.01, voy_seat) for dx in (-54, -18, 18, 54)])
+ghosts_b["voyager_half dx"] = kit.ghost("voyager_half").translate([VOYAGER[0], VOYAGER[1], voy_seat])
+b = b - (up(outline("voyager_half", VOYAGER[0], VOYAGER[1]), FLOOR, H_B + 1) ^ interior(H_B))
+b = b + (join([box(VOYAGER[0] + dx - WALL / 2, VOYAGER[0] + dx + WALL / 2, Y0 - 9, YL + 0.1, FLOOR - 0.01, voy_seat) for dx in (-52, -18, 18, 52)]) ^ interior(H_B))
 b = b - up(circle(VOYAGER[0], VOYAGER[1], 9, 48), -1, 3)
-# The page you turn: pegged along the seam band (its hinge), two studs in the front rail.
-turn_pegs = [(x, YS) for x in np.linspace(0, XS - 8, 11)[[1, 3, 6, 8]] + (XS - 8) / 20]
-turn_studs = [(WALL + 14, Y3 + 3.0), (XV - 14, Y3 + 3.0)]
-turn_plan = rect(WALL + 0.2, XV - 0.2, YS - 3.0, Y3 - 0.2) + join2([rect(x - 5, x + 5, Y3 - 1, Y3 + 5.6, 1.5) for x, _ in turn_studs])
-turn_plan = turn_plan - circle(VOYAGER[0], Y3 + 3, 9.0, 48)                    # thumb notch at the free edge
+# The page you turn: bound at the spine with four pegs, closed by two studs in the seam band.
+turn_pegs = [(x, 9.2) for x in (22.0, 56.0, 90.0, 124.0)]
+turn_studs = [(X0 + 22, YSL), (XC - 22, YSL)]
+turn_plan = rect(X0 + 0.2, XC - 0.2, 5.6, YSL + 2.2) - circle(VOYAGER[0], YSL + 3.2, 9.0, 48)      # thumb notch at the free edge
 b = b - up(turn_plan.offset(0.2, JoinType.Miter, 2.0), H_B - PAGE, H_B + 1)
 b = b - join([up(circle(x, y, PEG_HOLE_R, 24), H_B - PAGE - PEG_LEN - 1, H_B) for x, y in turn_pegs])
 b = b - join([up(circle(x, y, STUD_R + kit.TPU_GRIP / 2, 24), H_B - PAGE - PEG_LEN - 1, H_B) for x, y in turn_studs])
-b = b - scoop(VOYAGER[0], Y3 + 3, H_B - PAGE, 7.0)
+b = b - scoop(VOYAGER[0], YSL + 3.2, H_B - PAGE, 7.0)
 page_turn = up(turn_plan, H_B - PAGE, H_B) + join([up(circle(x, y, PEG_R, 24), H_B - PAGE - PEG_LEN, H_B - PAGE) for x, y in turn_pegs] +
                                                  [up(circle(x, y, STUD_R, 24), H_B - PAGE - PEG_LEN, H_B - PAGE) for x, y in turn_studs])
+b = b - join([box(CORD[0] - FASCIA_W / 2 - 1, CORD[0] + FASCIA_W / 2 + 1, y - 3.2, y + 6.0, H_B - 1.8, H_B + 1) for y in ANCHOR_Y])   # room for the cord strap's ends
 b = b + join([tooth(x) for x in TOOTH_X])
 b = b - join([strap_channel(x, H_B - STRAP_REACH - 0.6, H_B + 1) for x in STRAP_X])
 b = b - join([along_x(lug_section(0.2), x - STRAP_W / 2 - 0.4, x + STRAP_W / 2 + 0.4).mirror([0, 0, 1]).translate([0, 0, TOTAL]) for x in STRAP_X])
 b = b - join([foot_slot(x) for x in FOOT_X])
-b = seam_pins(spine(b, H_B, 1))
+b = spine(b, H_B, 1)
 
 
 # --- The cord strap ("fascia"): a TPU ribbon over the mains cord, beads snapped into two keyholes ---------
 cord_top = FLOOR + cdz + 0.9
-path = [(STRAP_ANCHOR_Y[0], H_A - 5.0), (STRAP_ANCHOR_Y[0], H_A + 0.7), (CORD_Y[0] - 0.9, H_A + 0.7), (CORD_Y[0] - 0.9, cord_top),
-        (CORD_Y[1] + 0.9, cord_top), (CORD_Y[1] + 0.9, H_A + 0.7), (STRAP_ANCHOR_Y[1], H_A + 0.7), (STRAP_ANCHOR_Y[1], H_A - 5.0)]
+path = [(ANCHOR_Y[0], H_A - 5.0), (ANCHOR_Y[0], H_A + 0.7), (CORD_Y[0] - 1.0, H_A + 0.7), (CORD_Y[0] - 1.0, cord_top),
+        (CORD_Y[1] + 1.0, cord_top), (CORD_Y[1] + 1.0, H_A + 0.7), (ANCHOR_Y[1], H_A + 0.7), (ANCHOR_Y[1], H_A - 5.0)]
 fascia_length = float(sum(np.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(path[:-1], path[1:])))
 dot = CrossSection.circle(0.6, 12)
 ribbon = join2([CrossSection.batch_hull([dot.translate(p), dot.translate(q)]) for p, q in zip(path[:-1], path[1:])])
@@ -393,15 +408,16 @@ for q, solid in quarters(a, -1.0).items():
     parts["strumenti-" + q] = (to_bed(solid), "PETG", 1, "outer face")
 for q, solid in quarters(b, 1.0).items():
     parts["fili-" + q] = (to_bed(true_b(solid)), "PETG", 1, "outer face")
-parts["pagina-a1"] = (to_bed(page_a1.rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
-parts["pagina-a2"] = (to_bed(page_a2.rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
-parts["pagina-b1"] = (to_bed(true_b(page_b1).rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
-parts["pagina-b2"] = (to_bed(true_b(page_b2).rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
+parts["pagina-a"] = (to_bed(page_a.rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
+parts["pagina-b"] = (to_bed(true_b(page_b).rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
+parts["pagina-pozzo"] = (to_bed(true_b(page_well).rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
 parts["pagina-tastiera"] = (to_bed(true_b(page_turn).rotate([180, 0, 0])), "TPU", 1, "top face, pegs up")
 parts["cinturino"] = (to_bed(cinturino(0.0).rotate([-90, 0, 0])), "TPU", 2, "front face")
 parts["piedino"] = (to_bed(foot(0.0).rotate([-90, 0, 0])), "TPU", 2, "front face")
 parts["fascia"] = (fascia_flat, "TPU", 1, "flat")
 
+closed_size = (X_LEN, Y_BODY + KNUCKLE_R, TOTAL)
+assert all(c <= limit + 1e-6 for c, limit in zip(closed_size, BAG)), "closed case %s does not fit the bag %s" % (closed_size, BAG)
 print("%s: closed %.1f x %.1f x %.1f mm  (A %.1f + B %.1f), bed tilt %.0f deg" % (NAME, X_LEN, Y_BODY + KNUCKLE_R, TOTAL, H_A, H_B, TILT))
 facts = {"name": NAME, "parts": []}
 for label, (solid, material, count, face) in parts.items():
@@ -448,9 +464,9 @@ def put(solid, matrix):
     return solid.transform(matrix[:3, :])
 
 
-a_parts = {"strumenti": (a, "PETG"), "pagina-a1": (page_a1, "TPU"), "pagina-a2": (page_a2, "TPU"), "fascia": (fascia_worn, "TPU"),
+a_parts = {"strumenti": (a, "PETG"), "pagina-a": (page_a, "TPU"), "fascia": (fascia_worn, "TPU"),
            "cinturino 1": (cinturino(STRAP_X[0]), "TPU"), "cinturino 2": (cinturino(STRAP_X[1]), "TPU")}
-b_parts = {"fili": (b, "PETG"), "pagina-b1": (page_b1, "TPU"), "pagina-b2": (page_b2, "TPU"), "pagina-tastiera": (page_turn, "TPU"),
+b_parts = {"fili": (b, "PETG"), "pagina-b": (page_b, "TPU"), "pagina-pozzo": (page_well, "TPU"), "pagina-tastiera": (page_turn, "TPU"),
            "piedino 1": (foot(FOOT_X[0]), "TPU"), "piedino 2": (foot(FOOT_X[1]), "TPU")}
 MAC = kit.size("macbook")
 mac_front = Y_BODY - TOOTH_T - 0.3
@@ -486,8 +502,8 @@ clash = {
     "cover_a_vs_cover_b_stand_mm3": round(kit.clash(stand["strumenti"][0], stand["fili"][0]), 2),
     "macbook_vs_stand_mm3": round(kit.clash(stand_mac, join([s for s, _ in stand.values()])), 2),
     "tpu_squeeze_in_sockets_closed_mm3": round(sum(kit.clash(closed[k][0], closed[h][0]) for k, h in
-        [("pagina-a1", "strumenti"), ("pagina-a2", "strumenti"), ("cinturino 1", "strumenti"), ("cinturino 2", "strumenti"),
-         ("pagina-b1", "fili"), ("pagina-b2", "fili"), ("pagina-tastiera", "fili"), ("piedino 1", "fili"), ("piedino 2", "fili")]), 1),
+        [("pagina-a", "strumenti"), ("cinturino 1", "strumenti"), ("cinturino 2", "strumenti"),
+         ("pagina-b", "fili"), ("pagina-pozzo", "fili"), ("pagina-tastiera", "fili"), ("piedino 1", "fili"), ("piedino 2", "fili")]), 1),
     "latch_strap_vs_cover_b_closed_mm3": round(kit.clash(closed["cinturino 1"][0] + closed["cinturino 2"][0], closed["fili"][0]), 2),
 }
 worst_device = max(clash["devices_vs_closed_case_mm3"].values())
@@ -548,7 +564,7 @@ facts.update({
     "cover_heights_mm": {"A strumenti": round(H_A, 1), "B fili": round(H_B, 1)},
     "weight_g": {"petg_solid_upper_bound": petg_g, "tpu_solid_upper_bound": tpu_g, "printed_estimate": est_g},
     "hinge": "17 interleaved knuckles, 1.75 mm filament pin, stop = mitre faces at %.0f deg of opening" % (180 + 2 * TILT),
-    "joints": "each cover is four quarters: interleaved fingers %.1f mm long, fit %.2f mm, locked by two crossing filament pins" % (FINGER, SEAM_GAP),
+    "joints": "each cover is four quarters that drop together on dovetail teeth %.1f mm deep at %.0f mm pitch, fit %.2f mm" % (TOOTH, SEAM_PITCH, SEAM_GAP),
     "fascia_flat_length_mm": round(fascia_length, 1),
     "stand": stand_facts, "clash": clash,
     "all_parts_fit_bed": all(f["fits_bed"] for f in facts["parts"]), "all_parts_one_piece": all(f["pieces"] == 1 for f in facts["parts"]),
@@ -558,6 +574,9 @@ json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
 # --- Sheet -------------------------------------------------------------------------------------------------
 if "--no-render" not in sys.argv:
     opened, open_gear, _ = assembly("open")
+    turning = np.eye(4); turning[1, 3], turning[2, 3] = -5.6, -H_B                  # the page, half turned about its bound edge
+    back = np.eye(4); back[1, 3], back[2, 3] = 5.6, H_B
+    opened["pagina-tastiera"] = (put(page_turn, pose_matrices("open")[1] @ back @ about_axis(105.0, 0.0) @ turning), "TPU")
     laid, cursor_x, cursor_y, row_h = [], 0.0, 0.0, 0.0
     for label, (solid, material, count, _) in parts.items():
         for _ in range(count):
@@ -570,8 +589,8 @@ if "--no-render" not in sys.argv:
     mac_mesh = [(kit.to_mesh(stand_mac), render.ALUMINIUM, 0.45)]
     render.sheet(os.path.join(HERE, NAME + ".png"), "Libro - a book of two mitred covers; folded back it stands  (%.0f x %.0f x %.1f mm closed)" % (X_LEN, Y_BODY + KNUCKLE_R, TOTAL), [
         ("closed, as it goes in the bag", scene(closed), -58, 28),
-        ("open and packed, from above", scene(opened, open_gear), -90, 89.9),
-        ("open and packed", scene(opened, open_gear), -62, 38),
+        ("open and packed, from above (keyboard page half turned)", scene(opened, open_gear), 180, 89.9),
+        ("open and packed", scene(opened, open_gear), -150, 36),
         ("stand: %.0f deg, MacBook hinge line %.0f mm up" % (BED_TILT, hinge_line[2]), scene(stand, stand_gear and {}, mac_mesh), -55, 22),
         ("stand from the side", scene(stand, {}, mac_mesh), 0, 4),
         ("printed parts, print orientation", laid, -90, 62),

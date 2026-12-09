@@ -5,273 +5,253 @@
    "part": "strumenti-dorso-sx",
    "material": "PETG",
    "extents": [
-    155.3,
-    114.4,
-    20.9
+    147.1,
+    168.0,
+    20.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 14575,
+   "bed_contact_mm2": 21513,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 107.3,
-   "solid_grams": 136,
+   "solid_cm3": 69.1,
+   "solid_grams": 88,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 84
+   "printed_grams_estimate": 81
   },
   {
    "part": "strumenti-fronte-sx",
    "material": "PETG",
    "extents": [
-    155.3,
-    156.2,
-    17.9
+    147.1,
+    79.5,
+    17.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 22533,
+   "bed_contact_mm2": 10826,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 71.1,
-   "solid_grams": 90,
+   "solid_cm3": 113.1,
+   "solid_grams": 144,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 80
+   "printed_grams_estimate": 58
   },
   {
    "part": "strumenti-dorso-dx",
    "material": "PETG",
    "extents": [
-    204.7,
-    114.4,
-    20.9
+    200.4,
+    143.0,
+    20.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 18935,
+   "bed_contact_mm2": 24528,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 166.1,
-   "solid_grams": 211,
+   "solid_cm3": 143.5,
+   "solid_grams": 182,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 103
+   "printed_grams_estimate": 122
   },
   {
    "part": "strumenti-fronte-dx",
    "material": "PETG",
    "extents": [
-    204.7,
-    156.2,
-    17.9
+    200.4,
+    104.5,
+    17.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 30000,
+   "bed_contact_mm2": 19650,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 222.2,
-   "solid_grams": 282,
+   "solid_cm3": 86.9,
+   "solid_grams": 110,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 134
+   "printed_grams_estimate": 79
   },
   {
    "part": "fili-dorso-sx",
    "material": "PETG",
    "extents": [
-    155.3,
-    114.4,
-    29.9
+    147.1,
+    168.0,
+    28.3
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 13587,
+   "bed_contact_mm2": 20855,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 150.0,
-   "solid_grams": 191,
+   "solid_cm3": 81.4,
+   "solid_grams": 103,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 114
+   "printed_grams_estimate": 98
   },
   {
    "part": "fili-fronte-sx",
    "material": "PETG",
    "extents": [
-    155.3,
-    156.2,
-    34.9
+    147.1,
+    79.5,
+    33.3
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 22800,
-   "unsupported_overhang_mm2": 38,
-   "solid_cm3": 105.6,
-   "solid_grams": 134,
+   "bed_contact_mm2": 11169,
+   "unsupported_overhang_mm2": 4,
+   "solid_cm3": 69.4,
+   "solid_grams": 88,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 108
+   "printed_grams_estimate": 68
   },
   {
    "part": "fili-dorso-dx",
    "material": "PETG",
    "extents": [
-    204.7,
-    114.4,
-    29.9
+    200.4,
+    143.0,
+    28.3
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 17960,
+   "bed_contact_mm2": 23853,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 173.3,
-   "solid_grams": 220,
+   "solid_cm3": 163.6,
+   "solid_grams": 208,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 129
+   "printed_grams_estimate": 160
   },
   {
    "part": "fili-fronte-dx",
    "material": "PETG",
    "extents": [
-    204.7,
-    156.2,
-    34.9
+    200.4,
+    104.5,
+    33.3
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 30575,
-   "unsupported_overhang_mm2": 38,
-   "solid_cm3": 134.8,
-   "solid_grams": 171,
+   "bed_contact_mm2": 20317,
+   "unsupported_overhang_mm2": 4,
+   "solid_cm3": 86.2,
+   "solid_grams": 109,
    "pieces": 1,
    "count": 1,
    "bed_face": "outer face",
    "supports": "none",
-   "printed_grams_estimate": 139
+   "printed_grams_estimate": 92
   },
   {
-   "part": "pagina-a1",
+   "part": "pagina-a",
    "material": "TPU",
    "extents": [
-    145.6,
-    82.9,
+    146.0,
+    72.4,
     6.2
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 10718,
+   "bed_contact_mm2": 9223,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 13.2,
-   "solid_grams": 16,
+   "solid_cm3": 11.4,
+   "solid_grams": 14,
    "pieces": 1,
    "count": 1,
    "bed_face": "top face, pegs up",
    "supports": "none",
-   "printed_grams_estimate": 16
+   "printed_grams_estimate": 14
   },
   {
-   "part": "pagina-a2",
+   "part": "pagina-b",
    "material": "TPU",
    "extents": [
-    71.9,
-    82.9,
+    146.0,
+    72.4,
     6.2
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 5284,
+   "bed_contact_mm2": 9223,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 6.6,
-   "solid_grams": 8,
+   "solid_cm3": 11.4,
+   "solid_grams": 14,
    "pieces": 1,
    "count": 1,
    "bed_face": "top face, pegs up",
    "supports": "none",
-   "printed_grams_estimate": 8
+   "printed_grams_estimate": 14
   },
   {
-   "part": "pagina-b1",
+   "part": "pagina-pozzo",
    "material": "TPU",
    "extents": [
-    145.6,
-    82.9,
+    72.4,
+    70.6,
     6.2
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 10718,
+   "bed_contact_mm2": 4438,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 13.2,
-   "solid_grams": 16,
+   "solid_cm3": 5.6,
+   "solid_grams": 7,
    "pieces": 1,
    "count": 1,
    "bed_face": "top face, pegs up",
    "supports": "none",
-   "printed_grams_estimate": 16
-  },
-  {
-   "part": "pagina-b2",
-   "material": "TPU",
-   "extents": [
-    71.9,
-    82.9,
-    6.2
-   ],
-   "fits_bed": true,
-   "on_bed_z0": true,
-   "bed_contact_mm2": 5284,
-   "unsupported_overhang_mm2": 0,
-   "solid_cm3": 6.6,
-   "solid_grams": 8,
-   "pieces": 1,
-   "count": 1,
-   "bed_face": "top face, pegs up",
-   "supports": "none",
-   "printed_grams_estimate": 8
+   "printed_grams_estimate": 7
   },
   {
    "part": "pagina-tastiera",
    "material": "TPU",
    "extents": [
-    145.6,
-    154.3,
+    140.6,
+    160.4,
     6.2
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 21665,
+   "bed_contact_mm2": 22442,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 26.3,
-   "solid_grams": 32,
+   "solid_cm3": 27.2,
+   "solid_grams": 33,
    "pieces": 1,
    "count": 1,
    "bed_face": "top face, pegs up",
    "supports": "none",
-   "printed_grams_estimate": 32
+   "printed_grams_estimate": 33
   },
   {
    "part": "cinturino",
    "material": "TPU",
    "extents": [
     16.0,
-    31.4,
+    31.2,
     3.6
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 440,
+   "bed_contact_mm2": 437,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 0.9,
    "solid_grams": 1,
@@ -305,13 +285,13 @@
    "part": "fascia",
    "material": "TPU",
    "extents": [
-    169.8,
+    168.5,
     12.0,
     3.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 2038,
+   "bed_contact_mm2": 2022,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 2.6,
    "solid_grams": 3,
@@ -324,42 +304,42 @@
  ],
  "idea": "A book: two mitred covers on a filament-pin spine. Folded back past flat the mitres meet and it stands as a tent.",
  "closed_size_mm": [
-  354.4,
-  265.0,
-  44.8
+  345.0,
+  245.0,
+  43.0
  ],
  "bag_limit_mm": [
-  355.0,
-  265.0,
-  45.0
+  345.0,
+  245.0,
+  43.0
  ],
  "cover_heights_mm": {
-  "A strumenti": 17.9,
-  "B fili": 26.9
+  "A strumenti": 17.7,
+  "B fili": 25.3
  },
  "weight_g": {
-  "petg_solid_upper_bound": 1435,
-  "tpu_solid_upper_bound": 85,
-  "printed_estimate": 976
+  "petg_solid_upper_bound": 1032,
+  "tpu_solid_upper_bound": 73,
+  "printed_estimate": 831
  },
  "hinge": "17 interleaved knuckles, 1.75 mm filament pin, stop = mitre faces at 250 deg of opening",
- "joints": "each cover is four quarters: interleaved fingers 5.8 mm long, fit 0.15 mm, locked by two crossing filament pins",
- "fascia_flat_length_mm": 169.8,
+ "joints": "each cover is four quarters that drop together on dovetail teeth 2.6 mm deep at 16 mm pitch, fit 0.10 mm",
+ "fascia_flat_length_mm": 168.5,
  "stand": {
   "mitre_deg": 35.0,
   "bed_tilt_deg": 34.0,
-  "macbook_rear_edge_lift_mm": 147.9,
-  "macbook_front_edge_lift_mm": 24.4,
-  "macbook_hinge_line_height_mm": 160.8,
-  "book_spine_height_mm": 168.6,
-  "footprint_depth_mm": 403.6,
-  "com_to_front_feet_mm": 92.0,
-  "com_to_rear_feet_mm": 311.6,
-  "tipping_margin_mm": 92.0,
+  "macbook_rear_edge_lift_mm": 146.9,
+  "macbook_front_edge_lift_mm": 23.0,
+  "macbook_hinge_line_height_mm": 159.7,
+  "book_spine_height_mm": 156.4,
+  "footprint_depth_mm": 371.9,
+  "com_to_front_feet_mm": 92.8,
+  "com_to_rear_feet_mm": 279.1,
+  "tipping_margin_mm": 92.8,
   "push_5N_back_on_screen_top": {
-   "stand_overturning_Nm": 1.88,
-   "stand_restoring_Nm": 6.66,
-   "friction_needed_at_feet": 0.2,
+   "stand_overturning_Nm": 1.87,
+   "stand_restoring_Nm": 5.76,
+   "friction_needed_at_feet": 0.21,
    "laptop_rocks_on_its_rear_edge_above_N": 5.3
   },
   "pull_forward_on_screen_top_tips_laptop_over_lip_above_N": 4.5,
@@ -371,6 +351,7 @@
    "charger": 0.0,
    "trackball": 0.0,
    "ac_cord": 0.0,
+   "iem": 0.0,
    "fiio": 0.0,
    "voyager_legs": 0.0,
    "ball": 0.0,
@@ -379,13 +360,12 @@
    "usbc_cable 3": 0.0,
    "usbc_cable 4": 0.0,
    "keyboard_cables": 0.0,
-   "iem": 0.0,
    "voyager_half dx": 0.0
   },
   "cover_a_vs_cover_b_closed_mm3": 0.0,
   "cover_a_vs_cover_b_stand_mm3": 0.0,
   "macbook_vs_stand_mm3": 0.0,
-  "tpu_squeeze_in_sockets_closed_mm3": 228.5,
+  "tpu_squeeze_in_sockets_closed_mm3": 518.8,
   "latch_strap_vs_cover_b_closed_mm3": 0.0
  },
  "all_parts_fit_bed": true,
