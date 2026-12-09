@@ -1,0 +1,1206 @@
+{
+ "name": "Compasso + Maniglia",
+ "kind": "integration spike; nothing printed, every figure is this generator's own calculation",
+ "slug": "compasso-maniglia",
+ "closed_size_mm": [
+  345.0,
+  266.6,
+  43.0
+ ],
+ "envelope": {
+  "length_mm": 345.0,
+  "height_mm": 266.6,
+  "thickness_mm": 43.0,
+  "bag_limit_mm": [
+   345.0,
+   245.0,
+   43.0
+  ],
+  "length_and_thickness_within_bag": true,
+  "height_limit_mm": 270.0,
+  "height_limit_rests_on": "the owner's statement that a taller case is fine the way the bag closes; the measured compartment is 254 mm tall, so the crest stands 12.6 mm above it",
+  "height_stack_mm": {
+   "lid and tray": 245.0,
+   "lid edge to cassette face": 0.4,
+   "cassette band": 21.200000000000003
+  },
+  "bar_top_when_out_mm": 294.9
+ },
+ "handle": {
+  "middle_x_mm": 171.0,
+  "mounting_face_y_mm": 245.4,
+  "cassette_z0_at_case_z_mm": -0.3,
+  "finger_opening_mm": [
+   120.0,
+   28.25
+  ],
+  "interface_followed": {
+   "bolts": "8 x M3x8 at 18 mm pitch, zig-zag z 11 / 32 from the cassette's face",
+   "nut_traps_in_land": "bottom-entered at x [108.0, 144.0, 180.0, 216.0], top-entered (under the lid) at x [126.0, 162.0, 198.0, 234.0]",
+   "keys": "four, 6 x 2 mm, at x [117.0, 153.0, 189.0, 225.0]",
+   "solid_PETG_behind_face_at_each_bolt_mm": {
+    "-63": 7.0,
+    "-45": 7.0,
+    "-27": 7.0,
+    "-9": 7.0,
+    "+9": 7.0,
+    "+27": 20.0,
+    "+45": 7.0,
+    "+63": 7.0
+   },
+   "keep_clear": "shoulders start at |x| = 104.5"
+  },
+  "asks_of_the_maniglia_interface": [
+   "Seam: 'a host seam may lie anywhere in |x| < 4' should also allow a seam between two bolts where no key stands: |x| from 32.2 to 36.5. Compasso's seam lies at +33.8. Why: the seam cannot follow the centre of mass (the cord pocket is in the way) and a handle on the seam hangs the case 12.0 deg off level.",
+   "Wall: '7 mm of solid PETG behind a face 208 mm long' is needed only where bolts and keys are, |x| <= 68. Compasso gives 7 mm from x = -104 to +87.2 and 2.2 mm from there to +104, where the trackball's corner is. The face itself is flat for the full 208.",
+   "Thickness: the cassette is 43 thick, the case's PETG 42.4 (its TPU feet and pads make up the 43). So the keys stand 42.4 tall, not 43, and the cassette's faces lie in the planes of the feet and the pads: in stand mode bare PETG touches the desk beside the TPU. A cassette as thick as the host's PETG, or one with its own TPU foot, would cure it.",
+   "Loader: maniglia.py writes its STLs, facts and sheet at import. A main() guard would let a host import it without handle.py's detour.",
+   "No change to any Maniglia part."
+  ]
+ },
+ "hang": {
+  "loaded_com_xyz_mm": [
+   172.3,
+   134.5,
+   19.9
+  ],
+  "com_of_case_and_gear_without_cassette_x_mm": 172.4,
+  "compasso_today_com_xy_mm": [
+   172.4,
+   119.6
+  ],
+  "grip_y_mm": 278.65,
+  "options": {
+   "as_built: handle over the centre of mass, seam under it at +33.8": {
+    "handle_x_mm": 171.0,
+    "com_from_grip_centre_mm": 1.3,
+    "hang_angle_deg": 0.52
+   },
+   "accept the offset: handle centred on the seam where it is (x = 204.8)": {
+    "handle_x_mm": 204.8,
+    "com_from_grip_centre_mm": -30.6,
+    "hang_angle_deg": -12.0
+   },
+   "accept the offset, least bad: seam 4 mm off the cassette's middle (x = 200.8)": {
+    "handle_x_mm": 200.8,
+    "com_from_grip_centre_mm": -26.9,
+    "hang_angle_deg": -10.56
+   },
+   "move the seam to the centre of mass (x = 172.4) and the handle with it": {
+    "handle_x_mm": 172.4,
+    "com_from_grip_centre_mm": -0.0,
+    "hang_angle_deg": -0.0
+   }
+  },
+  "decision": "move the handle, keep the seam",
+  "why_not_move_the_seam": "the mains cord pocket spans x = 78.1 to 197.5 in bay c and ends 2.5 mm short of the seam wall: a seam at x = 172 cuts it in two, and neither bay c (coil + cord = 192 mm of 162) nor bay d (ball + trackball + cord) can then hold it. Not done.",
+  "hang_angle_deg": 0.52,
+  "lean_across_thickness_deg": -0.51,
+  "sign": "+ means the rear end (x = LENGTH) hangs low",
+  "splice": {
+   "seam_under_cassette_at_mm": 33.8,
+   "bolts_front_of_seam": 6,
+   "bolts_rear_of_seam": 2,
+   "keys_front_of_seam": 3,
+   "keys_rear_of_seam": 1,
+   "carried_front_g": 1845,
+   "carried_rear_g": 1111,
+   "per_rear_bolt_N_static": 5.5,
+   "per_rear_bolt_N_snatch": 20.2,
+   "rear_bolt_head_on_sill_MPa_snatch": 0.65,
+   "allow_across_layers_MPa": 10.0,
+   "note": "worst case: the rear quadrants hang on their 2 bolts alone; in the case they also hang on the seam's three M3x6, its tongue and the spine"
+  }
+ },
+ "pockets_cost": {
+  "legs": "moved 4.8 mm toward the spine to sit against the land; same size. Its wall now stands 4.2 mm from the cord's (was 9.0), so each one's thumb scoop opens into the other's wall above 5 mm",
+  "finger well and liner": "removed: 58.8 x 33.2 mm of plan in bay c returned. An 'adapter' pocket (56 x 24 x 16, a local estimate, not in devices.json) stands there",
+  "trackball": "nothing, because the land gives way instead: it is 7 mm deep from x = 67.0 to 258.2 and only 2.2 mm (wall + lid gap) from there to the cassette's end at 275.0. All bolts and keys (to x = 236.8) have the full 7 mm",
+  "coil_b, cord, ball": "nothing",
+  "bays c and d": "4.8 mm of depth along the land (x = 67.0 to 258.2)",
+  "coil_c (lid relief, the coupon flaw)": "the relief keeps its plan but within 5.5 mm of the panel's front edge (x < 12.1) its ceiling drops to 0.1 mm above the stack, so the hinge root stands on 2.1 mm of skin, not 1.0. Pulling the pocket back is not possible: it is tangent to the charger's wall and bay a has 0.5 mm to spare",
+  "foot bar": "ends at y = 240.2, not 244.5: its last seat in each rack notch is the inner 2.1 mm of the land (it was the 1.8 mm wall)"
+ },
+ "nest_volume_cm3_before_after": {
+  "nest-a": [
+   18.0,
+   18.0
+  ],
+  "nest-b": [
+   12.6,
+   12.6
+  ],
+  "nest-c": [
+   15.1,
+   17.8
+  ],
+  "nest-d": [
+   9.9,
+   9.7
+  ]
+ },
+ "crest_volume": {
+  "right_tray_quadrants_cm3_before_after": [
+   199.3,
+   285.9
+  ],
+  "shoulders_and_keys_cm3": 54.8,
+  "land_and_the_rest_net_of_the_well_cm3": 31.9,
+  "added_printed_grams_estimated": 136
+ },
+ "lid_skin_at_hinge_root": {
+  "probe_xy_mm": [
+   8.0,
+   105.3
+  ],
+  "compasso_today_mm": 1.0,
+  "now_mm": 2.1
+ },
+ "flanks": {
+  "what": "two shoulders of the cassette's own section, 66.5 and 69.5 mm long; in each, two tills (24 x 19.4 x 37.6 mm, open to the up edge) with a TPU park that grips two dongles by their plugs",
+  "parks": {
+   "a": "2 x USB-A plug, slot [12.0, 4.5, 11.75] mm",
+   "c": "2 x USB-C plug, slot [8.25, 2.4, 6.65] mm",
+   "layout_front_to_rear": [
+    "c",
+    "a",
+    "a",
+    "c"
+   ],
+   "capacity": "8 dongles"
+  },
+  "room_for_a_dongle_body_above_its_plug_mm": {
+   "a": 6.7,
+   "c": 11.8
+  },
+  "hub": "no: nothing longer than 24 mm fits a till; the pocket where the finger well was takes [56.0, 24.0, 16.0] mm",
+  "unverified": "plug sizes typed from memory of the USB standard; dongle bodies and the adapter are placeholders"
+ },
+ "parts": [
+  {
+   "part": "tray-fl",
+   "material": "PETG",
+   "extents": [
+    190.2,
+    154.6,
+    42.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 28302,
+   "unsupported_overhang_mm2": 940,
+   "solid_cm3": 136.4,
+   "solid_grams": 173,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 147.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "tray-rl",
+   "material": "PETG",
+   "extents": [
+    156.0,
+    154.6,
+    38.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22216,
+   "unsupported_overhang_mm2": 1305,
+   "solid_cm3": 118.7,
+   "solid_grams": 151,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 128.3,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "tray-fr",
+   "material": "PETG",
+   "extents": [
+    204.8,
+    113.2,
+    42.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 18473,
+   "unsupported_overhang_mm2": 1963,
+   "solid_cm3": 162.3,
+   "solid_grams": 206,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 175.1,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-tray-fr.stl"
+  },
+  {
+   "part": "tray-rr",
+   "material": "PETG",
+   "extents": [
+    141.4,
+    113.2,
+    42.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 12504,
+   "unsupported_overhang_mm2": 1807,
+   "solid_cm3": 123.7,
+   "solid_grams": 157,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 133.4,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-tray-rr.stl"
+  },
+  {
+   "part": "lid-front-l",
+   "material": "PETG",
+   "extents": [
+    194.0,
+    154.6,
+    8.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 28015,
+   "unsupported_overhang_mm2": 572,
+   "solid_cm3": 75.2,
+   "solid_grams": 96,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "estimated_grams": 67.2,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-lid-front-l.stl"
+  },
+  {
+   "part": "lid-front-r",
+   "material": "PETG",
+   "extents": [
+    194.0,
+    91.3,
+    8.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 16246,
+   "unsupported_overhang_mm2": 417,
+   "solid_cm3": 70.1,
+   "solid_grams": 89,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "estimated_grams": 62.3,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-lid-front-r.stl"
+  },
+  {
+   "part": "lid-back-l",
+   "material": "PETG",
+   "extents": [
+    156.0,
+    154.6,
+    8.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22931,
+   "unsupported_overhang_mm2": 436,
+   "solid_cm3": 99.3,
+   "solid_grams": 126,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "estimated_grams": 88.2,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-lid-back-l.stl"
+  },
+  {
+   "part": "lid-back-r",
+   "material": "PETG",
+   "extents": [
+    156.0,
+    91.3,
+    8.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 13408,
+   "unsupported_overhang_mm2": 215,
+   "solid_cm3": 59.6,
+   "solid_grams": 76,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 1,
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "estimated_grams": 53.2,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-lid-back-r.stl"
+  },
+  {
+   "part": "tooth",
+   "material": "PETG",
+   "extents": [
+    25.1,
+    7.2,
+    13.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 150,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 2.0,
+   "solid_grams": 3,
+   "pieces": 1,
+   "bed_face": "side (profile on the bed)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 3.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "shoe",
+   "material": "TPU",
+   "extents": [
+    10.6,
+    5.1,
+    13.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 24,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.3,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "side (profile on the bed)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 0.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "pad",
+   "material": "TPU",
+   "extents": [
+    9.0,
+    9.0,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 3,
+   "unsupported_overhang_mm2": 57,
+   "solid_cm3": 0.1,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 6,
+   "supports": "none",
+   "estimated_grams": 0.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "clip",
+   "material": "TPU",
+   "extents": [
+    8.0,
+    14.0,
+    41.3
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 85,
+   "unsupported_overhang_mm2": 3,
+   "solid_cm3": 3.1,
+   "solid_grams": 4,
+   "pieces": 1,
+   "bed_face": "foot",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 4.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-front-l",
+   "material": "TPU",
+   "extents": [
+    4.4,
+    147.6,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 649,
+   "unsupported_overhang_mm2": 1,
+   "solid_cm3": 0.8,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-front-r",
+   "material": "TPU",
+   "extents": [
+    4.4,
+    83.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 367,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.5,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-spine-f",
+   "material": "TPU",
+   "extents": [
+    193.8,
+    4.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 853,
+   "unsupported_overhang_mm2": 1,
+   "solid_cm3": 1.0,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-spine-r",
+   "material": "TPU",
+   "extents": [
+    129.2,
+    4.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 568,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.7,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-cross-l",
+   "material": "TPU",
+   "extents": [
+    4.4,
+    142.0,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 625,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.7,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-cross-r",
+   "material": "TPU",
+   "extents": [
+    4.4,
+    77.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 341,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.4,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 0.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-rear-l",
+   "material": "TPU",
+   "extents": [
+    4.4,
+    130.6,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 575,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.7,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "runner-rear-r",
+   "material": "TPU",
+   "extents": [
+    4.4,
+    66.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 292,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.4,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 0.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "park-c",
+   "material": "TPU",
+   "extents": [
+    24.5,
+    37.6,
+    7.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 877,
+   "unsupported_overhang_mm2": 10,
+   "solid_cm3": 6.5,
+   "solid_grams": 8,
+   "pieces": 1,
+   "bed_face": "its floor (slots open upward)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 8.0,
+   "versus_compasso": "new",
+   "stl": "compasso-maniglia-park-c.stl"
+  },
+  {
+   "part": "park-a",
+   "material": "TPU",
+   "extents": [
+    24.5,
+    37.6,
+    12.8
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 877,
+   "unsupported_overhang_mm2": 10,
+   "solid_cm3": 10.2,
+   "solid_grams": 12,
+   "pieces": 1,
+   "bed_face": "its floor (slots open upward)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 12.0,
+   "versus_compasso": "new",
+   "stl": "compasso-maniglia-park-a.stl"
+  },
+  {
+   "part": "nest-a",
+   "material": "TPU",
+   "extents": [
+    179.0,
+    146.8,
+    33.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 5062,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 18.0,
+   "solid_grams": 22,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; nails are 45 degree",
+   "estimated_grams": 22.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "nest-b",
+   "material": "TPU",
+   "extents": [
+    141.8,
+    146.8,
+    36.8
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 729,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 12.6,
+   "solid_grams": 15,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; nails are 45 degree",
+   "estimated_grams": 15.0,
+   "versus_compasso": "unchanged"
+  },
+  {
+   "part": "nest-c",
+   "material": "TPU",
+   "extents": [
+    193.6,
+    82.2,
+    33.9
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 7373,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 17.8,
+   "solid_grams": 22,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; nails are 45 degree",
+   "estimated_grams": 22.0,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-nest-c.stl"
+  },
+  {
+   "part": "nest-d",
+   "material": "TPU",
+   "extents": [
+    127.2,
+    82.2,
+    14.8
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 4066,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 9.7,
+   "solid_grams": 12,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 1,
+   "supports": "none; nails are 45 degree",
+   "estimated_grams": 12.0,
+   "versus_compasso": "changed",
+   "stl": "compasso-maniglia-nest-d.stl"
+  },
+  {
+   "part": "sheet",
+   "material": "TPU",
+   "extents": [
+    138.2,
+    143.2,
+    0.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 11188,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 6.7,
+   "solid_grams": 8,
+   "pieces": 1,
+   "bed_face": "flat",
+   "count": 1,
+   "supports": "none",
+   "estimated_grams": 8.0,
+   "versus_compasso": "unchanged"
+  }
+ ],
+ "parts_changed": {
+  "tray-fr": "changed",
+  "tray-rr": "changed",
+  "lid-front-l": "changed",
+  "lid-front-r": "changed",
+  "lid-back-l": "changed",
+  "lid-back-r": "changed",
+  "park-c": "new",
+  "park-a": "new",
+  "nest-c": "changed",
+  "nest-d": "changed"
+ },
+ "parts_removed": [
+  "liner"
+ ],
+ "bed": {
+  "supports": "none",
+  "bridges_in_the_crest": {
+   "till_roof_span_mm": 14.0,
+   "nut_trap_roof_span_mm": 2.6,
+   "limit_mm": 25.0,
+   "tray-fr": {
+    "till_roofs_mm2": 543,
+    "nut_trap_roofs_mm2": 44,
+    "other_mm2": 0
+   },
+   "tray-rr": {
+    "till_roofs_mm2": 543,
+    "nut_trap_roofs_mm2": 15,
+    "other_mm2": 14
+   },
+   "other": "runner stem domes and the teardrop bores' flats, as elsewhere on the tray"
+  },
+  "usable_mm": [
+   210.0,
+   210.0,
+   240.0
+  ],
+  "largest_changed_parts": {
+   "tray-fl": [
+    190.2,
+    154.6,
+    42.4
+   ],
+   "tray-rl": [
+    156.0,
+    154.6,
+    38.2
+   ],
+   "tray-fr": [
+    204.8,
+    113.2,
+    42.4
+   ],
+   "tray-rr": [
+    141.4,
+    113.2,
+    42.4
+   ]
+  },
+  "all_fit": true,
+  "re_split_needed": false
+ },
+ "weight_g": {
+  "case_printed_solid_upper_bound": 1213,
+  "case_printed_estimated": 994,
+  "compasso_today_printed_estimated": 858,
+  "fill_factors": {
+   "tray": 0.85,
+   "lid": 0.7,
+   "shell": 0.85,
+   "grip": 0.85
+  },
+  "case_hardware": 27,
+  "cassette_printed": 133,
+  "cassette_hardware": 29,
+  "gear": 1773,
+  "gear_compasso_today": 1743,
+  "carried_total": 2956,
+  "carried_N": 29.0,
+  "maniglia_static_design_load_N": 27.0
+ },
+ "hardware": {
+  "screws": {
+   "M3x6": {
+    "used": 13,
+    "in_stock": 20,
+    "case": 13,
+    "cassette": 0
+   },
+   "M3x8": {
+    "used": 15,
+    "in_stock": 20,
+    "case": 7,
+    "cassette": 8
+   },
+   "M3x12": {
+    "used": 6,
+    "in_stock": 20,
+    "case": 0,
+    "cassette": 6
+   },
+   "M3x20": {
+    "used": 2,
+    "in_stock": 40,
+    "case": 2,
+    "cassette": 0
+   },
+   "M3x30": {
+    "used": 4,
+    "in_stock": 15,
+    "case": 0,
+    "cassette": 4
+   }
+  },
+  "if_lid_seams_stayed_M3x8": {
+   "M3x8": {
+    "used": 21,
+    "in_stock": 20
+   }
+  },
+  "nuts": {
+   "used": 40,
+   "in_stock": 150
+  },
+  "lock_washers": 2,
+  "flat_washers": 0,
+  "filament_pins_1.75mm": 2
+ },
+ "stand": {
+  "positions": [
+   {
+    "tilt_deg": 36.0,
+    "rear_edge_lift_mm": 182.3,
+    "hinge_line_height_mm": 191.2,
+    "notch_x_mm": 254.6,
+    "case_parts_pairs_over_zero_mm3": {
+     "tray-rl/lid-back-l": 0.01,
+     "tray-rr/lid-back-r": 0.01
+    },
+    "ballast_left_in_vs_stand_mm3": 0.0,
+    "stowed": {
+     "macbook_closed_vs_stand_and_cassette_mm3": 0.0,
+     "macbook_open_vs_stand_shoes_cassette_mm3": 0.0,
+     "cassette_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+      "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "cassette_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "out": {
+     "macbook_closed_vs_stand_and_cassette_mm3": 0.0,
+     "macbook_open_vs_stand_shoes_cassette_mm3": 0.0,
+     "cassette_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+      "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "cassette_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "macbook_underside_above_crest_mm": 9.3,
+    "same_pairs_in_compasso_today_mm3": {
+     "tray-rl/lid-back-l": 0.01,
+     "tray-rr/lid-back-r": 0.01
+    }
+   },
+   {
+    "tilt_deg": 40.0,
+    "rear_edge_lift_mm": 195.2,
+    "hinge_line_height_mm": 203.7,
+    "notch_x_mm": 233.5,
+    "case_parts_pairs_over_zero_mm3": {
+     "tray-rl/lid-back-l": 0.01,
+     "tray-rr/lid-back-r": 0.01
+    },
+    "ballast_left_in_vs_stand_mm3": 0.0,
+    "stowed": {
+     "macbook_closed_vs_stand_and_cassette_mm3": 0.0,
+     "macbook_open_vs_stand_shoes_cassette_mm3": 0.0,
+     "cassette_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+      "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "cassette_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "out": {
+     "macbook_closed_vs_stand_and_cassette_mm3": 0.0,
+     "macbook_open_vs_stand_shoes_cassette_mm3": 0.0,
+     "cassette_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+      "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "cassette_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "macbook_underside_above_crest_mm": 10.1,
+    "same_pairs_in_compasso_today_mm3": {
+     "tray-rl/lid-back-l": 0.01,
+     "tray-rr/lid-back-r": 0.01
+    }
+   },
+   {
+    "tilt_deg": 44.0,
+    "rear_edge_lift_mm": 207.4,
+    "hinge_line_height_mm": 215.3,
+    "notch_x_mm": 208.9,
+    "case_parts_pairs_over_zero_mm3": {
+     "tray-rl/lid-back-l": 0.01,
+     "tray-rr/lid-back-r": 0.07
+    },
+    "ballast_left_in_vs_stand_mm3": 0.0,
+    "stowed": {
+     "macbook_closed_vs_stand_and_cassette_mm3": 0.0,
+     "macbook_open_vs_stand_shoes_cassette_mm3": 0.0,
+     "cassette_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+      "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "cassette_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "out": {
+     "macbook_closed_vs_stand_and_cassette_mm3": 0.0,
+     "macbook_open_vs_stand_shoes_cassette_mm3": 0.0,
+     "cassette_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+      "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "cassette_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "macbook_underside_above_crest_mm": 10.8,
+    "same_pairs_in_compasso_today_mm3": {
+     "tray-rl/lid-back-l": 0.01,
+     "tray-rr/lid-back-r": 0.08
+    }
+   }
+  ]
+ },
+ "tipping": {
+  "ballast": "charger alone",
+  "by_tilt": {
+   "with_handle": {
+    "36": {
+     "total_weight_N": 33.1,
+     "push_height_mm": 406.2,
+     "com_y_mm": 132.1,
+     "backward_push_N": 16.8,
+     "forward_pull_N": 11.1,
+     "sideways_over_far_edge_y0_N": 10.3,
+     "sideways_over_handle_edge_N": 10.9,
+     "sideways_over_handle_edge_if_only_TPU_counted_N": 8.7,
+     "slides_at_N_tpu_mu_0.6": 19.9
+    },
+    "40": {
+     "total_weight_N": 33.1,
+     "push_height_mm": 418.7,
+     "com_y_mm": 132.1,
+     "backward_push_N": 16.6,
+     "forward_pull_N": 10.4,
+     "sideways_over_far_edge_y0_N": 10.0,
+     "sideways_over_handle_edge_N": 10.5,
+     "sideways_over_handle_edge_if_only_TPU_counted_N": 8.5,
+     "slides_at_N_tpu_mu_0.6": 19.9
+    },
+    "44": {
+     "total_weight_N": 33.1,
+     "push_height_mm": 430.3,
+     "com_y_mm": 132.1,
+     "backward_push_N": 16.5,
+     "forward_pull_N": 9.8,
+     "sideways_over_far_edge_y0_N": 9.7,
+     "sideways_over_handle_edge_N": 10.3,
+     "sideways_over_handle_edge_if_only_TPU_counted_N": 8.2,
+     "slides_at_N_tpu_mu_0.6": 19.9
+    }
+   },
+   "compasso_today": {
+    "36": {
+     "total_weight_N": 30.2,
+     "push_height_mm": 406.2,
+     "com_y_mm": 120.4,
+     "backward_push_N": 15.6,
+     "forward_pull_N": 9.8,
+     "sideways_over_far_edge_y0_N": 8.5,
+     "sideways_over_handle_edge_N": 8.8,
+     "sideways_over_handle_edge_if_only_TPU_counted_N": 8.8,
+     "slides_at_N_tpu_mu_0.6": 18.1
+    },
+    "40": {
+     "total_weight_N": 30.2,
+     "push_height_mm": 418.7,
+     "com_y_mm": 120.4,
+     "backward_push_N": 15.4,
+     "forward_pull_N": 9.2,
+     "sideways_over_far_edge_y0_N": 8.2,
+     "sideways_over_handle_edge_N": 8.5,
+     "sideways_over_handle_edge_if_only_TPU_counted_N": 8.5,
+     "slides_at_N_tpu_mu_0.6": 18.1
+    },
+    "44": {
+     "total_weight_N": 30.2,
+     "push_height_mm": 430.3,
+     "com_y_mm": 120.4,
+     "backward_push_N": 15.3,
+     "forward_pull_N": 8.6,
+     "sideways_over_far_edge_y0_N": 8.0,
+     "sideways_over_handle_edge_N": 8.3,
+     "sideways_over_handle_edge_if_only_TPU_counted_N": 8.3,
+     "slides_at_N_tpu_mu_0.6": 18.1
+    }
+   }
+  },
+  "meets_8N_every_direction_at_44deg": true,
+  "pivots": "far edge: outermost TPU at y = 6. Handle edge: the cassette's underside lies in the plane of the TPU feet, so the case lands on its PETG edge at y = 265.4; the TPU-only figure (y = 239) is given beside it",
+  "sides": "seen from the user in stand mode the handle edge is on the LEFT, the far edge y = 0 on the right",
+  "compasso_today_sideways_8.0_was": "over the far edge y = 0"
+ },
+ "clash_mm3": {
+  "devices_vs_closed_petg_and_cassette_mm3": {
+   "usbc_cable@coil_a": 0.0,
+   "keyboard_cables@coil_c": 0.0,
+   "iem@coil_c": 0.0,
+   "fiio@fiio": 0.0,
+   "charger@charger": 0.0,
+   "voyager_half@voyager": 0.0,
+   "usbc_cable@coil_b": 0.0,
+   "ac_cord@cord": 0.0,
+   "voyager_legs@legs": 0.0,
+   "adapter@adapter": 0.0,
+   "ball@ball": 0.0,
+   "trackball@trackball": 0.0
+  },
+  "devices_vs_tpu_squeeze_mm3": {
+   "coil_a": 0.0,
+   "coil_c": 0.0,
+   "fiio": 668.6,
+   "charger": 1483.4,
+   "voyager": 3034.0,
+   "coil_b": 0.0,
+   "cord": 1229.1,
+   "legs": 0.0,
+   "adapter": 439.5,
+   "ball": 0.0,
+   "trackball": 1193.6
+  },
+  "devices_vs_each_other_mm3": 0.0,
+  "closed_case_parts_pairs_over_zero_mm3": {},
+  "intended_press_of_parks_in_tills_mm3": {
+   "tray-fr/park-1": 20.22,
+   "tray-fr/park-2": 20.22,
+   "tray-rr/park-3": 20.22,
+   "tray-rr/park-4": 20.22
+  },
+  "dongles_vs_petg_and_cassette_mm3": 0.0,
+  "dongles_squeezed_in_parks_mm3": 531.0,
+  "dongles_reach_past_crest_mm": -0.15,
+  "stowed": {
+   "cassette_vs_closed_case_pairs_over_zero_mm3": {},
+   "hardware_closed": {
+    "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+    "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+    "screws_vs_screws_worst_mm3": 0.0,
+    "cassette_steel_vs_case_parts_mm3": 0.0
+   },
+   "lid_swing_vs_tray_nests_gear_cassette_mm3": {
+    "4": 0.0,
+    "12": 0.0,
+    "30": 0.0,
+    "45": 0.0,
+    "60": 0.0,
+    "75": 0.0,
+    "90": 0.0,
+    "110": 0.0,
+    "135": 0.0,
+    "160": 0.0,
+    "186.2": 0.0
+   }
+  },
+  "out": {
+   "cassette_vs_closed_case_pairs_over_zero_mm3": {},
+   "hardware_closed": {
+    "case_screws_vs_parts_and_cassette_worst_mm3": 0.0,
+    "case_nuts_vs_parts_and_cassette_worst_mm3": 0.0,
+    "screws_vs_screws_worst_mm3": 0.0,
+    "cassette_steel_vs_case_parts_mm3": 0.0
+   },
+   "lid_swing_vs_tray_nests_gear_cassette_mm3": {
+    "4": 0.0,
+    "12": 0.0,
+    "30": 0.0,
+    "45": 0.0,
+    "60": 0.0,
+    "75": 0.0,
+    "90": 0.0,
+    "110": 0.0,
+    "135": 0.0,
+    "160": 0.0,
+    "186.2": 0.0
+   }
+  },
+  "cassette_internal_from_maniglia": {
+   "links_vs_cassette": 0.0,
+   "bar_vs_cassette_and_host": 0.0,
+   "links_vs_bar": 0.0,
+   "runners_vs_bar": 0.0,
+   "screws_vs_printed": 0.0,
+   "skin_vs_links_and_runners": 0.0,
+   "poses_checked": 20,
+   "springs_vs_shells": 0.0,
+   "shell_vs_shell": 0.0,
+   "cassette_vs_host": 0.0,
+   "grip_half_vs_half": 0.0
+  },
+  "lid_edge_to_cassette_face_mm": 0.4,
+  "tooth_swing_vs_lid_tray_cassette_mm3": {
+   "15": 0.0,
+   "30": 0.0,
+   "45": 0.0,
+   "60": 0.0,
+   "75": 0.0,
+   "90": 0.0
+  },
+  "items_free_to_move_1.5mm": {}
+ },
+ "merge_back_into_compasso_py": [
+  "import the Maniglia generator (needs maniglia.py's body under a main() guard, or handle.py's loader) and take BAND, CAS_X, BOLT_X/Z, KEY_*, NUT_*, HOST_WALL from it",
+  "new parameters LID_GAP 0.4, FACE_Y, HEIGHT, HEIGHT_MAX 270 (owner's word, not a measurement), HANDLE_X 171.0; CLOSED becomes (LENGTH, HEIGHT, 43); the bag assert splits into length/thickness vs kit and height vs HEIGHT_MAX",
+  "new OUTLINE_T / ENVELOPE_T (the 345 x 266.6 outline), TRAY_PLAN (it, cut square at FACE_Y) and ENVELOPE_LID (square corners and a 0.6 bevel on the lid's up edge)",
+  "build_tray: body from TRAY_PLAN and ENVELOPE_T; the finger well's cup and four cutters deleted; after the hinge is cut, body + crest() add - crest() cut",
+  "new crest(): shoulders, land (LAND_X0..LAND_X1, 7 deep), four keys, eight teardrop bores and nut traps, four tills, rack notches and fold clearance re-cut only to y = 240.5 / 241.4",
+  "WELL and liner() deleted; the 'liner' item and its print rule deleted; the nests' keep-out box for the well replaced by one for the land",
+  "POCKETS: legs' y from WIDTH - WALL to LAND_Y; new pocket 'adapter' where the well was (needs a devices.json entry or deletion)",
+  "new asserts: no pocket in the land, land behind every bolt, SEAM_REL between the +27 and +45 bolts",
+  "new till(), dongle(), TILL, TILL_X, TILL_KIND, USB, PARK_FLOOR; four 'park' TPU items (two designs)",
+  "build_lid: ENVELOPE_LID instead of ENVELOPE; the coil_c relief stepped at the hinge root (ROOT 5.5, ROOT_PLAY 0.1); foot bar rod ends at BAR_Y1 = 240.2",
+  "lid seam joints: M3x6 with 1.8 mm under the head and 1.8 mm to the nut (were M3x8, 2.4 and 2.2), so the cassette's eight M3x8 fit the stock of twenty",
+  "hardware count: add Maniglia's own screws to `used` before the stock assert",
+  "main(): the cassette's parts ride with the tray group in every pose, clash proof and load list; tipping reports each side on its own; the grip/lip-stress block goes (Maniglia's load table replaces it)"
+ ]
+}

@@ -9,8 +9,10 @@ keyboard. *Corredo*: the kit one travels with.
 Concept stage. Five concepts are drawn in `concepts/`, each with a generator, a six-view sheet, a
 `facts.json` and STLs; nothing has been printed. The owner prefers Compasso's high, steep stand and
 found Cavalletto and Guscio too shallow; Compasso has had a second round with M3 seams and TPU nests. `spikes/maniglia/`
-is a separate study of a swinging-link carry handle modelled on the owner's Toughbook CF-33; it is not
-yet part of any case. Every STL was checked to fit the
+is a swinging-link carry handle modelled on the owner's Toughbook CF-33, built as a bolt-on cassette
+with a documented interface. `spikes/compasso-maniglia/` mounts it on Compasso's up edge: the case
+becomes 345 x 266.6 x 43 mm, taller than the measured 254 mm compartment, which rests on the owner's
+statement that the bag takes it. Test coupons for Compasso are in `concepts/compasso/tests/`. Every STL was checked to fit the
 bed and be watertight. Clash checks, stand angles and tipping figures are each generator's own
 calculation, not measurements. Dimensions marked *estimate* in `devices.json` are placeholders until the
 owner measures them; the cable coil sizes matter most, because every layout stacks coils two high.
