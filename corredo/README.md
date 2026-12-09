@@ -39,8 +39,9 @@ means every tray and lid is split and joined.
    underside, leave the side intakes and the rear exhaust open, give the front a lip so it cannot slide,
    and it must not tip when the lid is opened or the screen is poked.
 4. **It prints on an Ender 3 V2.** Every part within 210 x 210 x 240 mm, PETG for structure, TPU 95A
-   where something grips, bends or cushions, 0.6 mm nozzle, no supports unless defended. No bought
-   hardware except a 1.75 mm filament offcut as a hinge pin; magnets only as an option.
+   where something grips, bends or cushions, 0.6 mm nozzle, no supports unless defended. Hardware the
+   owner has: M3 screws and nuts (lengths not yet listed) and 1.75 mm filament offcuts for hinge pins.
+   Magnets only as an option.
 
 ## What goes in
 
