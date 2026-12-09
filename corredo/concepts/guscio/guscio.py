@@ -324,6 +324,8 @@ def nest(names):
                 r = rx if kit.DEVICES[dev].get("shape") or deg in (0, 180) else ry
                 nail = xz([(r + 0.3, T + zf + z - 0.6), (r - 2.8, T + zf + z + 2.5), (r + 0.3, T + zf + z + 2.5)], -4, 4)
                 solids.append(nail.rotate([0, 0, deg]).translate([cx, cy, 0]))
+            keep = union([box(0, 200, -9, 9, 0, 99).rotate([0, 0, deg]) for deg in angles])   # full height only behind each nail
+            solids[-len(angles) - (2 if zf > 0 else 1)] -= (box(-200, 200, -200, 200, T + zf + 16, 99) - keep).translate([cx, cy, 0])
         xs += [cx - sx / 2 - TW - GRIP, cx + sx / 2 + TW + GRIP]; ys += [cy - sy / 2 - TW - GRIP, cy + sy / 2 + TW + GRIP]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     for n in names:                                           # floor bars tie the rings into one tray
@@ -493,6 +495,6 @@ if "--no-render" not in sys.argv:
         (laid_p if material == "PETG" else laid_u).append(printed.translate([x, y, 0]))
         x += ex[3] + 15; row = max(row, ex[4])
     render.sheet(os.path.join(HERE, "guscio.png"), "Guscio: soft nests in a hinged shell that tents into the stand  (%.0f x %.0f x %.0f)" % (L, W, H), [
-        ("Closed, as it goes in the bag", closed_scene, -55, 28), ("Open and packed, from above", open_scene, -90, 89.9),
-        ("Open and packed", open_scene, -60, 35), ("Stand: the lid tents on the floor plate", stand_scene, -50, 24),
+        ("Closed, as it goes in the bag", closed_scene, -142, 26), ("Open and packed, from above", open_scene, -90, 89.9),
+        ("Open and packed", open_scene, -125, 38), ("Stand: the lid tents on the floor plate", stand_scene, -50, 24),
         ("Stand from the side: %.0f mm rear lift at %.0f deg" % (rear_low[1], STAND_DEG), side_scene, -90, 2), ("All printed parts, as printed", look(laid_p, P) + look(laid_u, U), -70, 40)], pixel=0.5)
