@@ -1,6 +1,6 @@
 {
   "_note": "Envelopes in mm as the item lies flat: [x, y, z]. status: measured = from the repo STLs; published = manufacturer figure; estimate = placeholder until the owner measures.",
-  "charger":      {"size": [112.0, 76.0, 35.0], "corner_radius": 6.0, "grams": 563, "status": "published", "what": "Anker Prime 200W 6-port (A2683). Ports assumed on one 76x35 end, C7 inlet on the other. If the owner has the 250W A2345 instead it is 106.2 x 92.5 x 40.2."},
+  "charger":      {"size": [106.2, 92.5, 40.2], "corner_radius": 8.0, "grams": 640, "status": "published", "what": "Anker Prime 250W 6-port with display (A2345), confirmed by the owner, lying on its 106.2 x 92.5 face. It is now the tallest item. C7 inlet on the rear; port face not confirmed."},
   "voyager_half": {"size": [140.0, 145.0, 16.0], "corner_radius": 8.0, "grams": 217, "count": 2, "status": "published", "what": "ZSA Voyager, one half, keycaps up. Bounding box; thumb cluster corner assumed inside it. USB-C and TRRS assumed on the far edge."},
   "voyager_legs": {"size": [60.0, 24.0, 12.0], "corner_radius": 2.0, "grams": 30, "status": "estimate", "what": "The four magnetic tenting legs, as one bundle."},
   "trackball":    {"size": [79.2, 82.2, 31.4], "corner_radius": 14.0, "grams": 134, "status": "measured", "what": "Trifoglio trackball body with the ball lifted out. With the ball in it stands 52 mm, too tall for the bag."},

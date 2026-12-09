@@ -31,7 +31,7 @@ Concept stage. Five concepts are being drawn in `concepts/`; nothing has been pr
 
 | Item | Envelope, mm | Source |
 |---|---|---|
-| Anker Prime 200W 6-port charger (A2683) | 112 x 76 x 35 | Anker |
+| Anker Prime 250W 6-port charger (A2345) | 106.2 x 92.5 x 40.2 | Anker |
 | Its C7 mains cord, 1.5 m | about 120 x 45 x 30 folded | estimate |
 | ZSA Voyager, two halves | 140 x 145 x 16 each | ZSA |
 | Voyager tenting legs, four | about 60 x 24 x 12 bundled | estimate |
@@ -42,7 +42,8 @@ Concept stage. Five concepts are being drawn in `concepts/`; nothing has been pr
 | In-ear monitors, coiled | about 70 dia x 24 | estimate |
 | USB-C cables, four | 70 dia x 15 coil each | estimate |
 
-The ball is the tallest item and sets the inside height at about 39 mm. The trackball with its ball in
+The charger is the tallest item at 40.2 mm, the ball next at 38.1 mm: the inside height is about 41 mm
+unless the charger sits in a window through the lid. The trackball with its ball in
 stands 52 mm and does not fit the bag, so the ball travels in its own socket.
 
 ## Layout
