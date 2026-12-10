@@ -13,99 +13,99 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 1113,
-   "unsupported_overhang_mm2": 261,
-   "solid_cm3": 36.2,
-   "solid_grams": 46,
+   "unsupported_overhang_mm2": 327,
+   "solid_cm3": 35.5,
+   "solid_grams": 45,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
-   "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes have teardrop roofs",
+   "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes are plain circles, the largest the 6.2 mm head counterbore",
    "stl": "maniglia-shell.stl",
-   "estimated_print_min_each": 90.8
+   "estimated_print_min_each": 91.2
   },
   {
    "part": "link",
    "material": "PETG",
    "extents": [
-    48.4,
-    12.8,
+    46.8,
+    13.8,
     6.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 342,
+   "bed_contact_mm2": 341,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 2.3,
    "solid_grams": 3,
    "pieces": 1,
-   "bed_face": "either face (symmetric)",
+   "bed_face": "either face; the two are the same print, one turned over",
    "count": 2,
    "supports": "none",
    "stl": "maniglia-link.stl",
-   "estimated_print_min_each": 8.1
+   "estimated_print_min_each": 7.9
   },
   {
-   "part": "leaf-soft",
+   "part": "spring-soft",
    "material": "PETG",
    "extents": [
-    19.0,
-    3.6,
-    3.6
+    16.6,
+    15.2,
+    9.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 19,
-   "unsupported_overhang_mm2": 9,
-   "solid_cm3": 0.1,
-   "solid_grams": 0,
+   "bed_contact_mm2": 58,
+   "unsupported_overhang_mm2": 16,
+   "solid_cm3": 0.6,
+   "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "its side: the profile lies on the bed",
+   "bed_face": "flat: the hook's outline on the bed",
    "count": 2,
-   "supports": "none; first layer inset 0.2; use a brim",
-   "stl": "maniglia-leaf-soft.stl",
-   "estimated_print_min_each": 0.4
+   "supports": "none; first layer inset 0.2; the lip groove is a 0.6 mm vee",
+   "stl": "maniglia-spring-soft.stl",
+   "estimated_print_min_each": 2.3
   },
   {
-   "part": "leaf-standard",
+   "part": "spring-standard",
    "material": "PETG",
    "extents": [
-    19.0,
-    3.6,
-    3.6
+    16.6,
+    15.2,
+    9.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 22,
-   "unsupported_overhang_mm2": 9,
-   "solid_cm3": 0.1,
-   "solid_grams": 0,
+   "bed_contact_mm2": 58,
+   "unsupported_overhang_mm2": 16,
+   "solid_cm3": 0.6,
+   "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "its side",
+   "bed_face": "flat",
    "count": 2,
-   "supports": "none; first layer inset 0.2; use a brim",
-   "stl": "maniglia-leaf-standard.stl",
-   "estimated_print_min_each": 0.4
+   "supports": "none; first layer inset 0.2",
+   "stl": "maniglia-spring-standard.stl",
+   "estimated_print_min_each": 2.5
   },
   {
-   "part": "leaf-firm",
+   "part": "spring-firm",
    "material": "PETG",
    "extents": [
-    19.0,
-    3.6,
-    3.6
+    16.6,
+    15.2,
+    9.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 26,
-   "unsupported_overhang_mm2": 9,
-   "solid_cm3": 0.1,
-   "solid_grams": 0,
+   "bed_contact_mm2": 58,
+   "unsupported_overhang_mm2": 16,
+   "solid_cm3": 0.7,
+   "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "its side",
+   "bed_face": "flat",
    "count": 2,
-   "supports": "none; first layer inset 0.2; use a brim",
-   "stl": "maniglia-leaf-firm.stl",
-   "estimated_print_min_each": 0.5
+   "supports": "none; first layer inset 0.2",
+   "stl": "maniglia-spring-firm.stl",
+   "estimated_print_min_each": 2.7
   },
   {
    "part": "cup",
@@ -132,22 +132,22 @@
    "part": "grip",
    "material": "PETG",
    "extents": [
-    156.9,
+    154.3,
     15.0,
     10.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 1191,
-   "unsupported_overhang_mm2": 138,
-   "solid_cm3": 17.3,
-   "solid_grams": 22,
+   "bed_contact_mm2": 870,
+   "unsupported_overhang_mm2": 136,
+   "solid_cm3": 16.5,
+   "solid_grams": 21,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
    "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs",
    "stl": "maniglia-grip.stl",
-   "estimated_print_min_each": 49.3
+   "estimated_print_min_each": 46.5
   },
   {
    "part": "sole",
@@ -174,22 +174,22 @@
    "part": "skin",
    "material": "TPU",
    "extents": [
-    23.8,
+    25.4,
     145.0,
-    14.6
+    11.8
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 1987,
-   "unsupported_overhang_mm2": 0,
-   "solid_cm3": 8.3,
+   "bed_contact_mm2": 477,
+   "unsupported_overhang_mm2": 2135,
+   "solid_cm3": 8.1,
    "solid_grams": 10,
    "pieces": 1,
-   "bed_face": "underside of the grip",
+   "bed_face": "its two lips: it prints upside down, a long arch",
    "count": 1,
-   "supports": "none; 45 degree lips and bead",
+   "supports": "none; the web between the two sides bridges 11.6 mm",
    "stl": "maniglia-skin.stl",
-   "estimated_print_min_each": 65.6
+   "estimated_print_min_each": 64.6
   },
   {
    "part": "host-stub",
@@ -202,13 +202,13 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 745,
-   "unsupported_overhang_mm2": 30,
+   "unsupported_overhang_mm2": 66,
    "solid_cm3": 37.3,
    "solid_grams": 47,
    "pieces": 1,
    "bed_face": "one outside face (stands 43 tall)",
    "count": 2,
-   "supports": "none; teardrop cross holes",
+   "supports": "none; cross holes are plain circles, the largest the 6.2 mm head counterbore",
    "stl": "maniglia-host-stub.stl",
    "estimated_print_min_each": 81.7
   }
@@ -277,7 +277,7 @@
    "bar_sweeps_to_y_mm": 49.5,
    "cassette_envelope_mm": [
     208.0,
-    21.200000000000003,
+    21.2,
     43.6
    ]
   },
@@ -299,7 +299,7 @@
   "one_end_lifted_fully_other_link_follows_deg": 10.6,
   "stops": {
    "out_travel": "both runners at the outer ends of their grooves",
-   "out_rotation": "heel of each link foot against the shell: carries about 76 N sideways at the pin (assumed 25 MPa bearing)",
+   "out_rotation": "heel of each link foot against the shell: carries about 58 N sideways at the pin (assumed 25 MPa bearing)",
    "stowed": "TPU skin on the notch floor"
   }
  },
@@ -311,53 +311,155 @@
   "length_top": 156.9,
   "across_with_skin": 23.8,
   "deep_with_skin": 16.2,
-  "under_the_fingers": "3 mm chamfers both sides under a 1.2 mm TPU skin"
+  "parameters": {
+   "GRIP_ACROSS": 23.8,
+   "GRIP_TALL": 16.2,
+   "both_include_the_skin": true,
+   "GRIP_ACROSS_may_be": [
+    23.6,
+    41.0
+   ],
+   "GRIP_ACROSS_floor_is": "link channel 6.6 + two runner grooves 4.9 + 1.2 wall + 1.2 lip groove + skin, each side",
+   "GRIP_TALL_may_be": [
+    15.6,
+    16.2
+   ],
+   "GRIP_TALL_ceiling_is": "the 21.2 mm band (INTERFACE) less the 5 mm sill; its floor is 1.2 mm of grip over the runner groove"
+  },
+  "section": {
+   "underside_radius": 6.96,
+   "top_corner_radius": 3.7,
+   "crown": 0.5,
+   "skin_swell_each_side_at_mid_length": 0.8,
+   "across_at_the_ends": 23.8,
+   "across_at_mid_length": 25.4,
+   "tall": 16.2,
+   "before": {
+    "across": 23.8,
+    "tall": 16.2,
+    "under": "3 mm chamfers",
+    "top": "flat, 1.5 mm chamfers"
+   },
+   "print_rule": "each PETG half lies on its outside face, so the last 45 degrees of each round beside that face is the round's tangent; the skin's 1.2 mm round softens that shoulder",
+   "ends": "top corners of each end rounded 3 mm, 2 mm chamfer round each side face",
+   "no_swell_in_PETG": "the outside face is the bed face and the underside is the stowed stop: only the skin's sides swell"
+  },
+  "finger_load": {
+   "case_kg": 2.8,
+   "fingers_mm": 88,
+   "N_per_mm_of_bar": 0.312,
+   "note": "per mm of bar the load is the same for any section; what the rounding changes is the width the fingers bear on",
+   "bearing_width_mm": {
+    "before": 16.4,
+    "after": 19.0
+   },
+   "mean_pressure_kPa": {
+    "before": 19.0,
+    "after": 16.4
+   }
+  },
+  "under_the_fingers": "a 7.0 mm radius each side under a 1.2 mm TPU skin"
  },
  "added_height_mm": {
-  "cassette": 21.200000000000003,
+  "cassette": 21.2,
   "bar_top_when_out": 49.5,
   "floor": {
    "sill: sunk M3 head 3.2 + 1.8 under it": 5.0,
    "TPU skin": 1.2,
    "grip under the runner groove": 3.6,
    "runner groove: nut 6.6 across corners + two 1.2 cup walls + 0.6 running clearance": 9.6,
-   "grip over the groove": 1.8
+   "grip over the groove": 1.8000000000000007
   }
  },
  "detent": {
-  "type": "PETG leaf on two feet under the heel of each link foot; its ridge clicks past the heel's chamfered edges and holds the link against its stop",
+  "type": "a PETG hook spring beside each link foot, acting RADIALLY on the heel: its nose sits on one flank of the heel when stowed and on the other when out, so the link's float across its pocket no longer matters. The heel's flanks are also the hard stop at out",
+  "spring": {
+   "shape": "spine on the cheek's end wall, lug under its roof, a tapered beam 17.4 mm long down behind the heel and under it to the nose",
+   "beam_thickness_root_to_nose_mm": [
+    1.65,
+    1.2
+   ],
+   "height_mm": 9.0,
+   "strengths_are": "the height of the bending beam: same outline, same deflection, same strain",
+   "nose": "flat crest 1.2 mm, 45 degree flanks 2.5 mm high; nothing narrower than 1.2 mm, no crest that is one bead's rounding",
+   "seated_by": "three faces it is pushed onto by its own load: the end wall, the ledge under the spine, the wall the lug butts",
+   "kept_in_by": "a 0.4 mm lip, 45 degrees under, on each shell's end wall at the split; the spine springs past it into a groove at its mid-height. A spring stays in a shell turned upside down"
+  },
+  "heel": {
+   "radius_mm": 9.0,
+   "foot_radius_mm": 6.4,
+   "top_spans_deg": 20.5,
+   "nose_at_deg_from_left_pivot": 250.0
+  },
+  "ride_mm": 2.0,
+  "seat_mm": 0.4,
+  "nominal_engagement": "2.0 mm of lift to pass the heel, on top of 0.4 mm of deflection already in the spring when home",
+  "tolerance_stack_mm": {
+   "each_dimension_out_by": 0.3,
+   "contributions_at_the_nose": {
+    "heel radius (bore to heel top)": 0.3,
+    "pivot clearance, sleeve and bore together": 0.3,
+    "nose height on the spring": 0.3,
+    "spring: lug nose to spine back, x 1.52": 0.46,
+    "shell: end wall to lug wall, x 1.52": 0.46
+   },
+   "sum": 1.82,
+   "engagement_left_at_worst_case_loose": 0.58,
+   "of_nominal_lift_plus_preload": 2.4,
+   "what_is_lost_first": "the 0.4 mm preload: beyond that the link has a little free play before the nose bites, and the click gets lighter in proportion",
+   "worst_case_tight_bending_strain_percent": {
+    "soft": 2.64,
+    "standard": 2.64,
+    "firm": 2.64
+   },
+   "not_in_the_stack": "the link's 0.6 mm float across its pocket and the layer height of any pocket floor: the spring no longer acts across the thickness"
+  },
   "options": {
    "soft": {
-    "leaf_thickness_mm": 1.2,
-    "stiffness_N_per_mm": 10.1,
-    "click_force_on_bar_N": 4.3,
-    "drag_between_clicks_N": 0.7,
-    "peak_strain_percent": 1.25,
-    "strain_left_when_clicked_percent": 0.37
+    "beam_height_mm": 4.5,
+    "stiffness_N_per_mm": 1.69,
+    "nose_force_at_full_lift_N": 4.0,
+    "bending_strain_at_full_lift_percent": 1.5,
+    "strain_left_when_clicked_percent": 0.25,
+    "drag_between_clicks_N": 0.6,
+    "click_force_on_bar_leaving_stowed_N": 4.4,
+    "peak_strain_leaving_stowed_percent": 1.8,
+    "click_force_on_bar_leaving_out_N": 2.9,
+    "peak_strain_leaving_out_percent": 2.11,
+    "click_force_on_bar_N": 3.6
    },
    "standard": {
-    "leaf_thickness_mm": 1.4,
-    "stiffness_N_per_mm": 16.1,
-    "click_force_on_bar_N": 6.8,
-    "drag_between_clicks_N": 1.1,
-    "peak_strain_percent": 1.45,
-    "strain_left_when_clicked_percent": 0.44
+    "beam_height_mm": 6.5,
+    "stiffness_N_per_mm": 2.43,
+    "nose_force_at_full_lift_N": 5.8,
+    "bending_strain_at_full_lift_percent": 1.5,
+    "strain_left_when_clicked_percent": 0.25,
+    "drag_between_clicks_N": 0.9,
+    "click_force_on_bar_leaving_stowed_N": 6.3,
+    "peak_strain_leaving_stowed_percent": 1.8,
+    "click_force_on_bar_leaving_out_N": 4.2,
+    "peak_strain_leaving_out_percent": 2.11,
+    "click_force_on_bar_N": 5.2
    },
    "firm": {
-    "leaf_thickness_mm": 1.6,
-    "stiffness_N_per_mm": 24.0,
-    "click_force_on_bar_N": 10.2,
-    "drag_between_clicks_N": 1.7,
-    "peak_strain_percent": 1.66,
-    "strain_left_when_clicked_percent": 0.5
+    "beam_height_mm": 9.0,
+    "stiffness_N_per_mm": 3.37,
+    "nose_force_at_full_lift_N": 8.1,
+    "bending_strain_at_full_lift_percent": 1.5,
+    "strain_left_when_clicked_percent": 0.25,
+    "drag_between_clicks_N": 1.3,
+    "click_force_on_bar_leaving_stowed_N": 8.7,
+    "peak_strain_leaving_stowed_percent": 1.8,
+    "click_force_on_bar_leaving_out_N": 5.8,
+    "peak_strain_leaving_out_percent": 2.11,
+    "click_force_on_bar_N": 7.2
    }
   },
   "assumed": {
    "E_MPa": 2000.0,
-   "friction": 0.3
-  },
-  "ride_mm": 0.5,
-  "seat_mm": 0.15
+   "friction": 0.3,
+   "method": "beam bending only, unit-load integrals; not tested"
+  }
  },
  "fits": {
   "link in pocket and in grip channel": "6.0 in 6.6 (0.3 per side)",
@@ -368,11 +470,17 @@
   "nut slots": "5.7 across flats, 2.6 thick",
   "screw bores": 3.4,
   "head counterbores": 6.2,
-  "leaf in its pocket": "0.3 per side; located by one foot in a vee",
+  "spring in its pocket": "seated on three faces, 0.2 elsewhere round its anchor, 0.3 round the beam's sweep; 9.0 tall in 9.6",
+  "walls_round_spring_pocket_mm": {
+   "spring pocket to the mounting face": 1.8,
+   "to the cheek's end": 1.8,
+   "to the top of the band": 1.5,
+   "to the clamp screw's bore": 1.35
+  },
   "key in groove": "6.0 in 6.6 wide (0.3 per side), 2.0 in 2.4 deep",
   "grip in notch": "0.9 at each raked end, 0 under (the skin rests on the floor)",
-  "skin on grip": "size for size; keel 1.4 in a 1.4 slot",
-  "thinnest printed features": "1.2 (soft leaf, cup wall, cup floor, skin)"
+  "skin on grip": "size for size; a 1.2 mm lip each side in a 45 degree groove",
+  "thinnest printed features": "1.2 (spring beam at the nose, cup wall, cup floor, skin)"
  },
  "loads": {
   "assumed_allowables_MPa": {
@@ -584,27 +692,27 @@
    "parts": {
     "shell": 2,
     "link": 2,
-    "leaf-soft": 2,
-    "leaf-standard": 2,
-    "leaf-firm": 2,
+    "spring-soft": 2,
+    "spring-standard": 2,
+    "spring-firm": 2,
     "cup": 4
    },
-   "minutes": 203,
-   "proves": "pivot fit, heel stops, the click with each of the three leaves"
+   "minutes": 216,
+   "proves": "pivot fit, heel stops, the click with each of the three springs"
   },
   "second_print_PETG": {
    "parts": {
     "grip": 2,
     "host-stub": 2
    },
-   "minutes": 262
+   "minutes": 256
   },
   "third_print_TPU": {
    "parts": {
     "skin": 1,
     "sole": 4
    },
-   "minutes": 70
+   "minutes": 69
   },
   "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"
  },
@@ -617,14 +725,14 @@
   "skin_vs_links_and_runners": 0.0,
   "poses_checked": 20,
   "springs_vs_shells": 0.0,
-  "shell_vs_shell": 0.0,
+  "shell_vs_shell": -0.0,
   "soles_vs_shells_and_screws": 0.0,
   "cassette_vs_host": 0.0,
   "grip_half_vs_half": 0.0,
   "intended": {
-   "spring_preload_on_heel_stowed_mm3": 0.48,
-   "spring_preload_on_heel_out_mm3": 0.38,
-   "skin_squeezed_on_grip_mm3": 3.5
+   "spring_preload_on_heel_stowed_mm3": 17.8,
+   "spring_preload_on_heel_out_mm3": 6.17,
+   "skin_squeezed_on_grip_mm3": 3.3
   }
  },
  "history": "Round one also weighed a rail slide (band +43 mm) and a bar on M3x30 rods (14 mm travel); both lost, neither is modelled here."

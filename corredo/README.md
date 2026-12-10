@@ -27,6 +27,10 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
   upright: it tips at about 2.4 N at plug height. Open problem.
 - Tipping at 44 degrees with the charger in that working position: 13.5 N back, 12.1 N forward, 8.4 N sideways.
 - About 50 hours of PETG and 14 hours of TPU over 16 plates, against a 45 hour PETG target.
+- First coupon prints (2026-12-10): hinge, both seams and the tooth passed; the handle's cassette and mounting work but
+  its click did not engage. The detent is redrawn as a hook spring acting in the link's plane (coupon 10 tests it alone),
+  the grip has a rounded section on two parameters, and horizontal holes are round (`kit.TEARDROP_HOLES`). Results are
+  logged in `concepts/compasso/tests/README.md`.
 - Open problems: the lid's hinge root is 2.1 mm over one coil stack; no phone slot fits; the handle is
   exposed on the up edge. A honeycomb laptop panel was tried and dropped: it sagged more than the solid
   one (0.97 against 0.55 mm, a beam estimate).

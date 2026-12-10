@@ -1,6 +1,6 @@
 # Compasso test coupons
 
-Nine small prints cut out of the real Compasso parts (round three: handle on its land, skids) by `../coupons.py`, so a coupon that fits proves that fit in the case. Nothing has been printed yet. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray, and the handle's first print decides whether the handle's land is.
+Ten small prints cut out of the real Compasso parts (round three: handle on its land, skids; then coupon 10 for the handle's redrawn detent) by `../coupons.py`, so a coupon that fits proves that fit in the case. See Results at the foot for what has been printed. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray, and the handle's first print decides whether the handle's land is.
 
 ## Parts to print
 
@@ -8,7 +8,8 @@ Nine small prints cut out of the real Compasso parts (round three: handle on its
 |---|---|---|---|---|---|---|---|
 | 1 | seam-spine | `plate-PETG` (or `head-side-PETG` + `nut-side-PETG`) | PETG | floor | off | 1 x M3x8, 1 nut | about 37 min |
 | 4 | rack | `plate-PETG` (or `spine-notch`, `foot-bar`, `rear-rail`), `clip-TPU` | PETG, TPU | cut face; outside face; floor; clip on its foot | off | none | about 72 min |
-| 8 | handle | plate 1: 2 x `shell`, 2 x `link`, 2 x each `leaf-soft/standard/firm`, 4 x `cup`; plate 2: `land-front` + `land-rear` | PETG | as in `modules/maniglia`; land pieces on their floor | off | 4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers | about 363 min (two plates) |
+| 8 | handle | plate 1: 2 x `shell`, 2 x `link`, 2 x each `spring-soft/standard/firm`, 4 x `cup`; plate 2: `land-front` + `land-rear` | PETG | as in `modules/maniglia`; land pieces on their floor | off | 4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers | about 367 min (two plates) |
+| 10 | detent | `plate-PETG` (or `end-a`, `end-b`, `link`, `spring-soft/standard/firm`) | PETG | ends on their cut face; link and springs flat | off | 2 x M3x20, 2 nuts | about 25 min |
 | 2 | seam-cross | `plate-PETG` (or `head-side-PETG` + `nut-side-PETG`) | PETG | floor | off | 1 x M3x6, 1 nut | about 27 min |
 | 6 | tooth | `plate-PETG` (or `panel-PETG` + `tooth-PETG`), `shoe-TPU` | PETG, TPU | panel outside face; tooth and shoe on their side | off | 1 x M3x20, 1 nut | about 31 min |
 | 3 | hinge | `plate-PETG` (or `tray-leaf-PETG` + `lid-leaf-PETG`) | PETG | cut face; outside face | off | 85 mm of 1.75 mm filament | about 32 min |
@@ -32,7 +33,7 @@ Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozz
 
 **3 hinge.** Knuckles 2, 3 and 4 of the front hinge: two on the tray rail, one on the lid, with 15 mm of real panel. Push a filament offcut through. Pass: the pin goes in by hand, the lid leaf swings from closed to past 180 degrees without rubbing and with under about 0.5 mm of side play. Pin tight: `PIN`. Knuckles rub: the `0.2` end gap in `segs`, or the `4.6` trough radius in `build_tray`. Look at the root of the lid knuckle too: over the tall cable stack the relief is stepped, so the root now stands on 2.1 mm of panel instead of 1 mm; flex the leaf and see that it does not whiten there.
 
-**8 handle.** The handle's first print as `modules/maniglia` defines it (both shells, both links, all three spring strengths, the cups; no grip yet), and as a second plate the land cut from the two right tray quadrants: the cross seam, four keys, eight bores and eight nut traps, four entered from below and four from above. Assemble the cassette, drop the nuts into the land, offer the cassette up on its keys and run in the eight M3x8. Pass: every nut drops and holds without a tool; the keys seat; the seam under the cassette closes with the bolts tight; the links swing out to their stop and click home on each spring strength. Choose the spring before printing the grip. A nut that will not drop: `NUT_T`/`NUT_AF` in `maniglia.py`. A key that binds: `KEY_W`.
+**8 handle.** The handle's first print as `modules/maniglia` defines it (both shells, both links, all three spring strengths, the cups; no grip yet), and as a second plate the land cut from the two right tray quadrants: the cross seam, four keys, eight bores and eight nut traps, four entered from below and four from above. Assemble the cassette, drop the nuts into the land, offer the cassette up on its keys and run in the eight M3x8. Pass: every nut drops and holds without a tool; the keys seat; the seam under the cassette closes with the bolts tight; the links swing out to their stop and click home on each spring strength. Choose the spring before printing the grip. The detent was redrawn after this coupon's first print (see Results): the shells, links and springs of that print are superseded, the cups and the land are not. Try coupon 10 before reprinting the shells. A nut that will not drop: `NUT_T`/`NUT_AF` in `maniglia.py`. A key that binds: `KEY_W`.
 
 **9 skid.** The front skid, its stretch of wall with the recess and two dovetail rails, and the lid edge above it. Slide the skid down the rails, lay the lid edge on top. Pass: the skid slides on by hand and stays on when pulled outward and when dragged along a table edge; it stands 1.8 mm proud; with the lid piece on, it cannot rise. Too tight: `SKID["crest"]` down by 0.2. Falls off: `SKID["crest"]` up, or `SKID["rail_h"]`.
 
@@ -46,6 +47,8 @@ Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozz
 cd corredo
 python3 -I concepts/compasso/coupons.py
 ```
+
+**10 detent.** The handle's redrawn click on its own: the left end of one shell and the right end of the other, both cut down to the 6.4 mm that holds the link and spring pockets, one real link, and one hook spring of each strength (soft, standard, firm: told apart by how far the bending beam is cut down; firm is full height). Press a spring into end-a: spine against the end wall, lug under the roof, nose toward the pivot; it should snap past the small lip on the end wall and stay in when the piece is turned over. Drop the link on its sleeve, lay end-b on top turned over, and pin the pair with an M3x20 through the pivot and another through the clamp hole. Swing the link by its tip. Pass: a distinct click at each end of the swing with every spring, the link held without rattle at both ends, the heel hard against its stop at out, and no spring falling out of an upturned shell. No click or a rattle: the nose is not reaching the heel, raise `RIDE` or `SEAT` in `maniglia.py`. Link will not pass, or a spring whitens at its root: lower them, or thin `T_ROOT`. Spring will not snap in or falls out: `LIP_OUT`. The link and the chosen spring are the real parts and go into the cassette; this coupon is not on the one-plate print.
 
 It imports the built parts from `compasso.py` and slices them with boxes; change a parameter there and the coupons follow.
 
@@ -63,9 +66,9 @@ re-arrange the plate or split it into objects, or the map no longer matches.
 
 1. Before lifting anything, lay out nine cups or squares of paper numbered 1 to 9.
 2. With the map beside the printer, lift the pieces one coupon at a time and drop each in its cup. The small grey
-   ones are all coupon 8: four cups (8f) and three pairs of leaf springs. The leaves look alike; they sit in a column
-   left of the shells, firm (8e) at the back, standard (8d) in the middle, soft (8c) at the front, with their twins
-   8d at the far right and 8c beside the foot bar. Bag each pair and mark it as it comes off.
+   ones are all coupon 8: four cups (8f) and three pairs of hook springs, soft (8c), standard (8d) and firm (8e); find
+   each on the map. They can also be told apart by shape: the firm spring's beam is full height, the standard's is cut
+   down a little and the soft one's by half. Bag each pair and mark it as it comes off.
 3. Do the same for the TPU plate: 4d to cup 4, 5a and 5c to cup 5, 6c to cup 6, 7b to cup 7, 9c to cup 9.
 4. Clear strings from nut slots, hinge bores and stem holes with a pick. Do not sand or file a mating face: a fit that
    needs filing is a result to report, not to hide.

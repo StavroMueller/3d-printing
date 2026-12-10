@@ -35,7 +35,7 @@ def moving(left, right):
     p = M.pose(left, right)
     return [("link", p["link-l"]), ("link", p["link-r"]), ("cup", p["cups-l"]), ("cup", p["cups-r"]), ("steel", p["pin-l"]), ("steel", p["pin-r"])]
 
-leaf_a = M.leaf_frame(M.leaves["standard"]); leaf_b = M.turn(leaf_a)
+_fx = M.fixed(host=False); spring_l, spring_r = _fx["spring-l"], _fx["spring-r"]     # both hook springs sit in the first shell
 shell_a, shell_b = M.shell, M.turn(M.shell)
 left_end = M.box(-M.CAS_X - 1, -58, -1, M.BAND + 1, -1, M.CASE_T + 1)
 
@@ -45,12 +45,12 @@ pin = [("link", M.link), ("cup", lift(M.cup.translate([a, 0, M.LINK_T]), 9)), ("
        ("cup", lift(M.cup.rotate([180, 0, 0]).translate([a, 0, 0]), -9)),
        ("steel", M.cyl(3.1, a, 0, -17.0, -16.2) - M.cyl(1.6, a, 0, -18, -15)), ("steel", nut(a, 0, -25.0))]
 step1 = scene(pin, lambda m: m.translate([0, 0, 30]))
-# 2  shell A inside face up, a leaf in its pocket (left end, cut just under the link so the seat shows)
-step2 = scene([("shell-a", shell_a ^ left_end), ("leaf", lift(leaf_a, 10))])
+# 2  shell A inside face up, a hook spring going into its pocket at the end wall (left end shown)
+step2 = scene([("shell-a", shell_a ^ left_end), ("leaf", lift(spring_l, 14))])
 # 3  both links on their sleeves, folded toward the middle
-step3 = scene([("shell-a", shell_a), ("leaf", leaf_a)] + moving(0, 0))
-# 4  shell B, its own leaf stuck in, turned over and lowered
-step4 = scene([("shell-a", shell_a), ("leaf", leaf_a), ("shell-b", lift(shell_b, 34)), ("leaf", lift(leaf_b, 34))] + moving(0, 0))
+step3 = scene([("shell-a", shell_a), ("leaf", spring_l), ("leaf", spring_r)] + moving(0, 0))
+# 4  shell B lowered on; nothing in it to fall out
+step4 = scene([("shell-a", shell_a), ("leaf", spring_l), ("leaf", spring_r), ("shell-b", lift(shell_b, 34))] + moving(0, 0))
 # 5  four M3x30 and their nuts, pulled out along the way they go in (cassette on its mounting face)
 top = M.CASE_T - M.CBORE
 right_screws = [bolt_only(30, M.PIVOT_X, M.PIVOT_Y, top + 24), bolt_only(30, M.CLAMP[0], M.CLAMP[1], top + 24)]
@@ -69,9 +69,9 @@ step7 = scene([("land", m) for m in land] + [(k, up(m)) for k, m in closed + mov
 
 render.sheet(os.path.join(HERE, "tests", "handle-assembly.png"), "Coupon 8: assembling the handle (colours tell parts apart, they are not filament colours)",
              [("1  Pin, twice: cup, M3x12, link tip, cup, lock washer, nut", step1, -70, 12),
-              ("2  Shell on its outside face: leaf into its pocket, ridge up", step2, -70, 50),
-              ("3  Both links over their sleeves, folded toward the middle", step3, -80, 50),
-              ("4  Second leaf held in the other shell, turned over, lowered on", step4, -75, 22),
+              ("2  Shell on its outside face: a hook spring pressed in at each end wall", step2, -70, 50),
+              ("3  Both links over their sleeves, folded in, heels against the spring noses", step3, -80, 50),
+              ("4  Second shell lowered on: nothing in it to fall out", step4, -75, 22),
               ("5  Four M3x30 into the sunk holes; nuts slide in from top and ends", step5, -60, 24),
               ("6  Done: swing each link out to its stop and back", step6, -65, 22),
               ("7  Nuts in the land, cassette down on the keys, M3x8 from the notch floor", step7, -62, 24)], columns=3, pixel=0.2)

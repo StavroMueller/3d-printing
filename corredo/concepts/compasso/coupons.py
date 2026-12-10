@@ -68,7 +68,7 @@ coupon(7, "runner", [("rail", "PETG", part("tray-fr") ^ b, None, "floor"), ("run
 M = C.M; hp = lambda label: M.PRINT[label][0]
 land = box(C.HANDLE_X - M.CAS_X - 0.5, C.HANDLE_X + M.CAS_X + 0.5, C.LAND_Y - 1.2, C.HEIGHT + 1, -1, H + 1)
 coupon(8, "handle", [("shell", "PETG", hp("shell"), None, M.PRINT["shell"][2], 2), ("link", "PETG", hp("link"), None, M.PRINT["link"][2], 2)]
-       + [("leaf-" + k, "PETG", hp("leaf-" + k), None, M.PRINT["leaf-" + k][2], 2) for k in ("soft", "standard", "firm")]
+       + [("spring-" + k, "PETG", hp("spring-" + k), None, M.PRINT["spring-" + k][2], 2) for k in ("soft", "standard", "firm")]
        + [("cup", "PETG", hp("cup"), None, M.PRINT["cup"][2], 4),
           ("land-front", "PETG", part("tray-fr") ^ land, None, "floor"), ("land-rear", "PETG", part("tray-rr") ^ land, None, "floor")],
        "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
@@ -78,6 +78,12 @@ k = C.SKID; x0 = k["x"][0]
 coupon(9, "skid", [("wall", "PETG", part("tray-fl") ^ box(x0 - 5, x0 + k["w"] + 5, -2, 12, -1, H + 1), None, "floor"),
                     ("lid-edge", "PETG", part("lid-front-l") ^ box(x0 - 5, x0 + k["w"] + 5, -1, 8, 0, H + 1), "flip", "outside face"),
                     ("skid", "TPU", part("skid-1"), "side", "outer face")])
+# 10 detent only: the left end of one shell and the right end of the other (which, turned over, closes it), both cut down to the 6.4 mm that holds
+#    the link and spring pockets, with one real link and one spring of each strength: the click can be tried, and the spring redrawn, in half an hour
+_end = lambda s: (hp("shell") ^ box(-M.CAS_X - 1, -72.0, -1, M.BAND + 1, M.ZM - 6.4, M.ZM + 1)) if s < 0 else (hp("shell") ^ box(72.0, M.CAS_X + 1, -1, M.BAND + 1, M.ZM - 6.4, M.ZM + 1))
+coupon(10, "detent", [("end-a", "PETG", _end(-1), None, "cut face"), ("end-b", "PETG", _end(+1), None, "cut face"), ("link", "PETG", hp("link"), None, M.PRINT["link"][2])]
+       + [("spring-" + k, "PETG", hp("spring-" + k), None, M.PRINT["spring-" + k][2]) for k in ("soft", "standard", "firm")],
+       "2 x M3x20, 2 nuts (pivot and clamp; nothing is sunk on this coupon)")
 
 # --- check, export, time ------------------------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True)
@@ -139,7 +145,8 @@ for c in COUPONS:
             notes.append("%s is %d bodies" % (label, f["pieces"]))
         fn = "compasso-test-%d-%s-%s-%s.stl" % (c["n"], c["name"], label, mat)
         kit.to_mesh(m).export(os.path.join(OUT, fn)); files.append(fn)
-        secs += count * m.volume() / RATE[mat]; mats.add(mat); everything[mat] += [((c["n"], letter, label), m)] * count
+        secs += count * m.volume() / RATE[mat]; mats.add(mat)
+        everything[mat] += [((c["n"], letter, label), m)] * (count if c["name"] != "detent" else 0)      # coupon 10 repeats coupon 8's parts: it stays off the one-plate print
         if mat == "PETG" and c["name"] != "handle":
             plate.append(m.translate([px, 0, 0])); px += m.bounding_box()[3] + 8.0
         if count > 1:
@@ -161,14 +168,16 @@ plate_map(os.path.join(OUT, "plate-map.png"), everything)
 # --- sheet: every coupon as it goes together -------------------------------------------------------------
 if "--no-render" not in sys.argv:
     LOOK = {"PETG": (render.PETG, 0.25), "TPU": (render.TPU, 0.12), "steel": (np.array([0.62, 0.63, 0.66]), 0.6)}
-    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-110, 25)}
+    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-110, 25), 10: (-80, 60)}
     panels = []
     for c in COUPONS:
         groups, shift = {"PETG": [], "TPU": [], "steel": list(c["steel"])}, 0.0
         if c["name"] == "handle":                                            # shown bolted up, links out, on the two pieces of land
             hd = C.handle(M.SWING)
             groups["PETG"] = [p[2] for p in c["pieces"][-2:]] + [v["m"] for k, v in hd.items() if v["mat"] == C.PETG and not k.startswith("grip")]
-        for label, mat, solid, how, face, *_ in c["pieces"] if c["name"] != "handle" else []:
+        if c["name"] == "detent":                                            # shown open: one end, the link out, a spring in its seat
+            groups["PETG"] = [c["pieces"][0][2], M.pose(M.SWING, M.SWING)["link-l"] ^ box(-200, -60, -50, 80, 0, 80), M.fixed(host=False)["spring-l"]]
+        for label, mat, solid, how, face, *_ in c["pieces"] if c["name"] not in ("handle", "detent") else []:
             if c["name"] == "tooth" and label in ("tooth", "shoe"):          # shown swung up, as it holds the laptop
                 solid = C.swing(solid, 90.0, C.TOOTH_X, C.BOSS_Z)
             if c["name"] == "rack":                                              # separate pieces: lay them side by side

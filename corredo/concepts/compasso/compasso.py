@@ -135,12 +135,15 @@ def cylx(r, x0, x1, seg=32):
     return Manifold.cylinder(x1 - x0, r, r, seg).rotate([0, 90, 0]).translate([x0, 0, 0])
 
 def joint(origin, along, up, a, b, length, access=0.5, slot=40.0):
-    """Screw axis `along`, head seat `a` before the origin, nut face `b` after it; the nut slot and the teardrop
-    roof of the counterbore open toward `up` (which is print-up for the part that holds them). Returns
+    """Screw axis `along`, head seat `a` before the origin, nut face `b` after it; the nut slot opens toward `up` (which is
+    print-up for the part that holds it). The counterbore and its access tunnel are plain circles; with kit.TEARDROP_HOLES
+    they get a teardrop roof toward `up` instead. Returns
     (cutter, screw, nut) in case coordinates."""
     assert length in STOCK
     m = M3
-    cbore = Manifold.batch_hull([cylx(m["cbore_r"], -a - m["cbore_h"] - access, -a), box(-a - m["cbore_h"] - access, -a, -0.05, 0.05, 0, 1.25 * m["cbore_r"])])
+    cbore = cylx(m["cbore_r"], -a - m["cbore_h"] - access, -a)
+    if kit.TEARDROP_HOLES:
+        cbore = Manifold.batch_hull([cbore, box(-a - m["cbore_h"] - access, -a, -0.05, 0.05, 0, 1.25 * m["cbore_r"])])
     cut = cylx(m["bore"], -a - 0.01, -a + length + 0.2) + cbore + box(b, b + m["slot_t"], -m["slot_w"] / 2, m["slot_w"] / 2, -3.3, slot)
     screw = cylx(m["head_r"], -a - m["head_h"], -a) + cylx(1.5, -a - 0.01, -a + length)
     nut = Manifold.extrude(CrossSection.circle(m["nut_af"] / 2 / np.cos(np.pi / 6), 6), m["nut_h"]).rotate([0, 90, 0]).translate([b + 0.1, 0, 0]) - cylx(1.52, b, b + 3)
@@ -1079,7 +1082,7 @@ def main():
             ("laptop panel right", ["lid-front-r"], "medium", "as above"),
             ("back panel left", ["lid-back-l"], "low", "flat plate, 8.7 mm tall; the owner's lines are islands in a 0.6 mm recess on the top face"),
             ("back panel right", ["lid-back-r"], "low", "flat plate; two T slots open upward"),
-            ("handle A: shells, links, leaves, cups", ["handle-shell", "handle-link", "handle-leaf-soft", "handle-leaf-standard", "handle-leaf-firm", "handle-cup"], "high", "the shells are 208 mm on a 210 mm bed: lay them along x, 3 mm skirt not brim; small springs and cups want a slow, cool layer"),
+            ("handle A: shells, links, springs, cups", ["handle-shell", "handle-link", "handle-spring-soft", "handle-spring-standard", "handle-spring-firm", "handle-cup"], "high", "the shells are 208 mm on a 210 mm bed: lay them along x, 3 mm skirt not brim; small springs and cups want a slow, cool layer"),
             ("handle B and teeth: grips, teeth", ["handle-grip", "tooth"], "low", "small parts"),
             ("nest a", ["nest-a"], "high", "Bowden TPU, 179 x 147, walls 1.2 mm up to 33 mm tall (held by tie bars and corners): no retraction, 20 mm/s, dry filament"),
             ("nest b", ["nest-b"], "medium", "one loop round the keyboard, 37 mm tall at the corners"), ("nest c", ["nest-c"], "high", "as nest a, 194 x 82"), ("nest d", ["nest-d"], "low", "low walls"),
@@ -1102,7 +1105,12 @@ def main():
               "riskiest": ["tray front right: 204.8 mm on the 210 mm bed - de-risked by keeping it under the limit with 5 mm spare, floor-down with no supports, 45 degree haunches under every roof, and by cutting its land as coupon 8 first",
                            "nests a and c in Bowden TPU - de-risked by whole-loop 1.2 mm walls, tie bars on the floor, nothing needing retraction inside a wall, and coupon 5 (two pockets) before the full nests",
                            "handle shells: 208 mm on the 210 mm bed with the detent and pivot geometry - de-risked by coupon 8, which is the handle's first print with every spring strength"],
-              "rules_checked": {"supports": "none on any part", "longest_bridge_mm": 12.0, "longest_bridge_is": "the 12 mm access channel of a lid seam screw, teardrop roofed", "thinnest_wall_mm": 1.2, "relief": "0.6 mm deep, strokes 1.2 mm or more (asserted per glyph)",
+              "rules_checked": {"supports": "none on any part", **({"longest_bridge_mm": 12.0, "longest_bridge_is": "the 12 mm access channel of a lid seam screw, teardrop roofed"} if kit.TEARDROP_HOLES else
+                                   {"longest_bridge_mm": round(float(M.BAR_T - M.R_UNDER * np.sqrt(2)), 1),
+                                    "longest_bridge_is": "the web of the handle's TPU skin, which now prints upside down as a long arch; in PETG the longest are the %.1f mm flat roofs over the handle's sunk screw heads (nut-slot roofs %.1f, runner channels 3.8)" % (2 * M3["cbore_r"], M3["slot_w"]),
+                                    "horizontal_round_holes": {"shape": "plain circles, no teardrop roofs (kit.TEARDROP_HOLES = False)", "largest_mm": 2 * M3["cbore_r"],
+                                                               "largest_is": "the head counterbore of every seam screw, and the same bore run on as the 12 mm access tunnel of the lid seam and tooth pivot screws",
+                                                               "others_mm": {"M3 clearance bores": 2 * M3["bore"], "hinge and rack pin bores": "as before, always round"}}}), "thinnest_wall_mm": 1.2, "relief": "0.6 mm deep, strokes 1.2 mm or more (asserted per glyph)",
                                 "least_moving_clearance_mm": LID_GAP, "press_fits": "TPU into PETG, line to line or 0.25 mm beads"}}
     print("second pass: laptop panel solid again, sag %.2f mm" % sag0)
     print("             standing on the skids: %s; closed %g x %.1f x %g; 2 N cable pull at 44 deg: %s" % (stand_edge, LENGTH, ACROSS, CLOSED[2], t44c))
@@ -1158,7 +1166,7 @@ def main():
         T = trimesh.transformations
         LOOK = {PETG: (render.PETG, 0.25), TPU: (render.TPU, 0.12), STEEL: (np.array([0.62, 0.63, 0.66]), 0.6), "device": (render.DEVICE, 0.15), "ball": (render.ACCENT, 0.5), "mac": (render.ALUMINIUM, 0.35),
                 "light": (np.clip(render.PETG * 1.45, 0, 1), 0.3), "dark": (render.PETG * 0.72, 0.2), "hand": (np.array([0.80, 0.62, 0.50]), 0.1)}
-        H_LOOK = {k: "light" for k in ("link-l", "link-r", "cups-l", "cups-r", "leaf-l", "leaf-r")}
+        H_LOOK = {k: "light" for k in ("link-l", "link-r", "cups-l", "cups-r", "spring-l", "spring-r")}
 
         def scene(groups, lift=FOOT, move=None):
             """groups: {look: [solids]}. One merged mesh per look, so the renderer never holds dozens of meshes."""
