@@ -50,14 +50,19 @@ def cassette(case_t=None, sole_proud=0.3):
     SKIN = 1.2                                     # TPU grip skin, two 0.6 perimeters
     # TPU sole on each cheek's outside face: a strip sunk 0.5 mm with two mushroom stems (the proportions of Compasso's runners)
     SOLE = dict(x0=77.5, x1=94.0, y=8.2, w=4.4, stems=(81.0, 90.5), sink=0.5, r=1.4, hole=1.5, top=4.3, bulb=1.9, room=2.05)
-    LIP, TOP_WALL = 3.6, 1.8                       # grip material under and over the runner groove
+    GRIP_ACROSS, GRIP_TALL = 23.8, 16.2            # THE GRIP'S SECTION with its skin: across the case's thickness, and tall. One line to change when the
+                                                   # Toughbook CF-33's caliper figures arrive (scan: 22 to 25 across); the rounding below follows from these two
+    LIP = 3.6                                      # grip material under the runner groove
     CUP_D, CUP_H, CUP_FLOOR = 9.0, 4.5, 1.2        # printed cup on each end of a pin: traps the nut (or head), runs in the groove
     NUT_C = NUT_AF / np.sqrt(3)                     # a nut slides in flats first: the slot's blind end is a corner's reach past the axis
     WASHER_D = 6.6                                 # round seat for a 6.2 lock washer under the nut
     GROOVE_W, GROOVE_D = CUP_D + 2 * RUN, CUP_H + 0.4
     BAR_Y0 = SILL + SKIN                           # underside of the grip's PETG when stowed
     PIVOT_Y = BAR_Y0 + LIP + GROOVE_W / 2          # link pivots, and the pins when stowed
-    BAND = PIVOT_Y + GROOVE_W / 2 + TOP_WALL       # what the cassette adds to the case height
+    TOP_WALL = GRIP_TALL - SKIN - LIP - GROOVE_W   # grip material over the runner groove (1.8 at 16.2 tall)
+    BAND = SILL + GRIP_TALL                        # what the cassette adds to the case height: the bar stows flush in it
+    assert TOP_WALL >= 1.2 - 1e-9, "grip too low: %.1f mm is the least that leaves 1.2 mm over the runner groove" % (SKIN + LIP + GROOVE_W + 1.2)
+    assert BAND <= 21.2 + 1e-9, "grip taller than 16.2 mm stands out of the 21.2 mm band every host was cut for (INTERFACE)"
     LINK_T, LINK_W, FOOT_R = 6.0, 9.0, 6.4
     HALF = LINK_T / 2 + RUN                        # half the height of the link pocket and of the bar's channel
     SLEEVE_D = 6.4                                 # printed sleeve round each pivot screw; the link foot bore is this + 2 RUN
@@ -68,22 +73,32 @@ def cassette(case_t=None, sole_proud=0.3):
     PIN_STOW = PIVOT_X - ARM_R
     CAS_X = 104.0                                  # cassette half-length
     RAKE = np.tan(np.radians(20.0))                # notch ends and bar ends lean out 20 degrees
-    BAR_X, FLANGE = 73.0, 7.4                      # grip half-length at its underside; wall each side of the channel
+    BAR_X = 73.0                                   # grip half-length at its underside
+    FLANGE = GRIP_ACROSS / 2 - SKIN - HALF         # PETG each side of the link channel: runner groove, a wall, and the skin's lip groove in it
+    GRIP_MIN = 2 * (HALF + GROOVE_D + 1.2 + 1.2 + SKIN)   # channel + groove + 1.2 wall + 1.2 lip groove + skin, both sides: the least across with these cups
+    assert GRIP_MIN - 1e-9 <= GRIP_ACROSS <= CASE_T - 2.0, "grip across must lie between %.1f (runner cups) and %.1f (the cassette)" % (GRIP_MIN, CASE_T - 2.0)
+    LIP_Y = BAND - 5.6                             # middle of the skin's lip and its groove in each face of the grip
+    R_UNDER = round(min(0.65 * (GRIP_ACROSS / 2 - SKIN), (LIP_Y - 1.6 - BAR_Y0) / (2 - np.sqrt(2))), 2)   # underside radius: as big as leaves a flat for the lip
+    R_TOP = round(min(4.0, (BAND - LIP_Y - 1.5) / (2 - np.sqrt(2))), 2)                                   # top corner radius
+    CROWN, SWELL = 0.5, 0.8                        # how far the top falls from its middle to its corners; how much thicker each side of the skin is at mid-length
     BAR_T = 2 * (HALF + FLANGE)                    # grip in PETG, across
     SOLID_X = PIN_STOW - LINK_W / 2 - 0.9          # the grip is solid between the folded link tips
     GRIP_SCREWS, GRIP_Y = (12.0, 34.0), BAR_Y0 + 6.5
-    TAIL_R, RIDGE_AT = 9.4, 7.9                    # heel on the link foot; where the spring's ridge meets it (radii from the pivot)
-    EDGE = 0.8                                     # chamfer on the heel's two edges: the flanks the spring clicks over
-    LEAF_SPAN, LEAF_W, LEAF_TMAX, LEAF_DEG = 17.0, 3.6, 1.6, -42.0   # spring leaf: between its feet, width, thickest, lie
-    LEAF_T = {"soft": 1.2, "standard": 1.4, "firm": 1.6}
-    FOOT_r, RIDGE_r = 1.0, 0.6                     # leaf's two feet and its ridge (half-rounds)
-    RIDE, SEAT = 0.5, 0.15                         # leaf deflection riding under the heel / left when clicked home
+    # Detent, round two: the spring acts RADIALLY on the heel (in the plane of the link), so the link's float across its pocket is out of it.
+    TAIL_R, EDGE = 9.0, 0.4                        # heel (a cam lobe) on the link foot; plain elephant-foot chamfer on its edges
+    NOSE_DEG, FLANK = 250.0, 45.0                  # where the spring's nose stands, seen from the left pivot; slope of nose and heel flanks from the tangent
+    RIDE, SEAT, TOL = 1.8, 0.4, 0.3                # nose lift to pass the heel / spring deflection left when clicked home / what each dimension may be out
+    CREST, NOSE_H, FLANK_H = 1.2, 3.0, 2.5         # nose: flat crest, height under the beam, height of its flanks
+    SPINE_T, SLOT, T_ROOT, T_TIP, TAPER = 2.0, 0.8, 1.8, 1.2, 0.6    # spring: spine on the end wall, slot, beam thickness at root and nose, taper exponent
+    SPRING_H = 9.0                                 # spring height (it is taller than the link is thick)
+    SPRING_W = {"soft": 4.5, "standard": 6.5, "firm": 9.0}          # height of the bending beam: the three strengths. Same shape, same strain
+    PK = SPRING_H / 2 + RUN                        # half the height of the spring pocket
     BOLT_X = [-63.0 + 18.0 * k for k in range(8)]; BOLT_Z = [11.0 if k % 2 == 0 else CASE_T - 11.0 for k in range(8)]
     KEY_X, KEY_W, KEY_H = (-54.0, -18.0, 18.0, 54.0), 6.0, 2.0
     HOST_WALL = 7.0
     LAND_X = BOLT_X[-1] + NUT_AF / 2 + 2.0             # the host wall must be HOST_WALL deep out to here; beyond, only flat
     SEAM_WINDOW = (27.0 + NUT_AF / 2 + 2.4, 45.0 - NUT_AF / 2 - 5.6)   # a seam between the +-27 and +-45 bolts: clear of both nut traps
-    CLAMP = (98.5, 4.5)                            # second screw through each cheek
+    CLAMP = (99.0, 4.2)                            # second screw through each cheek (moved 0.5 out of the spring's way)
     NUT_IN = 6.0; CBORE = CASE_T - 30.0 - NUT_IN    # M3x30 across the thickness: nut slot 6 in from one face, head sunk what is left on the other (7 at 43)
     assert 3.4 <= CBORE <= 9.0, "an M3x30 does not suit a %g mm edge" % CASE_T
     E_PETG, MU = 2000.0, 0.3                       # ASSUMED: modulus MPa, PETG on PETG friction
@@ -112,9 +127,9 @@ def cassette(case_t=None, sole_proud=0.3):
         """Convex outline extruded z0..z1 with a 45 degree chamfer round its lower edge (elephant-foot relief, soft edge)."""
         return Manifold.batch_hull([ext(cs.offset(-c, JoinType.Miter, 2.0), z0, z0 + 0.01), ext(cs, z0 + c, z1)])
     def teardrop_y(r, x, z, y0, y1):
-        """Hole along y that prints with z up: round with a 45 degree roof."""
+        """Hole along y that prints with z up: a plain circle, or with kit.TEARDROP_HOLES a 45 degree roof on it."""
         k = r / np.sqrt(2)
-        cs = disc(r) + CrossSection([[(-k, k), (k, k), (0.0, r * np.sqrt(2))]])
+        cs = disc(r) + CrossSection([[(-k, k), (k, k), (0.0, r * np.sqrt(2))]]) if kit.TEARDROP_HOLES else disc(r)
         return Manifold.extrude(cs, y1 - y0).transform(np.array([[1.0, 0, 0, x], [0, 0, -1.0, y1], [0, 1.0, 0, z]]))
     def cbore_up(x, y, depth):
         """Counterbore on the bed face for a cap head, with a two-step roof so nothing bridges round a hole."""
@@ -126,27 +141,36 @@ def cassette(case_t=None, sole_proud=0.3):
 
     # --- Kinematics -------------------------------------------------------------------------------------
     P = np.array([-PIVOT_X, PIVOT_Y])                            # left pivot; everything on the right is the mirror
-    TILT = np.degrees(np.arcsin(RIDGE_r * 0 + 0.0))              # (the ridge is radial)
-    # The spring's ridge sits just under each edge of the heel: one edge when stowed, the other when out.
-    _zc = (RIDE - SEAT) - RIDGE_r                                # ridge axis above the link's underside when clicked home
-    RIDGE_IN = EDGE + _zc - RIDGE_r * np.sqrt(2)                 # how far the ridge axis lies under the heel's edge (mm)
-    TAIL_HALF = SWING / 2 + np.degrees(RIDGE_IN / RIDGE_AT)      # heel half-angle about the link's back
-    RIDGE_DEG = 180.0 + SWING / 2                                # where the ridge is, seen from the left pivot
-    D = P + RIDGE_AT * u(RIDGE_DEG)                              # middle of the left spring
+    # The heel is a cam lobe as wide as the swing. The nose stands at one fixed angle: on one flank of the heel when stowed, on the other when out,
+    # and each flank is also parallel to the nose's own flank there, so they meet face to face.
+    HEEL_C = NOSE_DEG - SWING / 2                                # middle of the heel in the link's frame (link along +x)
+    R_FREE = TAIL_R - RUN - RIDE - SEAT                          # nose crest, spring relaxed. The spring pushes the link RUN off centre: allowed for here
+    R_BEAM = R_FREE + NOSE_H                                     # inside face of the beam over the nose
+    _rh, _th, _f = u(NOSE_DEG), u(NOSE_DEG + 90), np.radians(FLANK)
+    def heel_2d():
+        """Heel in the pivot's frame, link stowed: a disc of TAIL_R cut by the two flank planes. Convex."""
+        c0 = -CREST / 2 * _th + (TAIL_R - RIDE) * _rh            # where the crest's corner rests on the stowed flank
+        n = np.sin(_f) * _th + np.cos(_f) * _rh                  # that flank's outward normal
+        d = np.array([-n[1], n[0]])
+        hp = CrossSection([[tuple(c0 + 40 * d), tuple(c0 - 40 * d), tuple(c0 - 40 * d - 80 * n), tuple(c0 + 40 * d - 80 * n)]])
+        ax = np.radians(HEEL_C); m = np.array([[np.cos(2 * ax), np.sin(2 * ax)], [np.sin(2 * ax), -np.cos(2 * ax)]])   # mirror in the heel's own axis
+        pts = [tuple(m @ np.array(q)) for q in hp.to_polygons()[0]][::-1]
+        return sector(TAIL_R, HEEL_C - 80, HEEL_C + 80) ^ hp ^ CrossSection([pts])
+    HEEL = heel_2d()
+    _hb = np.array([q for q in HEEL.to_polygons()[0] if abs(np.hypot(*q) - TAIL_R) < 1e-3])
+    HEEL_TOP = float(np.degrees(np.ptp(np.unwrap(np.arctan2(_hb[:, 1], _hb[:, 0])))))   # angle the heel's full-height top spans
+    RIDGE_AT = TAIL_R - RIDE / 2                                 # mean radius of the flank contact
+    D = P + RIDGE_AT * u(NOSE_DEG)
     OPEN_H = RISE
     assert abs(2 * (PIN_OUT - LINK_W / 2 / np.sin(np.radians(SWING))) - OPEN_W) < 1e-6 and OPEN_H >= 25
-    assert PIVOT_Y + FOOT_R <= BAND and (RIDE - SEAT) - RIDGE_r * (1 - np.sqrt(0.5)) > 0.1, "ridge would miss the heel's flank"
+    assert PIVOT_Y + FOOT_R <= BAND and TAIL_R - RIDE >= FOOT_R + 0.5 and FLANK_H >= RIDE + 0.3 and HEEL_TOP > 10
 
     # --- Link: one flat symmetric plate, the same on both sides ----------------------------------------------
     def build_link():
-        """Link frame: pivot at the origin, pin at (ARM_R, 0), heel pointing back. Printed flat."""
-        tail = sector(TAIL_R, 180 - TAIL_HALF, 180 + TAIL_HALF)
+        """Link frame: pivot at the origin, pin at (ARM_R, 0), heel pointing down and back. Printed flat, one face only (it is handed by its heel:
+        the right-hand link is the same print turned over)."""
         body = union([cham(disc(FOOT_R), 0, LINK_T, 0.4), cham(rect(0, ARM_R, -LINK_W / 2, LINK_W / 2), 0, LINK_T, 0.4),
-                      cham(disc(LINK_W / 2, ARM_R), 0, LINK_T, 0.4), cham(tail, 0, LINK_T, EDGE)])
-        for s in (1, -1):                                         # the same chamfer on the heel's upper edges: either face may be up
-            wedge = prism_x([(-EDGE, LINK_T + 0.01), (0.01, LINK_T - EDGE), (0.01, LINK_T + 0.01)], FOOT_R - 1.5, TAIL_R + 1)
-            wedge = wedge if s > 0 else wedge.mirror([0, 1, 0])
-            body -= wedge.rotate([0, 0, 180 + s * TAIL_HALF])
+                      cham(disc(LINK_W / 2, ARM_R), 0, LINK_T, 0.4), cham(HEEL, 0, LINK_T, EDGE)])
         return body - cyl(SLEEVE_D / 2 + RUN, 0, 0, -1, LINK_T + 1) - cyl(M3_CLEAR / 2, ARM_R, 0, -1, LINK_T + 1)
     link = build_link()
 
@@ -157,21 +181,70 @@ def cassette(case_t=None, sole_proud=0.3):
         return cham(disc(CUP_D / 2), 0, CUP_H, 0.4) - pocket - cyl(M3_CLEAR / 2, 0, 0, -1, CUP_H)
     cup = build_cup()
 
-    def build_leaf(t):
-        """Spring leaf, printed on its side (this profile on the bed, LEAF_W tall): two feet, a ridge, thickness t between."""
-        top = FOOT_r + LEAF_TMAX + (2 * FOOT_r - FOOT_r)          # ridge crest above the feet's undersides: the same for every t
-        half = LEAF_SPAN / 2
-        prof = union2([rect(-half - 1.0, half + 1.0, FOOT_r, FOOT_r + t), disc(FOOT_r, -half, FOOT_r), disc(FOOT_r, half, FOOT_r),
-                       rect(-RIDGE_r, RIDGE_r, FOOT_r + t - 0.01, top - RIDGE_r), disc(RIDGE_r, 0, top - RIDGE_r)])
-        return ext(prof.offset(-0.2, JoinType.Round), 0, 0.21) + ext(prof, 0.2, LEAF_W)      # one inset first layer instead of a chamfer: no elephant foot on the ridge
-    LEAF_TOP = 2 * FOOT_r + LEAF_TMAX
-    Z_UNDER = ZM + HALF - LINK_T                                  # link underside when its spring holds it against the far shell
-    Z_PAD = Z_UNDER + RIDE - LEAF_TOP                             # where the feet stand: the free ridge stands RIDE into the link's way
+    # --- Spring: a hook. A spine stands against the cheek's end wall, a lug along its roof; the beam hangs from the lug, runs down behind the
+    #     heel and curls under it to the nose. Printed flat (this outline on the bed), so it bends in the plane of its layers.
+    XW, Y_TOP = -CAS_X + 1.8, BAND - 1.7                          # the end wall's inside face; top of spine and lug
+    Y_SP0, LUG_T = 7.8, 2.0                                      # foot of the spine; thickness of the lug
+    X_LUG = P[0] - (FOOT_R + 0.4) - 1.4                          # the lug's nose: 1.4 mm of shell between it and the link foot's pocket
+    X_LEG = XW + SPINE_T + SLOT                                  # outside face of the beam where it hangs straight
+    R_ROOT = -P[0] + X_LEG + T_ROOT                              # inside face of the beam at the pivot's height, from the pivot
+    ROOT = np.array([X_LEG + T_ROOT / 2, Y_TOP - LUG_T])         # where the beam leaves the lug
+    L_STR = ROOT[1] - P[1]
+    def beam(n=240):
+        """Centre line of the beam from root to nose with its thickness: array of (x, y, t)."""
+        l_arc = np.radians(NOSE_DEG - 180) * ((R_ROOT + R_BEAM) / 2 + (T_ROOT + T_TIP) / 4); out = []
+        for sl in np.linspace(0, L_STR + l_arc, n):
+            t = T_ROOT + (T_TIP - T_ROOT) * (sl / (L_STR + l_arc)) ** TAPER
+            if sl < L_STR:
+                c = np.array([P[0] - (R_ROOT + t / 2), ROOT[1] - sl])
+            else:
+                g = (sl - L_STR) / l_arc
+                c = P + (R_ROOT + (R_BEAM - R_ROOT) * g + t / 2) * u(180 + g * (NOSE_DEG - 180))
+            out.append((c[0], c[1], t))
+        return np.array(out)
+    BEAM = beam()
+    def spring_2d(part="all"):
+        b = BEAM; d = np.gradient(b[:, :2], axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; nrm = np.c_[-d[:, 1], d[:, 0]]
+        side = lambda sg, sel: [tuple(q) for q in (b[sel, :2] + sg * nrm[sel] * b[sel, 2:3] / 2)]
+        band = lambda sel: CrossSection([side(1, sel) + side(-1, sel)[::-1]])
+        q = lambda t, r: tuple(P + t * _th + r * _rh)             # a point in the nose's frame: t along the heel's travel, r from the pivot
+        nose = CrossSection([[q(-CREST / 2, R_FREE), q(-CREST / 2 - FLANK_H / np.tan(_f), R_FREE + FLANK_H), q(-CREST / 2 - FLANK_H / np.tan(_f), R_BEAM + T_TIP * 0.6),
+                              q(0.0, R_BEAM + T_TIP), q(CREST / 2 + 0.6, R_BEAM + T_TIP), q(CREST / 2 + 2.2 / np.tan(_f), R_FREE + 2.2 + 1.3),
+                              q(CREST / 2 + 2.2 / np.tan(_f), R_FREE + 2.2)][::-1]])
+        every = slice(None)
+        flex = band(every) + nose
+        anchor = rect(XW, XW + SPINE_T, Y_SP0, Y_TOP) + rect(XW, X_LUG, Y_TOP - LUG_T, Y_TOP) + rect(X_LEG, X_LEG + T_ROOT, ROOT[1] - 0.5, Y_TOP - LUG_T + 0.1)
+        if part == "flex":
+            return flex
+        if part == "anchor":
+            return anchor
+        if part == "thin":                                        # the stretch of beam whose height sets the strength: root to just short of the nose
+            k = np.where(np.linalg.norm(b[:, :2] - (P + (R_BEAM + T_TIP / 2) * _rh), axis=1) > FLANK_H + CREST + 1.0)[0]
+            return band(slice(1, int(k.max()) + 1)).offset(0.05, JoinType.Miter, 2.0)
+        whole = flex + anchor
+        return whole.offset(0.3, JoinType.Round, 2.0, 24).offset(-0.3, JoinType.Round, 2.0, 24) + whole      # 0.3 fillets in the inside corners, crest left sharp
+    def build_spring(w):
+        """Spring in the left cheek's own x and y, standing on z = 0, SPRING_H tall; its beam is cut down to w for the softer two."""
+        prof = spring_2d()
+        m = ext(prof.offset(-0.2, JoinType.Round), 0, 0.21) + ext(prof, 0.2, SPRING_H)       # first layer drawn in 0.2: no elephant foot on the nose
+        if w < SPRING_H - 0.01:
+            m -= ext(spring_2d("thin"), w, SPRING_H + 1)
+        zc = SPRING_H / 2                                         # a groove round the spine's back at mid-height for the shells' lip, and a lead-in each side
+        tri = lambda pts: Manifold.extrude(CrossSection([pts]), LIP_LEN + 1.0).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, Y_SP0 - 0.5], [0, -1.0, 0, 0]]))
+        m -= tri([(XW - 0.1, -(zc - 1.0)), (XW + 0.6, -(zc - 0.3)), (XW + 0.6, -(zc + 0.3)), (XW - 0.1, -(zc + 1.0))])
+        m -= tri([(XW - 0.1, 0.1), (XW + 0.5, 0.1), (XW - 0.1, -0.6)]) + tri([(XW - 0.1, -SPRING_H - 0.1), (XW - 0.1, -SPRING_H + 0.6), (XW + 0.5, -SPRING_H - 0.1)])
+        return m
+    LIP_LEN, LIP_OUT = 4.0, 0.4                                   # the lip that keeps a spring in its shell: a 45 degree ridge on the end wall at the split
+    Z_SPR = ZM - SPRING_H / 2
     def leaf_frame(m):
-        """From the leaf's print frame (along, up, across) to its place under the left link."""
-        c, s = np.cos(np.radians(LEAF_DEG)), np.sin(np.radians(LEAF_DEG))
-        return m.transform(np.array([[c, 0, s, D[0] - s * LEAF_W / 2], [s, 0, -c, D[1] + c * LEAF_W / 2], [0, 1.0, 0, Z_PAD]]))
-    leaves = {k: build_leaf(t) for k, t in LEAF_T.items()}
+        """From the spring's own frame (standing on z = 0) to its place round the left link."""
+        return m.translate([0, 0, Z_SPR])
+    leaves = {k: build_spring(w) for k, w in SPRING_W.items()}
+    def ridden(deg):
+        """The flexing part turned stiffly about its root by deg: near enough the beam's shape for clearances."""
+        return spring_2d("flex").translate(list(-ROOT)).rotate(deg).translate(list(ROOT))
+    _tip = P + (R_BEAM + T_TIP / 2) * _rh - ROOT
+    RIDE_DEG = float(np.degrees((RIDE + SEAT + 3 * TOL) / np.hypot(*_tip)))     # full lift, and a link that sits three tolerances proud
 
     # --- Cassette shell: ONE part, printed twice. The second is the first turned half a turn about y. -------------------
     def cheek_2d():
@@ -179,14 +252,23 @@ def cassette(case_t=None, sole_proud=0.3):
         return CrossSection([[(-CAS_X + 2, 0), (f(0), 0), (f(BAND), BAND), (-CAS_X, BAND), (-CAS_X, 2)]])
     def link_pocket_2d():
         sweep = [rect(0, 46, -LINK_W / 2 - RUN, LINK_W / 2 + RUN).rotate(a).translate(list(P)) for a in np.arange(0, SWING + 0.1, 2.5)]
-        heel = sector(TAIL_R + 0.4, 180 - TAIL_HALF - 1.0, 180 + TAIL_HALF + SWING, *P)   # its far end is the HARD STOP at out
-        return union2([disc(FOOT_R + 0.4, *P), heel] + sweep)
-    def leaf_pocket():
-        half = LEAF_SPAN / 2 + 1.0 + RUN
-        v = FOOT_r * (np.sqrt(2) - 1)                             # a foot sits this much lower in a 90 degree vee than on a flat
-        cut = union([box(-half + 4.0, half, -1, 12, -RUN, LEAF_W + RUN), box(-half, -half + 4.01, v, 12, -RUN, LEAF_W + RUN),
-                     Manifold.extrude(CrossSection([[(-LEAF_SPAN / 2, -1.0 + v), (-LEAF_SPAN / 2 + 1.0, v + 0.01), (-LEAF_SPAN / 2 - 1.0, v + 0.01)]]), LEAF_W + 2 * RUN).translate([0, 0, -RUN])])
-        return leaf_frame(cut) ^ box(-200, 200, -50, 50, 0, ZM)   # the outboard foot sits in a vee: it locates the leaf, the inboard one slides
+        heel = [HEEL.rotate(a) for a in np.arange(-1.0, SWING + 0.01, 1.0)]                # its last position is exact: the HARD STOP at out
+        room = [HEEL.scale([1 + 0.4 / TAIL_R] * 2).rotate(a) for a in np.arange(3.0, SWING - 2.99, 1.0)]
+        return union2([disc(FOOT_R + 0.4, *P), union2(heel + room).translate(list(P))] + sweep)
+    def spring_pocket_2d():
+        """Room for the spring: 0.2 round its anchor but none on the three faces that seat it (end wall, the ledge under the spine, the wall the lug
+        butts), and the beam's whole sweep plus 0.3."""
+        sweep = union2([ridden(-a) for a in np.linspace(0, RIDE_DEG, 9)]).offset(0.3, JoinType.Round, 2.0, 24)
+        anchor = spring_2d("anchor").offset(0.2, JoinType.Miter, 2.0) + rect(XW, X_LEG + 0.2, Y_SP0, Y_TOP)       # the slot is the spine's room to snap past the lip
+        pocket = sweep + anchor
+        return pocket - rect(XW - 5, XW, 0, BAND) - rect(XW - 1, X_LEG - 0.31, 0, Y_SP0) - rect(X_LUG, X_LUG + 1.3, Y_TOP - LUG_T - 0.3, BAND)
+    def mid_cuts():
+        """(link pocket, spring pocket) of the left cheek, with any sliver of shell thinner than 1.2 mm between or beside them taken out."""
+        pk, sp = link_pocket_2d(), spring_pocket_2d()
+        solid = cheek_2d() - pk - sp
+        thin = solid - solid.offset(-0.59, JoinType.Round, 2.0, 16).offset(0.6, JoinType.Round, 2.0, 16)
+        thin = union2([CrossSection([c]) for c in thin.to_polygons() if abs(CrossSection([c]).area()) > 0.05] or [rect(0, 0.01, 0, 0.01)])
+        return pk, sp + (thin ^ (pk + sp).offset(1.3, JoinType.Round, 2.0, 16))
     def cone(r0, r1, x, y, z0, z1):
         return Manifold.cylinder(z1 - z0, r0, r1, 32).translate([x, y, z0])
     def build_sole(cut=False):
@@ -202,10 +284,12 @@ def cassette(case_t=None, sole_proud=0.3):
                             + cone(s["bulb"], s["bulb"], x, s["y"], t + 0.59, t + 1.3) + cone(s["bulb"], 1.0, x, s["y"], t + 1.29, t + 2.5) for x in s["stems"]])
     def build_shell():
         """Shell for z = 0 .. ZM, outside face on the bed. Carries both pivots, both stops, a spring seat and the whole interface."""
-        left, pk = cheek_2d(), link_pocket_2d()
+        left, (pk, sp) = cheek_2d(), mid_cuts()
         sill = CrossSection([[(-CAS_X + 2, 0), (CAS_X - 2, 0), (CAS_X, 2), (CAS_X, SILL), (-CAS_X, SILL), (-CAS_X, 2)]])
         body = union([cham(left, 0, ZM, 1.2), cham(left.mirror([1, 0]), 0, ZM, 1.2), cham(sill, 0, ZM, 1.2)])
-        body -= ext(pk + pk.mirror([1, 0]), ZM - HALF, ZM + 1) + leaf_pocket()
+        body -= ext(pk + pk.mirror([1, 0]), ZM - HALF, ZM + 1) + ext(sp + sp.mirror([1, 0]), ZM - PK, ZM + 1)
+        lip = Manifold.extrude(CrossSection([[(XW - 0.01, ZM - LIP_OUT), (XW + LIP_OUT, ZM), (XW - 0.01, ZM)]]), LIP_LEN).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, Y_SP0], [0, 1.0, 0, 0]]))
+        body += lip.mirror([0, 1, 0]).translate([0, 2 * Y_SP0 + LIP_LEN, 0]) + mirror(lip.mirror([0, 1, 0]).translate([0, 2 * Y_SP0 + LIP_LEN, 0]))
         for s in (-1, 1):
             body += cyl(SLEEVE_D / 2, s * PIVOT_X, PIVOT_Y, ZM - HALF - 0.01, ZM)
         for x, y in ((PIVOT_X, PIVOT_Y), CLAMP):                  # left: sunk head; right: nut in a side-entry slot

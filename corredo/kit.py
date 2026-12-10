@@ -20,6 +20,7 @@ FIT = 0.5                         # clearance per side round a hard device in a 
 TPU_GRIP = -0.3                   # TPU pockets run undersize and squeeze
 MAX_OVERHANG_DEG = 50.0           # from vertical; steeper than this needs support
 MAX_BRIDGE = 25.0
+TEARDROP_HOLES = False            # True: small holes that print with a horizontal axis get a 45 degree teardrop roof; False: they are plain circles
 DENSITY = {"PETG": 1.27, "TPU": 1.21}   # g/cm3
 
 DEVICES = {k: v for k, v in json.load(open(os.path.join(HERE, "devices.json"))).items() if not k.startswith("_")}
