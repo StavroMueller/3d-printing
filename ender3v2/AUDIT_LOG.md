@@ -109,3 +109,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - Lesson: the slicer's printer preset is the source of truth for start G-code, not a file in a repo. Hence `make check` runs before every commit and diffs live presets against the repo.
 - Live filament preset has `filament_max_volumetric_speed = 11`; the 6 cap lives in the print preset. PrusaSlicer uses the lower of the two, so it is effective, but the check flags the filament value so it does not get lost if the print preset changes.
 - Feedback: "the USB snapshot steps should be optional, it won't always be plugged in" — `make snapshot` is a separate target, never part of `check` or the commit hook, and exits 0 with "skipped" when the port is absent.
+
+## 2026-12-10 — Overture TPU 95A black presets for the 0.6 nozzle
+- New filament preset 'Overture TPU 95A Black 0.6' and print preset '0.30mm TPU 0.6 nozzle @Ender3V2', derived from the PETG 0.6 V2 presets with the Inland TPU recipe: 230/225 C, bed 50/45, multiplier 1.05, cap 2.5 mm3/s, retract 1.5 at 20, no lift or wipe, fan 60-90 off first 2 layers, 3 perimeters, gyroid 25%, 15-30 mm/s
+- *Why:* Owner is buying black TPU for the Corredo case
+- **Result:** Not printed yet
