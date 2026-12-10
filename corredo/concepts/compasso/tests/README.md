@@ -91,3 +91,4 @@ The first one-plate PETG print ran out of filament above about 21 mm, so pieces 
 | 6 | tooth | pass (owner, 2026-12-10) | hex key access to the M3x20 pivot head is cramped by a small lip in front of it; owner: "not a big deal". To do: open the approach (the lid seam screws use the same 12 mm access) |
 | 7 | runner | skipped (owner, 2026-12-10) | not tested |
 | 9 | skid | skipped (owner, 2026-12-10) | not tested |
+| 8 | handle | FAIL on the detent (owner, 2026-12-10) | cassette assembles and the links swing, but the spring leaves do not engage the link heels: no click at all. Designed engagement is 0.5 mm, inside this printer's tolerance. Land mounting not reported |
