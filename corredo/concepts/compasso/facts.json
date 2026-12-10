@@ -526,8 +526,8 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 5188,
-   "unsupported_overhang_mm2": 1,
-   "solid_cm3": 17.4,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 17.3,
    "solid_grams": 21,
    "pieces": 1,
    "bed_face": "floor",
@@ -535,7 +535,7 @@
    "supports": "none; nails are 45 degree",
    "estimated_grams": 21.0,
    "stl": "compasso-nest-a.stl",
-   "print_hours_at_1.8mm3s": 2.69
+   "print_hours_at_1.8mm3s": 2.67
   },
   {
    "part": "nest-b",
@@ -543,21 +543,21 @@
    "extents": [
     141.8,
     146.8,
-    36.8
+    36.9
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 729,
+   "bed_contact_mm2": 3103,
    "unsupported_overhang_mm2": 14,
-   "solid_cm3": 12.5,
-   "solid_grams": 15,
+   "solid_cm3": 14.4,
+   "solid_grams": 17,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
    "supports": "none; nails are 45 degree",
-   "estimated_grams": 15.0,
+   "estimated_grams": 17.0,
    "stl": "compasso-nest-b.stl",
-   "print_hours_at_1.8mm3s": 1.93
+   "print_hours_at_1.8mm3s": 2.22
   },
   {
    "part": "nest-c",
@@ -825,8 +825,8 @@
   }
  ],
  "weight_g": {
-  "printed_solid_upper_bound": 1110,
-  "printed_estimated": 901,
+  "printed_solid_upper_bound": 1112,
+  "printed_estimated": 903,
   "fill_factors": {
    "tray": 0.85,
    "lid": 0.7,
@@ -837,11 +837,11 @@
   "handle_printed": 132,
   "handle_hardware": 29,
   "gear": 1754,
-  "carried_total": 2843
+  "carried_total": 2845
  },
  "print_time": {
   "petg_hours": 50.1,
-  "tpu_hours": 13.8,
+  "tpu_hours": 14.1,
   "method": "not sliced. PETG: shell volume (1.2 mm of every surface) plus 20 % infill, at 70 % of 6 mm3/s; TPU: volume at 1.8 mm3/s"
  },
  "hardware": {
@@ -920,8 +920,8 @@
   "structural_minimum": "8 PETG shells: 345 x 245 does not fit 210 x 210, so tray and each lid panel are split once each way or once across"
  },
  "tpu": {
-  "volume_cm3": 89.5,
-  "print_hours_at_1.8mm3s": 13.8,
+  "volume_cm3": 91.2,
+  "print_hours_at_1.8mm3s": 14.1,
   "budget_hours": 12
  },
  "stand": {
@@ -939,6 +939,13 @@
      "tray-rl/lid-back-l": 0.01,
      "tray-rr/lid-back-r": 0.01
     },
+    "charger_working_in_bay_b_mm3": {
+     "body": 0.0,
+     "knob": 0.0,
+     "usb": 0.0,
+     "mains": 0.0
+    },
+    "foot_bar_to_charger_mm": 38.8,
     "ballast_left_in_vs_stand_mm3": 0.0,
     "handle_stowed": {
      "macbook_closed_vs_stand_mm3": 0.0,
@@ -976,6 +983,13 @@
      "tray-rl/lid-back-l": 0.01,
      "tray-rr/lid-back-r": 0.01
     },
+    "charger_working_in_bay_b_mm3": {
+     "body": 0.0,
+     "knob": 0.0,
+     "usb": 0.0,
+     "mains": 0.0
+    },
+    "foot_bar_to_charger_mm": 59.9,
     "ballast_left_in_vs_stand_mm3": 0.0,
     "handle_stowed": {
      "macbook_closed_vs_stand_mm3": 0.0,
@@ -1013,6 +1027,13 @@
      "tray-rl/lid-back-l": 0.01,
      "tray-rr/lid-back-r": 0.07
     },
+    "charger_working_in_bay_b_mm3": {
+     "body": 0.0,
+     "knob": 0.0,
+     "usb": 0.0,
+     "mains": 0.0
+    },
+    "foot_bar_to_charger_mm": 84.5,
     "ballast_left_in_vs_stand_mm3": 0.0,
     "handle_stowed": {
      "macbook_closed_vs_stand_mm3": 0.0,
@@ -1075,7 +1096,7 @@
      "sideways_over_handle_edge_N": 7.7,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
       "cable_free_from_the_port_at_182_mm": 6.8,
-      "cable_led_out_at_the_gate_at_15_mm": 7.6
+      "cable_held_in_the_rear_clip_at_40_mm": 7.5
      },
      "slides_at_N": {
       "tpu_mu_0.6": 15.5,
@@ -1094,7 +1115,7 @@
      "sideways_over_handle_edge_N": 7.5,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
       "cable_free_from_the_port_at_195_mm": 6.5,
-      "cable_led_out_at_the_gate_at_15_mm": 7.4
+      "cable_held_in_the_rear_clip_at_40_mm": 7.3
      },
      "slides_at_N": {
       "tpu_mu_0.6": 15.5,
@@ -1113,7 +1134,7 @@
      "sideways_over_handle_edge_N": 7.3,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
       "cable_free_from_the_port_at_207_mm": 6.3,
-      "cable_led_out_at_the_gate_at_15_mm": 7.2
+      "cable_held_in_the_rear_clip_at_40_mm": 7.1
      },
      "slides_at_N": {
       "tpu_mu_0.6": 15.5,
@@ -1127,114 +1148,114 @@
     "36": {
      "total_weight_N": 32.2,
      "push_height_mm": 406.2,
-     "backward_push_N": 16.4,
-     "forward_pull_N": 10.7,
-     "sideways_N": 9.7,
-     "sideways_over_far_edge_N": 9.7,
-     "sideways_over_handle_edge_N": 10.1,
+     "backward_push_N": 13.6,
+     "forward_pull_N": 13.5,
+     "sideways_N": 8.9,
+     "sideways_over_far_edge_N": 8.9,
+     "sideways_over_handle_edge_N": 10.9,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_182_mm": 9.2,
-      "cable_led_out_at_the_gate_at_15_mm": 10.0
+      "cable_free_from_the_port_at_182_mm": 10.0,
+      "cable_held_in_the_rear_clip_at_40_mm": 10.7
      },
      "slides_at_N": {
       "tpu_mu_0.6": 19.3,
       "tpu_mu_0.7": 22.5,
-      "tpu_mu_0.8": 25.7,
+      "tpu_mu_0.8": 25.8,
       "bare_petg_mu_0.25": 8.0
      }
     },
     "40": {
      "total_weight_N": 32.2,
      "push_height_mm": 418.7,
-     "backward_push_N": 16.3,
-     "forward_pull_N": 10.0,
-     "sideways_N": 9.4,
-     "sideways_over_far_edge_N": 9.4,
-     "sideways_over_handle_edge_N": 9.8,
+     "backward_push_N": 13.5,
+     "forward_pull_N": 12.8,
+     "sideways_N": 8.6,
+     "sideways_over_far_edge_N": 8.6,
+     "sideways_over_handle_edge_N": 10.6,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_195_mm": 8.8,
-      "cable_led_out_at_the_gate_at_15_mm": 9.7
+      "cable_free_from_the_port_at_195_mm": 9.6,
+      "cable_held_in_the_rear_clip_at_40_mm": 10.4
      },
      "slides_at_N": {
       "tpu_mu_0.6": 19.3,
       "tpu_mu_0.7": 22.5,
-      "tpu_mu_0.8": 25.7,
+      "tpu_mu_0.8": 25.8,
       "bare_petg_mu_0.25": 8.0
      }
     },
     "44": {
      "total_weight_N": 32.2,
      "push_height_mm": 430.3,
-     "backward_push_N": 16.2,
-     "forward_pull_N": 9.4,
-     "sideways_N": 9.2,
-     "sideways_over_far_edge_N": 9.2,
-     "sideways_over_handle_edge_N": 9.5,
+     "backward_push_N": 13.5,
+     "forward_pull_N": 12.1,
+     "sideways_N": 8.4,
+     "sideways_over_far_edge_N": 8.4,
+     "sideways_over_handle_edge_N": 10.3,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_207_mm": 8.5,
-      "cable_led_out_at_the_gate_at_15_mm": 9.4
+      "cable_free_from_the_port_at_207_mm": 9.3,
+      "cable_held_in_the_rear_clip_at_40_mm": 10.1
      },
      "slides_at_N": {
       "tpu_mu_0.6": 19.3,
       "tpu_mu_0.7": 22.5,
-      "tpu_mu_0.8": 25.7,
+      "tpu_mu_0.8": 25.8,
       "bare_petg_mu_0.25": 8.0
      }
     }
    },
    "charger_and_spare_cables": {
     "36": {
-     "total_weight_N": 33.7,
+     "total_weight_N": 33.8,
      "push_height_mm": 406.2,
-     "backward_push_N": 17.6,
-     "forward_pull_N": 10.8,
-     "sideways_N": 10.2,
-     "sideways_over_far_edge_N": 10.2,
-     "sideways_over_handle_edge_N": 10.6,
+     "backward_push_N": 14.7,
+     "forward_pull_N": 13.7,
+     "sideways_N": 9.4,
+     "sideways_over_far_edge_N": 9.4,
+     "sideways_over_handle_edge_N": 11.4,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_182_mm": 9.7,
-      "cable_led_out_at_the_gate_at_15_mm": 10.5
+      "cable_free_from_the_port_at_182_mm": 10.5,
+      "cable_held_in_the_rear_clip_at_40_mm": 11.2
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.2,
+      "tpu_mu_0.6": 20.3,
       "tpu_mu_0.7": 23.6,
       "tpu_mu_0.8": 27.0,
       "bare_petg_mu_0.25": 8.4
      }
     },
     "40": {
-     "total_weight_N": 33.7,
+     "total_weight_N": 33.8,
      "push_height_mm": 418.7,
-     "backward_push_N": 17.4,
-     "forward_pull_N": 10.2,
-     "sideways_N": 9.9,
-     "sideways_over_far_edge_N": 9.9,
-     "sideways_over_handle_edge_N": 10.3,
+     "backward_push_N": 14.6,
+     "forward_pull_N": 13.0,
+     "sideways_N": 9.1,
+     "sideways_over_far_edge_N": 9.1,
+     "sideways_over_handle_edge_N": 11.1,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_195_mm": 9.3,
-      "cable_led_out_at_the_gate_at_15_mm": 10.2
+      "cable_free_from_the_port_at_195_mm": 10.1,
+      "cable_held_in_the_rear_clip_at_40_mm": 10.9
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.2,
+      "tpu_mu_0.6": 20.3,
       "tpu_mu_0.7": 23.6,
       "tpu_mu_0.8": 27.0,
       "bare_petg_mu_0.25": 8.4
      }
     },
     "44": {
-     "total_weight_N": 33.7,
+     "total_weight_N": 33.8,
      "push_height_mm": 430.3,
-     "backward_push_N": 17.3,
-     "forward_pull_N": 9.6,
-     "sideways_N": 9.6,
-     "sideways_over_far_edge_N": 9.6,
-     "sideways_over_handle_edge_N": 10.0,
+     "backward_push_N": 14.6,
+     "forward_pull_N": 12.3,
+     "sideways_N": 8.8,
+     "sideways_over_far_edge_N": 8.8,
+     "sideways_over_handle_edge_N": 10.8,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_207_mm": 9.0,
-      "cable_led_out_at_the_gate_at_15_mm": 9.9
+      "cable_free_from_the_port_at_207_mm": 9.8,
+      "cable_held_in_the_rear_clip_at_40_mm": 10.6
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.2,
+      "tpu_mu_0.6": 20.3,
       "tpu_mu_0.7": 23.6,
       "tpu_mu_0.8": 27.0,
       "bare_petg_mu_0.25": 8.4
@@ -1245,18 +1266,18 @@
     "36": {
      "total_weight_N": 34.9,
      "push_height_mm": 406.2,
-     "backward_push_N": 18.2,
-     "forward_pull_N": 11.2,
-     "sideways_N": 10.7,
-     "sideways_over_far_edge_N": 10.7,
-     "sideways_over_handle_edge_N": 10.8,
+     "backward_push_N": 15.3,
+     "forward_pull_N": 14.1,
+     "sideways_N": 9.9,
+     "sideways_over_far_edge_N": 9.9,
+     "sideways_over_handle_edge_N": 11.6,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_182_mm": 9.9,
-      "cable_led_out_at_the_gate_at_15_mm": 10.7
+      "cable_free_from_the_port_at_182_mm": 10.7,
+      "cable_held_in_the_rear_clip_at_40_mm": 11.4
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.9,
-      "tpu_mu_0.7": 24.4,
+      "tpu_mu_0.6": 21.0,
+      "tpu_mu_0.7": 24.5,
       "tpu_mu_0.8": 27.9,
       "bare_petg_mu_0.25": 8.7
      }
@@ -1264,18 +1285,18 @@
     "40": {
      "total_weight_N": 34.9,
      "push_height_mm": 418.7,
-     "backward_push_N": 18.0,
-     "forward_pull_N": 10.6,
-     "sideways_N": 10.4,
-     "sideways_over_far_edge_N": 10.4,
-     "sideways_over_handle_edge_N": 10.5,
+     "backward_push_N": 15.2,
+     "forward_pull_N": 13.4,
+     "sideways_N": 9.6,
+     "sideways_over_far_edge_N": 9.6,
+     "sideways_over_handle_edge_N": 11.3,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_195_mm": 9.5,
-      "cable_led_out_at_the_gate_at_15_mm": 10.4
+      "cable_free_from_the_port_at_195_mm": 10.3,
+      "cable_held_in_the_rear_clip_at_40_mm": 11.1
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.9,
-      "tpu_mu_0.7": 24.4,
+      "tpu_mu_0.6": 21.0,
+      "tpu_mu_0.7": 24.5,
       "tpu_mu_0.8": 27.9,
       "bare_petg_mu_0.25": 8.7
      }
@@ -1283,18 +1304,18 @@
     "44": {
      "total_weight_N": 34.9,
      "push_height_mm": 430.3,
-     "backward_push_N": 17.8,
-     "forward_pull_N": 9.9,
-     "sideways_N": 10.1,
-     "sideways_over_far_edge_N": 10.1,
-     "sideways_over_handle_edge_N": 10.2,
+     "backward_push_N": 15.1,
+     "forward_pull_N": 12.7,
+     "sideways_N": 9.3,
+     "sideways_over_far_edge_N": 9.3,
+     "sideways_over_handle_edge_N": 11.0,
      "sideways_over_handle_edge_with_2N_cable_pull_N": {
-      "cable_free_from_the_port_at_207_mm": 9.2,
-      "cable_led_out_at_the_gate_at_15_mm": 10.1
+      "cable_free_from_the_port_at_207_mm": 10.0,
+      "cable_held_in_the_rear_clip_at_40_mm": 10.8
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.9,
-      "tpu_mu_0.7": 24.4,
+      "tpu_mu_0.6": 21.0,
+      "tpu_mu_0.7": 24.5,
       "tpu_mu_0.8": 27.9,
       "bare_petg_mu_0.25": 8.7
      }
@@ -1328,18 +1349,18 @@
   "carried_N": 27.9,
   "static_design_load_N": 27.0,
   "loaded_com_xyz_mm": [
-   172.1,
+   172.2,
    130.1,
-   20.0
+   20.1
   ],
   "grip_xy_mm": [
    171.0,
    278.6
   ],
-  "hang_angle_deg": 0.44,
-  "com_from_grip_centre_mm": 1.1,
+  "hang_angle_deg": 0.47,
+  "com_from_grip_centre_mm": 1.2,
   "hang_angle_if_on_the_seam_deg": -11.7,
-  "lean_across_thickness_deg": -0.47,
+  "lean_across_thickness_deg": -0.43,
   "sign": "+ means the rear end (x = LENGTH) hangs low",
   "nut_traps": {
    "bottom_entered_x_mm": [
@@ -1375,7 +1396,7 @@
    "seam_under_cassette_at_mm": 33.8,
    "bolts_front_of_seam": 6,
    "bolts_rear_of_seam": 2,
-   "carried_rear_of_seam_g": 1065,
+   "carried_rear_of_seam_g": 1067,
    "per_rear_bolt_N_in_100N_snatch": 19.4,
    "rear_bolt_head_on_sill_MPa": 0.62,
    "allow_across_layers_MPa": 10.0,
@@ -1398,6 +1419,104 @@
   ],
   "cassette_stands_proud_mm": 21.200000000000003,
   "worse_without_shoulders": "the cassette's long face and its grip are no longer flanked: a knock on the up edge lands on the shells; the up edge outside the land is the ordinary 1.8 mm wall again"
+ },
+ "charger_in_use": {
+  "position": "on end, knob up, in the rear corner of bay b: big face on the rear rail, inlet face on the y = 0 wall",
+  "seat_xy_mm": [
+   296.4,
+   336.6,
+   3.2,
+   95.7
+  ],
+  "located_by": "the rear rail and the outer wall (through nest b's TPU) and a TPU ring pad 0.8 mm thick on the floor, part of nest b; nothing stands in the keyboard's space, so nothing stops it tipping forward but its weight",
+  "clear_in_front_of_usb_face_mm": 51.9,
+  "inlet_centre_above_wall_top_mm": 16.9,
+  "behind_inlet": "open air over the outer wall",
+  "top_mm_above_floor": 117.0,
+  "foot_bar_to_charger_mm_at_36_40_44": [
+   38.8,
+   59.9,
+   84.5
+  ],
+  "own_stability_N_at_plug_height": {
+   "tips_forward_toward_the_strut": 2.4,
+   "tips_along_the_rail": 5.5,
+   "slides_on_tpu_mu_0.6": 3.8
+  },
+  "cables": "laptop cable from the USB-C face into the rear TPU clip at y = 232 (empty while the foot bar is in the rack), under the bar, up to the clip under the strut; mains cord over the outer wall and back into the rear clip at y = 13. A tug then lands on a clip, not on the charger",
+  "knob": {
+   "proud": 10.0,
+   "dia": 20.0,
+   "status": "ASSUMED, not measured",
+   "stowed": "stands in the opening of the cross seam (room 11.8 mm)",
+   "working": "points up"
+  },
+  "opening_between_bays": "kept as cut (no print time either way): stowed, the knob's relief; in use, the player's USB-C cable runs through it to the charger",
+  "assumed": [
+   "knob 10 mm proud, 20 mm across, centred on its end",
+   "plug blocks: USB-C 12 x 7 x 35, mains 22 x 16 x 35",
+   "the charger may stand on its end (no vent or foot there)",
+   "the bar clips take a 3 to 6 mm cable; a flat figure-8 cord may need pressing in edgewise"
+  ],
+  "tipping_at_charger_stowed_for_comparison": {
+   "36": {
+    "total_weight_N": 32.2,
+    "push_height_mm": 406.2,
+    "backward_push_N": 16.4,
+    "forward_pull_N": 10.7,
+    "sideways_N": 9.7,
+    "sideways_over_far_edge_N": 9.7,
+    "sideways_over_handle_edge_N": 10.1,
+    "sideways_over_handle_edge_with_2N_cable_pull_N": {
+     "cable_free_from_the_port_at_182_mm": 9.2,
+     "cable_held_in_the_rear_clip_at_40_mm": 9.9
+    },
+    "slides_at_N": {
+     "tpu_mu_0.6": 19.3,
+     "tpu_mu_0.7": 22.5,
+     "tpu_mu_0.8": 25.8,
+     "bare_petg_mu_0.25": 8.0
+    }
+   },
+   "40": {
+    "total_weight_N": 32.2,
+    "push_height_mm": 418.7,
+    "backward_push_N": 16.3,
+    "forward_pull_N": 10.0,
+    "sideways_N": 9.4,
+    "sideways_over_far_edge_N": 9.4,
+    "sideways_over_handle_edge_N": 9.8,
+    "sideways_over_handle_edge_with_2N_cable_pull_N": {
+     "cable_free_from_the_port_at_195_mm": 8.8,
+     "cable_held_in_the_rear_clip_at_40_mm": 9.6
+    },
+    "slides_at_N": {
+     "tpu_mu_0.6": 19.3,
+     "tpu_mu_0.7": 22.5,
+     "tpu_mu_0.8": 25.8,
+     "bare_petg_mu_0.25": 8.0
+    }
+   },
+   "44": {
+    "total_weight_N": 32.2,
+    "push_height_mm": 430.3,
+    "backward_push_N": 16.2,
+    "forward_pull_N": 9.4,
+    "sideways_N": 9.2,
+    "sideways_over_far_edge_N": 9.2,
+    "sideways_over_handle_edge_N": 9.5,
+    "sideways_over_handle_edge_with_2N_cable_pull_N": {
+     "cable_free_from_the_port_at_207_mm": 8.6,
+     "cable_held_in_the_rear_clip_at_40_mm": 9.3
+    },
+    "slides_at_N": {
+     "tpu_mu_0.6": 19.3,
+     "tpu_mu_0.7": 22.5,
+     "tpu_mu_0.8": 25.8,
+     "bare_petg_mu_0.25": 8.0
+    }
+   }
+  }
  },
  "second_pass": {
   "design_rule": "nothing is read through plastic or by colour: every mark is relief 0.6 mm deep in strokes of 1.2 mm or more; no magnets, no latch indicator",
@@ -1427,8 +1546,8 @@
    ],
    "capture": "each slides down over two PETG dovetail rails in a 0.6 mm recess of the wall with the lid open; the closed lid sits on its foot. No glue. In stand mode the rear one is held by fit alone.",
    "standing_on_edge_tip_angle": {
-    "through_thickness_deg": 7.8,
-    "through_thickness_before_on_the_bare_edge_deg": 8.2,
+    "through_thickness_deg": 7.7,
+    "through_thickness_before_on_the_bare_edge_deg": 8.3,
     "along_length_deg": 49.0,
     "base_mm": {
      "through_thickness": 36.8,
@@ -1463,13 +1582,12 @@
    }
   },
   "5_cable_guide": {
-   "status": "done with a compromise: two clips, across the top of the strut, not down it",
+   "status": "done with a compromise: two clips across the top of the strut; the keeper at the gate is removed (it stood on an end of the charger with no port)",
    "clips": "two TPU clips pressed into T slots inside the back panel at (x, y) [(222.0, 231.0), (222.0, 172.0)]; closed, they hang in the free corners of the trackball bay",
-   "keeper": "at the gate the charger's TPU end wall is left standing 16 mm wide with a keyhole at z = 14.5: a relief in nest a, no new part",
    "why": "below those corners the panel lies 1 to 2 mm above the keyboard and the trackball when closed: no room for a clip, and clips on the outside face would stand out of the 43 mm",
    "sideways_tip_at_44deg_with_charger_and_2N_pull_N": {
-    "cable_free_from_the_port_at_207_mm": 8.5,
-    "cable_led_out_at_the_gate_at_15_mm": 9.4
+    "cable_free_from_the_port_at_207_mm": 9.3,
+    "cable_held_in_the_rear_clip_at_40_mm": 10.1
    },
    "costs": "two T slots 3 mm deep leave 1.2 mm of panel; one small TPU design, two pieces"
   },
@@ -1638,8 +1756,8 @@
     "parts": {
      "nest-b": 1
     },
-    "hours": 1.9,
-    "grams": 15,
+    "hours": 2.2,
+    "grams": 17,
     "risk": "medium",
     "why": "one loop round the keyboard, 37 mm tall at the corners"
    },
@@ -1722,8 +1840,8 @@
     "grams": 922
    },
    "TPU": {
-    "hours": 13.7,
-    "grams": 107
+    "hours": 14.0,
+    "grams": 109
    }
   },
   "ceiling_hours": {
@@ -1779,8 +1897,8 @@
    "coil_a": 0.0,
    "coil_c": 0.0,
    "fiio": 475.0,
-   "charger": 1519.8,
-   "voyager": 3021.6,
+   "charger": 1483.4,
+   "voyager": 2909.3,
    "coil_b": 0.0,
    "cord": 1252.5,
    "legs": 0.0,
@@ -1790,6 +1908,7 @@
   },
   "devices_vs_each_other_mm3": 0.0,
   "closed_parts_pairs_over_zero_mm3": {},
+  "stowed_charger_knob_vs_everything_mm3": 0.0,
   "handle_stowed": {
    "handle_vs_closed_case_pairs_over_zero_mm3": {},
    "hardware_closed": {
@@ -1922,8 +2041,8 @@
     266.9,
     75.4
    ],
-   "top_z": 36.0,
-   "room_above_mm": 2.2
+   "top_z": 36.8,
+   "room_above_mm": 1.4
   },
   "coil_b": {
    "holds": [

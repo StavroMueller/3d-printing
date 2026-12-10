@@ -22,7 +22,10 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
 - A swing handle on the up edge (`modules/maniglia/`, modelled on the owner's Toughbook CF-33), standing
   21.2 mm proud on its own land with a ramp at each end. A tracker pocket inside the case. No dongle or
   card storage: the crest shoulders that held it were cut to save print time.
-- Tipping at 44 degrees with the charger left in as ballast: 16.2 N back, 9.4 N forward, 9.2 N sideways.
+- The charger cannot be plugged in where it is stowed (ports and inlet face walls). In use it stands on end in the
+  empty keyboard bay, on a TPU pad in the rear corner; the mains plug leaves over the wall. Nothing rigid holds it
+  upright: it tips at about 2.4 N at plug height. Open problem.
+- Tipping at 44 degrees with the charger in that working position: 13.5 N back, 12.1 N forward, 8.4 N sideways.
 - About 50 hours of PETG and 14 hours of TPU over 16 plates, against a 45 hour PETG target.
 - Open problems: the lid's hinge root is 2.1 mm over one coil stack; no phone slot fits; the handle is
   exposed on the up edge. A honeycomb laptop panel was tried and dropped: it sagged more than the solid

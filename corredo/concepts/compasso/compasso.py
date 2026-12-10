@@ -199,7 +199,7 @@ ESTIMATES = [k for k, p in POCKETS.items() if any(kit.DEVICES[n]["status"] == "e
 
 def base_z(key):
     p = POCKETS[key]
-    return BALL_Z if p["kind"] == "ball" else FLOOR - (0.2 if key == "charger" else 0.0) + (NF if p["kind"] == "ring" else 0.0)
+    return BALL_Z if p["kind"] == "ball" else FLOOR - (0.2 if key == "charger" else 0.0) + (NF if p["kind"] == "ring" or key == "voyager" else 0.0)      # the keyboard lies on four TPU pads
 
 def stack(key):
     """[(device, z of its underside)]"""
@@ -271,7 +271,7 @@ for key in STAYS:                              # brief: no rack notch over a poc
 # Where the screws go. Spine: heads in the left bays, nuts dropped into the right flange from above.
 SPINE_X = (14.0, 66.0, 124.0, 178.0, 247.0, 296.0, 331.0)   # the fifth stands clear of the angle number behind the 40 degree notch
 XSEAM_L_Y, XSEAM_R_Y = (10.0, 36.0, 62.0, 141.5), (168.0, 202.0, 236.0)
-GATE = (68.0, 135.0, 10.0)                     # cable gate from the charger into the (empty) keyboard bay: y0, y1, sill z
+GATE = (68.0, 135.0, 10.0)                     # opening between bays a and b: the stowed charger's knob stands in it; in use the player's cable runs through it to the charger. y0, y1, sill z
 LIDBOSS_X = {"front": (30.0, 96.0, 162.0), "back": (220.0, 272.0, 318.0)}
 BOSS_Z = H - SKIN - M3["cbore_r"]              # screw axis in a lid boss / tooth cheek: the head just clears the skin
 BOSS_LO = BOSS_Z - 4.6
@@ -345,7 +345,7 @@ def skid(x0):
     k = SKID
     return (box(x0, x0 + k["w"], -k["proud"], 0, EDGE, Z_LID - 0.2) + box(x0, x0 + k["w"], -0.01, k["sink"], k["z0"], Z_LID - 0.2)) - skid_rails(x0, True)
 
-CABLE = dict(at=((222.0, 231.0), (222.0, 172.0)), long=8.0, bore=4.2, wall=1.6, mouth=2.4, flange=(12.0, 1.6), keeper=(GATE[0] + GATE[1]) / 2)
+CABLE = dict(at=((222.0, 231.0), (222.0, 172.0)), long=8.0, bore=4.2, wall=1.6, mouth=2.4, flange=(12.0, 1.6))
 
 def cable_slot(x, y):
     """T slot in the inside face of the back panel; it widens toward the outside face, which is the bed, so it prints as cut."""
@@ -410,6 +410,34 @@ GATE_CUT = box(XL0 - 2.0, XL1 + 2.0, GATE[0], GATE[1], GATE[2], H + 1)
 # The player is used where it lies: FiiO M3 Pro, ports on the short edge toward the front (they open into the first cable pocket, which is
 # empty once its cable is in use), buttons on the long edge toward the charger. Window positions are generous because they are NOT measured.
 FIIO_USE = dict(ports=30.0, buttons=56.0, lip=1.0, dam_z=3.0)
+# The charger (Anker A2345) cannot be used where it is stowed: its USB-C face lies 4.6 mm from the dam and its mains inlet against the spine.
+# With the stand up and the keyboard out it is lifted into the empty keyboard bay and stood ON END in the rear corner by the y = 0 wall:
+# flat it cannot lie behind the foot bar at 36 degrees (80 mm of bay against 92.5), and only on end do the inlet (53 mm up) and most of
+# the ports clear the 38 mm walls. Knob end up; inlet face on the outer wall, so the mains plug passes over it to the user's right; USB-C
+# face toward the open bay and the laptop's side. Its seat is a TPU ring on the floor (part of nest b) and the two walls.
+KNOB = dict(proud=10.0, dia=20.0)               # ASSUMED, NOT MEASURED: how far the knob stands out of its short end, and its diameter
+PLUG = dict(usb=(12.0, 7.0, 35.0), mains=(22.0, 16.0, 35.0))      # plug bodies with their cable bend, as blocks: width, thickness, reach (assumed)
+_cl, _cw, _ct = kit.size("charger")
+SEAT = (XR - G - _ct, XR - G, WALL + G, WALL + G + _cw)          # the working seat in plan: x0, x1, y0, y1
+assert XR - G - _ct - (NOTCHES[0] + BARREL + 0.3) > 30.0, "the charger's seat is not clear of the foot bar in its rearmost notch"
+assert SP0 - G - SEAT[3] >= PLUG["usb"][2], "no room for the USB-C plugs in front of the working charger"
+_kx = POCKETS["charger"]["c"][0] + _cl / 2      # stowed, the knob end points at the opening in the cross seam and the knob stands in it
+assert KNOB["proud"] <= XL1 - _kx - 0.5 and GATE[2] + 1.0 <= FLOOR + _ct / 2 - KNOB["dia"] / 2, "the knob does not fit the opening: measure it"
+
+def charger_knob_stowed():
+    cx, cy = POCKETS["charger"]["c"]
+    return cylx(KNOB["dia"] / 2, _kx, _kx + KNOB["proud"]).translate([0, cy, stack("charger")[0][1] + _ct / 2])
+
+def charger_work():
+    """The charger in its working seat, for pictures, clash checks and the tipping sums: dict(body, knob, usb, mains, com)."""
+    x0, x1, y0, y1 = SEAT; z0 = FLOOR + NF
+    g = kit.ghost("charger").rotate([0, 90, 0]); b = g.bounding_box()
+    body = g.translate([x1 - b[3], y0 - b[1], z0 - b[2]])
+    (uw, ut, ur), (mw, mt, mr) = PLUG["usb"], PLUG["mains"]; xc, zc = (x0 + x1) / 2, z0 + _cl / 2
+    usb = union([box(x1 - 8.0 - ut / 2, x1 - 8.0 + ut / 2, y1, y1 + ur, z0 + _cl * f - uw / 2, z0 + _cl * f + uw / 2) for f in (0.2, 0.4, 0.6, 0.8)])
+    return dict(body=body, knob=tube(KNOB["dia"] / 2, xc, (y0 + y1) / 2, z0 + _cl, z0 + _cl + KNOB["proud"]), usb=usb,
+                mains=box(xc - mw / 2, xc + mw / 2, y0 - mr, y0, zc - mt / 2, zc + mt / 2), com=(xc, (y0 + y1) / 2, zc))
+
 ANGLE_DIGIT = (3.6, 5.8)                        # width and height of the numbers beside the rack notches
 
 def angle_marks():
@@ -593,10 +621,13 @@ def build_nest(bay, solid_petg):
         m -= box(X2 - TW - 2.5, X2 + 1.0, fy - u["ports"] / 2, fy + u["ports"] / 2, zb, H)                        # ports: jack and USB-C, into the cable pocket
         m -= box(fx - u["buttons"] / 2, fx + u["buttons"] / 2, fy + FY / 2 - 0.5, fy + FY / 2 + TW + 0.5, zb, H)      # buttons, toward the cut dam
         m -= box(fx - u["buttons"] / 2, fx + u["buttons"] / 2, fy + FY / 2 - 4.0, fy + FY / 2 + TW + 0.5, top_z("fiio") + 0.2, H)             # and the nail that stood on that wall
-        kx, ky = POCKETS["charger"]["c"][0] + CHX / 2, CABLE["keeper"]                                           # cable keeper: a stretch of the charger's end wall left standing in the gate
-        m += box(kx, kx + TW, ky - 8.0, ky + 8.0, FLOOR, 19.0) - (cylx(CABLE["bore"] / 2 + 0.2, kx - 1, kx + TW + 1).translate([0, ky, 14.5]) + box(kx - 1, kx + TW + 1, ky - 1.3, ky + 1.3, 14.5, 30))
     tag, stencil = nest_tag(bay, keys, solid_petg)
     m = m + tag if tag is not None else m - stencil
+    if bay == "b":                                                        # four floor pads for the keyboard; the rear one by the y = 0 wall is the charger's seat
+        sx0, sx1, sy0, sy1 = SEAT; q = 14.0
+        m += box(sx0 - 0.5, sx1 + 0.3, y0 + GAP, sy1 + 0.5, FLOOR, FLOOR + NF) - box(sx0 + 8.0, sx1 - 8.0, sy0 + 8.0, sy1 - 8.0, 0, 9)
+        m += union([box(a, a + q, b, b + q, FLOOR, FLOOR + NF) for a, b in ((x0 + GAP, y0 + GAP), (x0 + GAP, y1 - GAP - q), (x1 - GAP - q, y1 - GAP - q))])
+        m -= box(sx0, sx1, sy0, sy1, FLOOR + NF, H)                       # the charger's square corner where the keyboard's is round
     return m ^ box(x0 + GAP, x1 - GAP, y0 + GAP, y1 - GAP, FLOOR, Z_LID - 0.1)
 
 def build_sheet():
@@ -686,6 +717,7 @@ ASSEMBLY = ["1 press the TPU into the four tray quadrants while they are apart: 
 def main():
     """Checks, STLs, facts.json and the sheet. Kept out of import so coupons.py can reuse the built parts above."""
     STOWED, OUT = handle(0.0), handle(M.SWING)
+    CW = charger_work()
     HANDLES = {"stowed": STOWED, "out": OUT}
     solid = lambda hd, mats=(PETG, TPU, STEEL): union([v["m"] for v in hd.values() if v["mat"] in mats])
     BEFORE = dict(note="round three as last reported, with the honeycomb panel and the crest shoulders", petg_hours=50.6, tpu_hours=15.8, printed_estimated_g=940, designs=38, pieces=62, plates=17, hang_deg=0.79)
@@ -835,6 +867,9 @@ def main():
     clash["closed_parts_pairs_over_zero_mm3"] = closed_pairs
     print("(b) closed parts vs each other: %d parts, worst %.2f mm3 %s" % (len(parts), worst(closed_pairs), closed_pairs))
     assert worst(closed_pairs) < 0.01
+    knob = charger_knob_stowed()
+    clash["stowed_charger_knob_vs_everything_mm3"] = round(kit.clash(knob, petg_all) + kit.clash(knob, tpu_all) + sum(kit.clash(knob, g) for n, k, g in DEV if k != "charger"), 2)
+    assert clash["stowed_charger_knob_vs_everything_mm3"] < 0.01
     for state, hd in HANDLES.items():
         c = clash["handle_" + state] = {"handle_vs_closed_case_pairs_over_zero_mm3": pairs(hm(hd), parts), "hardware_closed": hardware_check(parts, hw, hd)}
         print("    handle %-6s: its parts vs the closed case worst %.2f mm3; screws and nuts vs every part %s" % (state, worst(c["handle_vs_closed_case_pairs_over_zero_mm3"]), c["hardware_closed"]))
@@ -877,7 +912,11 @@ def main():
         hard = union([m for k, m in parts_s.items() if not k.startswith("shoe")]); shoes = union([m for k, m in parts_s.items() if k.startswith("shoe")])
         base, screen = macbook(tilt, True); shut = macbook(tilt, False)[0]
         pp = pairs(parts_s); geo["parts_pairs_over_zero_mm3"] = pp          # the foot bar lies tangent in its notch: slivers under 0.1 mm3
-        stay = union([g for _, k, g in DEV if k in STAYS])
+        stay = union([g for _, k, g in DEV if k in STAYS and k != "charger"])
+        every = union([m for k, m in parts_s.items() if k != "sheet"])          # the interleaf sheet leaves with the keyboard
+        geo["charger_working_in_bay_b_mm3"] = {k: round(kit.clash(CW[k], every) + sum(kit.clash(CW[k], m) for m in macbook(tilt, True)) + kit.clash(CW[k], solid(STOWED)) + kit.clash(CW[k], stay), 2) for k in ("body", "knob", "usb", "mains")}
+        assert max(geo["charger_working_in_bay_b_mm3"].values()) < 0.01, geo["charger_working_in_bay_b_mm3"]
+        geo["foot_bar_to_charger_mm"] = round(SEAT[0] - (stand_geo(tilt)["notch_x_mm"] + BARREL), 1)
         geo["ballast_left_in_vs_stand_mm3"] = round(kit.clash(stay, union([m for k, m in parts_s.items() if not k.startswith("nest")])), 2)
         for state, hd in HANDLES.items():
             cas = solid(hd)
@@ -896,13 +935,13 @@ def main():
     # --- Where the weight is: hanging from the grip ------------------------------------------------------------
     centre = lambda m: kit.to_mesh(m).center_mass
 
-    def case_loads(parts=None, only=None):
+    def case_loads(parts=None, only=None, work=False):
         """[(grams, x, y, z)]: the printed case, its hardware, and the gear in it (only: the pockets that stay in)."""
         parts = parts or {k: v["m"] for k, v in ITEMS.items()}
         out = [(ITEMS[k]["g"], *centre(m)) for k, m in parts.items()] + [(hw_case, LENGTH / 2, YS, H / 2)]
         for n, k, g in DEV:
             if only is None or k in only:
-                b = g.bounding_box(); out.append((kit.DEVICES[n]["grams"], (b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2))
+                b = g.bounding_box(); out.append((kit.DEVICES[n]["grams"], *CW["com"]) if work and k == "charger" else (kit.DEVICES[n]["grams"], (b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2))
         return np.array(out)
 
     handle_loads = lambda hd: np.array([(v["g"], *centre(v["m"])) for v in hd.values()])
@@ -930,26 +969,38 @@ def main():
 
     # --- Stability: tipping about the outermost TPU on each side, sliding on it ----------------------------------
     X_FRONT, X_REAR = 3.5 - RUN_W / 2, LENGTH - 1.5
-    CABLE_PULL, KEEPER_Z = 2.0, 14.5 + FOOT                               # a sideways tug on the laptop's cable, toward the handle edge; where the keeper holds it
+    CABLE_PULL, KEEPER_Z = 2.0, AXIS_Z + FOOT                             # a sideways tug on the laptop's cable, toward the handle edge; the height of the rear clip that holds it
     Y_FAR = 6.0                                                           # outermost TPU toward y = 0 (the user's right)
     Y_HANDLE = FACE_Y + M.SOLE["y"] + M.SOLE["w"] / 2                     # the cassette's TPU soles (the user's left)
     BALLAST = {"none": [], "charger": ["charger"], "charger_and_spare_cables": ["charger", "coil_a", "coil_b"], "charger_cables_and_mains_cord": list(STAYS)}
     l_stow = handle_loads(STOWED)
 
-    def tipping(tilt, ballast):
+    def tipping(tilt, ballast, work=True):
         parts_s, _ = posed("stand", tilt); t = np.radians(tilt)
         s_cm, n_cm = S0 + MAC_Y / 2 + 20.0, BARREL + PAD + kit.size("macbook")[2] / 2      # brief: screen open puts the CoM 20 mm behind centre
-        l = np.vstack([case_loads(parts_s, ballast), l_stow, [(kit.DEVICES["macbook"]["grams"], FRONT_X + s_cm * np.cos(t) - n_cm * np.sin(t), WIDTH / 2, 0)]])
+        l = np.vstack([case_loads(parts_s, ballast, work), l_stow, [(kit.DEVICES["macbook"]["grams"], FRONT_X + s_cm * np.cos(t) - n_cm * np.sin(t), WIDTH / 2, 0)]])
         w = l[:, 0] * 9.81e-3; push_z = stand_geo(tilt)["hinge_line_height_mm"] + SCREEN        # screen taken upright: the longest lever
         far, near = (w * (l[:, 2] - Y_FAR)).sum() / push_z, (w * (Y_HANDLE - l[:, 2])).sum() / push_z
         port_z = stand_geo(tilt)["rear_edge_lift_mm"]; pull = lambda z: float(((w * (Y_HANDLE - l[:, 2])).sum() - CABLE_PULL * z) / push_z)
         return {"total_weight_N": round(float(w.sum()), 1), "push_height_mm": round(push_z, 1), "backward_push_N": round(float((w * (X_REAR - l[:, 1])).sum() / push_z), 1),
                 "forward_pull_N": round(float((w * (l[:, 1] - X_FRONT)).sum() / push_z), 1), "sideways_N": round(float(min(far, near)), 1),
                 "sideways_over_far_edge_N": round(float(far), 1), "sideways_over_handle_edge_N": round(float(near), 1),
-                "sideways_over_handle_edge_with_2N_cable_pull_N": {"cable_free_from_the_port_at_%d_mm" % port_z: round(pull(port_z), 1), "cable_led_out_at_the_gate_at_%.0f_mm" % KEEPER_Z: round(pull(KEEPER_Z), 1)},
+                "sideways_over_handle_edge_with_2N_cable_pull_N": {"cable_free_from_the_port_at_%d_mm" % port_z: round(pull(port_z), 1), "cable_held_in_the_rear_clip_at_%.0f_mm" % KEEPER_Z: round(pull(KEEPER_Z), 1)},
                 "slides_at_N": {"tpu_mu_%.1f" % mu: round(float(mu * w.sum()), 1) for mu in (0.6, 0.7, 0.8)} | {"bare_petg_mu_%.2f" % MU_PETG: round(float(MU_PETG * w.sum()), 1)}}
 
     tip = {name: {"%d" % t: tipping(t, b) for t in TILTS} for name, b in BALLAST.items()}
+    tip_stowed = {"%d" % t: tipping(t, BALLAST["charger"], False) for t in TILTS}             # for comparison only: the charger cannot be used there
+    w_ch = kit.DEVICES["charger"]["grams"] * 9.81e-3; z_plug = _cl / 2
+    charger_facts = {"position": "on end, knob up, in the rear corner of bay b: big face on the rear rail, inlet face on the y = 0 wall", "seat_xy_mm": [round(v, 1) for v in SEAT],
+        "located_by": "the rear rail and the outer wall (through nest b's TPU) and a TPU ring pad 0.8 mm thick on the floor, part of nest b; nothing stands in the keyboard's space, so nothing stops it tipping forward but its weight",
+        "clear_in_front_of_usb_face_mm": round(SP0 - G - SEAT[3], 1), "inlet_centre_above_wall_top_mm": round(FLOOR + NF + _cl / 2 - Z_LID, 1), "behind_inlet": "open air over the outer wall",
+        "top_mm_above_floor": round(NF + _cl + KNOB["proud"], 1), "foot_bar_to_charger_mm_at_36_40_44": [round(SEAT[0] - (n + BARREL), 1) for n in NOTCHES],
+        "own_stability_N_at_plug_height": {"tips_forward_toward_the_strut": round(w_ch * _ct / 2 / z_plug, 1), "tips_along_the_rail": round(w_ch * _cw / 2 / z_plug, 1), "slides_on_tpu_mu_0.6": round(0.6 * w_ch, 1)},
+        "cables": "laptop cable from the USB-C face into the rear TPU clip at y = %g (empty while the foot bar is in the rack), under the bar, up to the clip under the strut; mains cord over the outer wall and back into the rear clip at y = %g. A tug then lands on a clip, not on the charger" % (CLIP_Y[1], CLIP_Y[0]),
+        "knob": dict(KNOB, status="ASSUMED, not measured", stowed="stands in the opening of the cross seam (room %.1f mm)" % (XL1 - _kx), working="points up"),
+        "opening_between_bays": "kept as cut (no print time either way): stowed, the knob's relief; in use, the player's USB-C cable runs through it to the charger",
+        "assumed": ["knob 10 mm proud, 20 mm across, centred on its end", "plug blocks: USB-C 12 x 7 x 35, mains 22 x 16 x 35", "the charger may stand on its end (no vent or foot there)", "the bar clips take a 3 to 6 mm cable; a flat figure-8 cord may need pressing in edgewise"],
+        "tipping_at_charger_stowed_for_comparison": tip_stowed}
     for name in BALLAST:
         k = tip[name]["44"]
         print("tipping at 44 deg, ballast %-30s: back %.1f N, forward %.1f N, sideways %.1f N over the far edge and %.1f N over the handle edge; slides at %.1f N on TPU mu 0.6" % (
@@ -1009,8 +1060,7 @@ def main():
             "costs": "one of the player's two hold-down nails; 56 mm of the dam (the charger still bears on %.0f mm of it at each end)" % ((CHX + TW - FIIO_USE["buttons"]) / 2)},
         "4_tracker": {"status": "done; the card slots went with the shoulders", "tracker": dict(TRACKER, pocket="stands on edge in a TPU slot in bay c under solid lid with a bar over it; lift the lid and pinch it out, no tool",
             radio="PETG and TPU pass Bluetooth and UWB; the nearest steel is the cassette's M3 bolts about %.0f mm away - a small unknown, test it" % (FACE_Y - POCKETS["tracker"]["c"][1]))},
-        "5_cable_guide": {"status": "done with a compromise: two clips, across the top of the strut, not down it", "clips": "two TPU clips pressed into T slots inside the back panel at (x, y) %s; closed, they hang in the free corners of the trackball bay" % (list(CABLE["at"]),),
-            "keeper": "at the gate the charger's TPU end wall is left standing 16 mm wide with a keyhole at z = 14.5: a relief in nest a, no new part",
+        "5_cable_guide": {"status": "done with a compromise: two clips across the top of the strut; the keeper at the gate is removed (it stood on an end of the charger with no port)", "clips": "two TPU clips pressed into T slots inside the back panel at (x, y) %s; closed, they hang in the free corners of the trackball bay" % (list(CABLE["at"]),),
             "why": "below those corners the panel lies 1 to 2 mm above the keyboard and the trackball when closed: no room for a clip, and clips on the outside face would stand out of the 43 mm",
             "sideways_tip_at_44deg_with_charger_and_2N_pull_N": t44c, "costs": "two T slots 3 mm deep leave 1.2 mm of panel; one small TPU design, two pieces"},
         "6_angle_numbers": {"status": "done", "where": "sunk 0.6 mm in the spine top, one digit on each flange, hard against its own notch: behind it for 36 and 40, in front of it for 44 (the lid's seam boss is behind)",
@@ -1095,7 +1145,7 @@ def main():
              "cassette_ends": {"finish": "a hollow 45 degree ramp on the tray at each end, %g mm walls, %.1f mm long, full height" % (RAMP["wall"], M.BAND + 0.6), "front_x_mm": [round(HANDLE_X - M.CAS_X - RAMP["gap"] - M.BAND - 0.6, 1), HANDLE_X - M.CAS_X - RAMP["gap"]],
                                "rear_x_mm": [HANDLE_X + M.CAS_X + RAMP["gap"], round(HANDLE_X + M.CAS_X + RAMP["gap"] + M.BAND + 0.6, 1)], "cassette_stands_proud_mm": M.BAND,
                                "worse_without_shoulders": "the cassette's long face and its grip are no longer flanked: a knock on the up edge lands on the shells; the up edge outside the land is the ordinary %g mm wall again" % WALL},
-             "second_pass": second, "print_ledger": ledger, "assembly_order": ASSEMBLY,
+             "charger_in_use": charger_facts, "second_pass": second, "print_ledger": ledger, "assembly_order": ASSEMBLY,
              "clash_mm3": clash,
              "pockets": {k: {"holds": p["holds"], "bay": p["bay"], "centre": [round(p["c"][0], 1), round(p["c"][1], 1)], "top_z": round(float(top_z(k)), 1),
                              "room_above_mm": round(float((H - SKIN if p.get("relief") else Z_LID) - top_z(k)), 1)} for k, p in POCKETS.items()},
@@ -1137,7 +1187,7 @@ def main():
             return g
 
         pc, hc = posed("closed"); po, ho = posed("swing", open_deg); ps, hs = posed("stand", TILT)
-        stays = [d for d in DEV if d[1] in STAYS]
+        stays = [d if d[1] != "charger" else (d[0], d[1], CW["body"] + CW["knob"]) for d in DEV if d[1] in STAYS]      # in use: the charger in its working seat
         flip = np.array([[1, 0, 0, 0], [0, -1, 0, HEIGHT], [0, 0, -1, H + PAD + 0.01], [0, 0, 0, 1.0]])
         racks = {k: [] for k in LOOK}
         for tilt in TILTS:
@@ -1174,19 +1224,20 @@ def main():
         wire = lambda pts, r=1.9: union([Manifold.batch_hull([ball(a, r), ball(b, r)]) for a, b in zip(pts[:-1], pts[1:])])
         fxc, fyc = POCKETS["fiio"]["c"]; zf = base_z("fiio") + kit.size("fiio")[2] / 2
         use_box = box(-1, XL1 + 1, -3, SP0 + 2, -1, H + 1)
-        in_use = groups({k: m for k, m in pc.items() if k in ("tray-fl", "tray-rl", "nest-a", "skid-1")}, [], None, [d for d in DEV if d[1] in ("fiio", "charger")], clip_box=use_box)
+        in_use = groups({k: m for k, m in pc.items() if k in ("tray-fl", "tray-rl", "nest-a", "skid-1")}, [], None, [d for d in DEV if d[1] == "fiio"], clip_box=use_box)
         in_use["dark"] = [cylx(3.2, X2 - 15, X2 - 0.4).translate([0, fyc - 9, zf]), box(X2 - 13, X2 - 0.4, fyc + 4, fyc + 14, zf - 3, zf + 3),
                           wire([(X2 - 15, fyc - 9, zf), (52, 20, 8), (30, 30, 6), (22, 50, 5), (30, 64, 5)], 1.3),
-                          wire([(X2 - 13, fyc + 9, zf), (60, 48, 9), (62, 62, 16), (70, 84, 22), (X2 - 0.5, 92, 22)])]
+                          wire([(X2 - 13, fyc + 9, zf), (60, 48, 9), (62, 62, 16), (70, 84, 22), (100, 96, 14), (XL0 - 6, 100, 16), (XL1 + 8, 100, 14)])]
         crest_box = box(-1, MID_X + 4, 196, HEIGHT + 30, -1, H + 1)
         crest_g = groups({k: m for k, m in pc.items() if k.startswith(("tray", "nest-c"))}, [], STOWED, [d for d in DEV if d[1] in ("tracker", "legs", "coil_b")], clip_box=crest_box)
         mvs = mover("stand", TILT); pt = lambda f, q: (lambda b: [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2])(f(ball(q, 0.5)).bounding_box())
         port = pt(mvs["front"], (FRONT_X + S0 + MAC_Y - 14, WIDTH / 2 + kit.size("macbook")[0] / 2, H + PAD + 5))
         zc = Z_LID - CABLE["flange"][1] - CABLE["wall"] - CABLE["bore"] / 2
         c1, c2 = [pt(mvs["back"], (x, y, zc)) for x, y in CABLE["at"]]
-        kx = POCKETS["charger"]["c"][0] + CHX / 2
-        guide = groups(ps, hs, STOWED, stays, macbook(TILT, True))
-        guide["ball"] = [wire([port, [port[0], port[1] + 12, port[2] - 6], [c1[0], c1[1] + 22, c1[2] + 6], c1, c2, [c2[0] - 4, 132, c2[2] - 30], [kx + 14, CABLE["keeper"], 26], [kx + 0.6, CABLE["keeper"], 14.5], [kx - 3, CABLE["keeper"], 14.5]])]
+        usb_end = [SEAT[1] - 8.0, SEAT[3] + PLUG["usb"][2], FLOOR + NF + _cl * 0.6]; clip_top = lambda i: [BAR_X, CLIP_Y[i], AXIS_Z + FOOT]
+        guide = groups(ps, hs, STOWED, stays, macbook(TILT, True)); guide["dark"] = [CW["usb"], CW["mains"]]
+        guide["ball"] = [wire([usb_end, [usb_end[0] + 6, 200, 46], clip_top(1), [300, CLIP_Y[1] - 4, 22], [248, 226, 16], [c1[0] + 10, c1[1], c1[2] - 20], c1, [c1[0], c1[1] + 22, c1[2] + 6], [port[0], port[1] + 12, port[2] - 6], port]),
+                         wire([[CW["com"][0], SEAT[2] - PLUG["mains"][2], CW["com"][2]], [334, -30, 50], clip_top(0), [372, CLIP_Y[0], 10], [400, 30, -FOOT + 2]], 2.4)]
         layout, x, y, rowh = {PETG: [], TPU: []}, 0.0, 0.0, 0.0
         order = sorted(PRINT, key=lambda k: (PRINT[k]["mat"] != PETG, -PRINT[k]["m"].bounding_box()[3]))
         for label in order:
@@ -1209,10 +1260,10 @@ def main():
                       ("Handle lifted off: keys, bores, nuts in their traps", scene(land_g), 80, 24),
                       ("Stand with the MacBook Pro 14, from the user's side", scene(groups(ps, hs, STOWED, stays, macbook(TILT, True))), -152, 18),
                       ("Stand from the side: rack at %s deg" % "/".join("%d" % t for t in TILTS), scene(racks), -90, 0),
-                      ("Stand from behind: charger, cord and cables stay in", scene(groups(ps, hs, STOWED, stays, macbook(TILT, True))), 35, 30),
-                      ("Cable (red): two clips under the strut, keeper at the gate", scene(guide), 62, 24),
+                      ("Stand from behind: the charger moved to the keyboard bay", scene(groups(ps, hs, STOWED, stays, macbook(TILT, True))), 35, 30),
+                      ("Charger in use, on end in bay b: cables (red) held in the two rear clips", scene(guide), -28, 30),
                       ("M3 seams cut open; the tooth, up and stowed", closeup, -70, 50),
-                      ("Player in use: plugs into the cable pocket, buttons by the cut dam", scene(in_use), -100, 62),
+                      ("Player in use: charger gone to bay b, its cable through the opening", scene(in_use), -100, 62),
                       ("Up edge opened: tracker on edge under the lid, land, front ramp", scene(crest_g), 108, 50),
                       ("Printed parts, as they lie on the bed", scene(layout, lift=0.0), -75, 52)], columns=4, pixel=0.42)
     print("done")
