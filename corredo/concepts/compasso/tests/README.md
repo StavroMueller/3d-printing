@@ -88,3 +88,4 @@ The first one-plate PETG print ran out of filament above about 21 mm, so pieces 
 | 2 | seam-cross | pass in part (owner, 2026-12-10) | cut-short pieces: nut slot and M3x6 clamp tested; tongue seat not yet |
 | 4 | rack | skipped (owner, 2026-12-10) | not tested |
 | 5 | nest | skipped (owner, 2026-12-10) | not tested |
+| 6 | tooth | pass (owner, 2026-12-10) | hex key access to the M3x20 pivot head is cramped by a small lip in front of it; owner: "not a big deal". To do: open the approach (the lid seam screws use the same 12 mm access) |
