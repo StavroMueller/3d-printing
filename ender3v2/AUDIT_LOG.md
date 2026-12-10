@@ -114,3 +114,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - New filament preset 'Overture TPU 95A Black 0.6' and print preset '0.30mm TPU 0.6 nozzle @Ender3V2', derived from the PETG 0.6 V2 presets with the Inland TPU recipe: 230/225 C, bed 50/45, multiplier 1.05, cap 2.5 mm3/s, retract 1.5 at 20, no lift or wipe, fan 60-90 off first 2 layers, 3 perimeters, gyroid 25%, 15-30 mm/s
 - *Why:* Owner is buying black TPU for the Corredo case
 - **Result:** Not printed yet
+
+## 2026-12-10 — TPU 0.6 config bundle
+- bundles/Ender3V2_0.6_nozzle_TPU_bundle.ini: the Overture TPU print and filament presets as one importable bundle, no printer section
+- *Why:* Owner wants to import, not type
+- **Result:** TODO (fill in after the next print)
