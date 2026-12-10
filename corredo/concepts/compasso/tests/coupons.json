@@ -114,7 +114,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 28,
+  "minutes": 31,
   "hardware": "1 x M3x20, 1 nut (a split lock washer under the head if you like)",
   "notes": [],
   "faces": {
@@ -181,31 +181,12 @@
  },
  {
   "n": 9,
-  "name": "honeycomb",
-  "files": [
-   "compasso-test-9-honeycomb-panel-PETG.stl",
-   "compasso-test-9-honeycomb-pad-TPU.stl"
-  ],
-  "materials": [
-   "PETG",
-   "TPU"
-  ],
-  "minutes": 23,
-  "hardware": "none",
-  "notes": [],
-  "faces": {
-   "panel": "outside face",
-   "pad": "pad face"
-  }
- },
- {
-  "n": 10,
   "name": "skid",
   "files": [
-   "compasso-test-10-skid-wall-PETG.stl",
-   "compasso-test-10-skid-lid-edge-PETG.stl",
-   "compasso-test-10-skid-skid-TPU.stl",
-   "compasso-test-10-skid-plate-PETG.stl"
+   "compasso-test-9-skid-wall-PETG.stl",
+   "compasso-test-9-skid-lid-edge-PETG.stl",
+   "compasso-test-9-skid-skid-TPU.stl",
+   "compasso-test-9-skid-plate-PETG.stl"
   ],
   "materials": [
    "PETG",

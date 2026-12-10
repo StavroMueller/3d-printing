@@ -1,6 +1,6 @@
 # Compasso test coupons
 
-Ten small prints cut out of the real Compasso parts (round three: crest, handle, honeycomb panel, skids) by `../coupons.py`, so a coupon that fits proves that fit in the case. Nothing has been printed yet. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray, and the handle's first print decides whether the crest is.
+Nine small prints cut out of the real Compasso parts (round three: handle on its land, skids) by `../coupons.py`, so a coupon that fits proves that fit in the case. Nothing has been printed yet. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray, and the handle's first print decides whether the handle's land is.
 
 ## Parts to print
 
@@ -10,10 +10,9 @@ Ten small prints cut out of the real Compasso parts (round three: crest, handle,
 | 4 | rack | `plate-PETG` (or `spine-notch`, `foot-bar`, `rear-rail`), `clip-TPU` | PETG, TPU | cut face; outside face; floor; clip on its foot | off | none | about 72 min |
 | 8 | handle | plate 1: 2 x `shell`, 2 x `link`, 2 x each `leaf-soft/standard/firm`, 4 x `cup`; plate 2: `land-front` + `land-rear` | PETG | as in `modules/maniglia`; land pieces on their floor | off | 4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers | about 363 min (two plates) |
 | 2 | seam-cross | `plate-PETG` (or `head-side-PETG` + `nut-side-PETG`) | PETG | floor | off | 1 x M3x6, 1 nut | about 27 min |
-| 6 | tooth | `plate-PETG` (or `panel-PETG` + `tooth-PETG`), `shoe-TPU` | PETG, TPU | panel outside face; tooth and shoe on their side | off | 1 x M3x20, 1 nut | about 28 min |
+| 6 | tooth | `plate-PETG` (or `panel-PETG` + `tooth-PETG`), `shoe-TPU` | PETG, TPU | panel outside face; tooth and shoe on their side | off | 1 x M3x20, 1 nut | about 31 min |
 | 3 | hinge | `plate-PETG` (or `tray-leaf-PETG` + `lid-leaf-PETG`) | PETG | cut face; outside face | off | 85 mm of 1.75 mm filament | about 32 min |
-| 9 | honeycomb | `panel-PETG`, `pad-TPU` | PETG, TPU | outside face; pad face | off | none | about 23 min |
-| 10 | skid | `wall-PETG`, `lid-edge-PETG`, `skid-TPU` | PETG, TPU | floor; outside face; skid on its outer face | off | none | about 27 min |
+| 9 | skid | `wall-PETG`, `lid-edge-PETG`, `skid-TPU` | PETG, TPU | floor; outside face; skid on its outer face | off | none | about 27 min |
 | 7 | runner | `rail-PETG`, `runner-TPU` | PETG, TPU | floor; pad face | off | none | about 15 min |
 | 5 | nest | `tray-stub-PETG`, `ball-trackball-TPU`, `fiio-pocket-TPU` | PETG, TPU | floor | off | none | about 149 min |
 
@@ -33,11 +32,9 @@ Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozz
 
 **3 hinge.** Knuckles 2, 3 and 4 of the front hinge: two on the tray rail, one on the lid, with 15 mm of real panel. Push a filament offcut through. Pass: the pin goes in by hand, the lid leaf swings from closed to past 180 degrees without rubbing and with under about 0.5 mm of side play. Pin tight: `PIN`. Knuckles rub: the `0.2` end gap in `segs`, or the `4.6` trough radius in `build_tray`. Look at the root of the lid knuckle too: over the tall cable stack the relief is stepped, so the root now stands on 2.1 mm of panel instead of 1 mm; flex the leaf and see that it does not whiten there.
 
-**8 handle.** The handle's first print as `modules/maniglia` defines it (both shells, both links, all three spring strengths, the cups; no grip yet), and as a second plate the crest's land cut from the two right tray quadrants: the cross seam, four keys, eight bores and eight nut traps, four entered from below and four from above. Assemble the cassette, drop the nuts into the land, offer the cassette up on its keys and run in the eight M3x8. Pass: every nut drops and holds without a tool; the keys seat; the seam under the cassette closes with the bolts tight; the links swing out to their stop and click home on each spring strength. Choose the spring before printing the grip. A nut that will not drop: `NUT_T`/`NUT_AF` in `maniglia.py`. A key that binds: `KEY_W`.
+**8 handle.** The handle's first print as `modules/maniglia` defines it (both shells, both links, all three spring strengths, the cups; no grip yet), and as a second plate the land cut from the two right tray quadrants: the cross seam, four keys, eight bores and eight nut traps, four entered from below and four from above. Assemble the cassette, drop the nuts into the land, offer the cassette up on its keys and run in the eight M3x8. Pass: every nut drops and holds without a tool; the keys seat; the seam under the cassette closes with the bolts tight; the links swing out to their stop and click home on each spring strength. Choose the spring before printing the grip. A nut that will not drop: `NUT_T`/`NUT_AF` in `maniglia.py`. A key that binds: `KEY_W`.
 
-**9 honeycomb.** A 54 x 62 mm corner of the laptop panel: edge frame, a spar, one pad seat and a field of 6 mm cells. It is the first-layer test: the cells print as a net of loops on the bed. Pass: the net stays down, the cells are clean enough that a 6 mm hex key end passes, strings between cells brush off, and the pad presses in. If the first layer lifts: slower first layer, more glue, or raise `HEX["wall"]` to 1.8.
-
-**10 skid.** The front skid, its stretch of wall with the recess and two dovetail rails, and the lid edge above it. Slide the skid down the rails, lay the lid edge on top. Pass: the skid slides on by hand and stays on when pulled outward and when dragged along a table edge; it stands 1.8 mm proud; with the lid piece on, it cannot rise. Too tight: `SKID["crest"]` down by 0.2. Falls off: `SKID["crest"]` up, or `SKID["rail_h"]`.
+**9 skid.** The front skid, its stretch of wall with the recess and two dovetail rails, and the lid edge above it. Slide the skid down the rails, lay the lid edge on top. Pass: the skid slides on by hand and stays on when pulled outward and when dragged along a table edge; it stands 1.8 mm proud; with the lid piece on, it cannot rise. Too tight: `SKID["crest"]` down by 0.2. Falls off: `SKID["crest"]` up, or `SKID["rail_h"]`.
 
 **7 runner.** 60 mm of the real spine runner with two stems, and the flange it presses into. Press the stems home with a thumb. Pass: both bulbs pop into their chambers, the strip sits 0.3 mm proud along its length, and it cannot be picked out with a fingernail but comes out with pliers. Then drag the rail across the table you care about, with and without the runner. Stems will not go in, or fall out: `STEM["bulb"]`, `STEM["hole"]`, `STEM["room"]`. Height: `FOOT` and `RUN_IN`.
 

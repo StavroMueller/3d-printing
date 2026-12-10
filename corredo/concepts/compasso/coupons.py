@@ -64,7 +64,7 @@ coupon(6, "tooth", [("panel", "PETG", part("lid-front-l") ^ b, "flip", "outside 
 b = box(32, 92, YS, SP1 + 3, -1, 12)
 coupon(7, "runner", [("rail", "PETG", part("tray-fr") ^ b, None, "floor"), ("runner", "TPU", part("runner-spine-f") ^ box(32, 92, -1, WIDTH, -1, 12), None, "pad face")])
 # 8  the handle's first print: shells, links, every leaf, the cups - and, as a second plate, the crest's land cut from the two right
-#    quadrants (seam, keys, bores and all eight nut traps), so the cassette is bolted to the real thing before the trays are printed
+#    quadrants (seam, keys, bores and all eight nut traps; the end ramps are left off), so the cassette is bolted to the real thing before the trays are printed
 M = C.M; hp = lambda label: M.PRINT[label][0]
 land = box(C.HANDLE_X - M.CAS_X - 0.5, C.HANDLE_X + M.CAS_X + 0.5, C.LAND_Y - 1.2, C.HEIGHT + 1, -1, H + 1)
 coupon(8, "handle", [("shell", "PETG", hp("shell"), None, M.PRINT["shell"][2], 2), ("link", "PETG", hp("link"), None, M.PRINT["link"][2], 2)]
@@ -73,12 +73,9 @@ coupon(8, "handle", [("shell", "PETG", hp("shell"), None, M.PRINT["shell"][2], 2
           ("land-front", "PETG", part("tray-fr") ^ land, None, "floor"), ("land-rear", "PETG", part("tray-rr") ^ land, None, "floor")],
        "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
        [v["m"] for k, v in C.handle(M.SWING).items() if v["mat"] == C.STEEL and k != "grip-screws"])
-# 9  honeycomb: a corner of the laptop panel with frame, spar, one pad seat and a field of cells - the first-layer test for the open net
-b = box(96, 150, WIDTH - 62, WIDTH + 1, 0, H + 1)
-coupon(9, "honeycomb", [("panel", "PETG", part("lid-front-r") ^ b, "flip", "outside face"), ("pad", "TPU", part("pad-4"), None, "pad face")])
-# 10 skid: the front skid, the stretch of wall with its recess and two rails (and 12 mm of floor to stand on), and the lid edge that shuts it in
+# 9  skid: the front skid, the stretch of wall with its recess and two rails (and 12 mm of floor to stand on), and the lid edge that shuts it in
 k = C.SKID; x0 = k["x"][0]
-coupon(10, "skid", [("wall", "PETG", part("tray-fl") ^ box(x0 - 5, x0 + k["w"] + 5, -2, 12, -1, H + 1), None, "floor"),
+coupon(9, "skid", [("wall", "PETG", part("tray-fl") ^ box(x0 - 5, x0 + k["w"] + 5, -2, 12, -1, H + 1), None, "floor"),
                     ("lid-edge", "PETG", part("lid-front-l") ^ box(x0 - 5, x0 + k["w"] + 5, -1, 8, 0, H + 1), "flip", "outside face"),
                     ("skid", "TPU", part("skid-1"), "side", "outer face")])
 
@@ -114,7 +111,7 @@ json.dump(report, open(os.path.join(OUT, "coupons.json"), "w"), indent=1)
 # --- sheet: every coupon as it goes together -------------------------------------------------------------
 if "--no-render" not in sys.argv:
     LOOK = {"PETG": (render.PETG, 0.25), "TPU": (render.TPU, 0.12), "steel": (np.array([0.62, 0.63, 0.66]), 0.6)}
-    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-60, 50), 10: (-110, 25)}
+    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-110, 25)}
     panels = []
     for c in COUPONS:
         groups, shift = {"PETG": [], "TPU": [], "steel": list(c["steel"])}, 0.0

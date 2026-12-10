@@ -16,17 +16,18 @@ the owner measures them; the cable coil sizes matter most, because the layout st
 **Compasso, round three** (`concepts/compasso/`): the lid folds into an A-frame whose foot drops into a
 rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or 44 degrees.
 
-- Closed 345 x 268.4 x 43 mm, about 2.9 kg carried. It stands 14.4 mm above the 254 mm compartment the
+- Closed 345 x 268.4 x 43 mm, about 2.8 kg carried. It stands 14.4 mm above the 254 mm compartment the
   owner measured; that rests on the owner's statement that the bag takes the extra height.
 - M3-clamped seams, four TPU nests, TPU runners, soles and skids outside, captive hold-down teeth.
-- A swing handle on the up edge (`modules/maniglia/`, modelled on the owner's Toughbook CF-33) with
-  dongle parks, microSD slots and a tracker pocket in the crest beside it.
-- Tipping at 44 degrees with the charger left in as ballast: 16.2 N back, 9.7 N forward, 9.4 N sideways.
-- About 51 hours of PETG and 16 hours of TPU over 17 plates, against a 45 hour PETG target.
-- Open problems: the honeycomb laptop panel is lighter and vented but sags more than the solid one
-  (0.97 against 0.55 mm, a beam estimate); the lid's hinge root is 2.1 mm over one coil stack; no phone
-  slot fits.
-- Ten test coupons, in print order, are in `concepts/compasso/tests/`.
+- A swing handle on the up edge (`modules/maniglia/`, modelled on the owner's Toughbook CF-33), standing
+  21.2 mm proud on its own land with a ramp at each end. A tracker pocket inside the case. No dongle or
+  card storage: the crest shoulders that held it were cut to save print time.
+- Tipping at 44 degrees with the charger left in as ballast: 16.2 N back, 9.4 N forward, 9.2 N sideways.
+- About 50 hours of PETG and 14 hours of TPU over 16 plates, against a 45 hour PETG target.
+- Open problems: the lid's hinge root is 2.1 mm over one coil stack; no phone slot fits; the handle is
+  exposed on the up edge. A honeycomb laptop panel was tried and dropped: it sagged more than the solid
+  one (0.97 against 0.55 mm, a beam estimate).
+- Nine test coupons, in print order, are in `concepts/compasso/tests/`.
 
 Round-one concepts, as first drawn against a 245 mm tall envelope:
 

@@ -3,8 +3,8 @@
 One idea: the lid is a compass. Two panels on filament-pin hinges; lift the fold and the lid stands as an
 A-frame whose foot bar drops into a rack on the case, and the case stays flat on the desk as the foot,
 with the charger left in it as ballast. Round two: M3 clamped seams, captive hold-down teeth, TPU nests,
-TPU feet and pads. Round three: the up edge is a crest - the Maniglia swing handle (modules/maniglia) inlaid over
-the centre of mass, a shoulder either side with tills for dongles.  Run:  cd corredo && python3 -I concepts/compasso/compasso.py
+TPU feet and pads. Round three: the up edge carries the Maniglia swing handle (modules/maniglia) over the centre of mass,
+bolted to a land in the tray, with a hollow ramp at each end so it cannot snag the bag.  Run:  cd corredo && python3 -I concepts/compasso/compasso.py
 Frame: x along the case (front hinge at x = 0, the user sits at -x), y across (the up edge is y = WIDTH and beyond; in stand
 mode that is the user's left), z up from the PETG underside (the TPU feet stand FOOT below z = 0).
 """
@@ -27,7 +27,7 @@ LENGTH, WIDTH = 345.0, 245.0
 FOOT, PAD = 0.3, 0.3                           # TPU feet stand this proud underneath, laptop pads this proud on top
 H = 42.4                                       # PETG height; closed envelope = FOOT + H + PAD
 # The Maniglia cassette rides on the up edge, made for this case's PETG thickness with soles as proud as its feet. Its interface numbers
-# are read from it, never retyped. The lid stays WIDTH wide; the tray grows a crest beside it.
+# are read from it, never retyped. The lid stays WIDTH wide; the tray grows a land behind it and a ramp at each end.
 M = maniglia.cassette(case_t=H, sole_proud=FOOT)
 LID_GAP = 0.4                                  # lid edge to the cassette's mounting face
 FACE_Y = WIDTH + LID_GAP                       # the cassette's y = 0
@@ -129,12 +129,6 @@ def stroke(cs, width=1.2):
 OUTLINE = kit.rounded_rect(LENGTH, WIDTH, CORNER).translate([LENGTH / 2, WIDTH / 2])
 _inset = Manifold.extrude(OUTLINE.offset(-EDGE, JoinType.Round, 2.0, 48), 0.01)
 ENVELOPE = Manifold.batch_hull([_inset, Manifold.extrude(OUTLINE, H - 2 * EDGE).translate([0, 0, EDGE]), _inset.translate([0, 0, H - 0.01])])
-# the taller outline: the tray is cut from it (square against the cassette), the lid keeps WIDTH but loses its two rounded corners on the up edge
-OUTLINE_T = kit.rounded_rect(LENGTH, HEIGHT, CORNER).translate([LENGTH / 2, HEIGHT / 2])
-_inset_t = Manifold.extrude(OUTLINE_T.offset(-EDGE, JoinType.Round, 2.0, 48), 0.01)
-ENVELOPE_T = Manifold.batch_hull([_inset_t, Manifold.extrude(OUTLINE_T, H - 2 * EDGE).translate([0, 0, EDGE]), _inset_t.translate([0, 0, H - 0.01])])
-TRAY_PLAN = OUTLINE_T ^ CrossSection.square([LENGTH + 2, FACE_Y + 1]).translate([-1, -1])
-ENVELOPE_LID = (ENVELOPE_T ^ box(-1, LENGTH + 1, -1, WIDTH, -1, H + 1)) - yz([(WIDTH - 0.6, H + 0.01), (WIDTH + 0.01, H - 0.6), (WIDTH + 0.01, H + 0.01)], -1, LENGTH + 1)
 
 # --- M3 joints: one canonical screw + captured nut, placed by a frame ------------------------------
 def cylx(r, x0, x1, seg=32):
@@ -285,7 +279,7 @@ TOOTH_X, TOOTH_Y, TOOTH_L, TOOTH_W = 15.5, (WIDTH / 2 - 82.0, WIDTH / 2 + 82.0),
 TOOTH_UP, TOOTH_DN = H - BOSS_Z, 3.1           # tooth body above / below its pivot when stowed
 LIP_U, LIP_T, LIP_REACH, SHOE_T = TOOTH_UP + PAD + BASE_T + 0.3, 2.0, 2.0, 1.2
 CLIP_Y, CLIP_W, CLIP_R = (13.0, WIDTH - 13.0), 10.0, 4.0
-# TPU on the outside: runners pressed into the underside where the stand's reactions land, pads on the laptop panel, dongle parks in the crest
+# TPU on the outside: runners pressed into the underside where the stand's reactions land, pads on the laptop panel
 RUN_W, RUN_T, RUN_IN = 4.4, 0.5 + FOOT, 0.5     # runner width, thickness, recess depth
 STEM = dict(r=1.4, hole=1.5, top=4.3, bulb=1.9, room=2.05)
 RUNNERS = {  # name: (axis, fixed coordinate, from, to)
@@ -295,21 +289,14 @@ RUNNERS = {  # name: (axis, fixed coordinate, from, to)
     "runner-rear-l": ("y", 341.6, 23.0, YS - 1.0), "runner-rear-r": ("y", 341.6, YS + 1.0, WIDTH - 23.0)}
 PADS = [(58.0, TOOTH_Y[0]), (58.0, TOOTH_Y[1]), (106.0, 22.0), (106.0, WIDTH - 22.0), (152.0, 22.0), (152.0, WIDTH - 22.0)]
 PAD_R = 4.5
-# The grip: the case rides in the bag on its y = 0 edge (keyboard and charger low); the up edge carries the Maniglia cassette.
-# Either side of the cassette the crest is a shoulder with two tills: open-topped cells, each with a TPU park whose slots hold
-# two dongles by their plugs.
-TILL = dict(w=24.0, wall=2.4, inset=6.1, floor=1.8, skin=2.4, haunch=5.0)
-_t0 = M.CAS_X + 0.5 + TILL["inset"]; _tp = TILL["w"] + TILL["wall"]
-TILL_X = [HANDLE_X - _t0 - _tp - TILL["w"], HANDLE_X - _t0 - TILL["w"], HANDLE_X + _t0, HANDLE_X + _t0 + _tp]      # low-x wall of each cell
-TILL_KIND = ("c", "a", "a", "c")
-USB = {"a": dict(plug=(12.0, 4.5, 11.75), grip=-0.3, head=(14.5, 6.5, 6.5)),       # plug shells from the USB standard, typed from memory: CHECK.
-       "c": dict(plug=(8.25, 2.4, 6.65), grip=-0.15, head=(12.0, 6.0, 10.0))}      # heads are placeholders for the picture
-PARK_FLOOR = 1.0
+# The grip: the case rides in the bag on its y = 0 edge (keyboard and charger low); the up edge carries the Maniglia cassette, which stands
+# M.BAND proud of it. At each end a hollow 45 degree ramp on the tray leads the bag's lining over the cassette's square end.
+RAMP = dict(wall=1.8, gap=0.5)
 BAR_Y1, NOTCH_Y1 = LAND_Y + 1.8, LAND_Y + 2.1   # the foot bar stops short of the cassette's nut traps; its last seat is the inner 2.1 mm of the land
-HEEL = 6.0                                      # the lid's corner beside the short bar end belongs to the tray: a post of the rear shoulder
+HEEL = 6.0                                      # the lid's corner beside the short bar end belongs to the tray: a corner post of the tray
 ROOT, ROOT_PLAY = 5.5, 0.1                      # lid relief over the tall coil stack: this far behind the front hinge the skin stays thick
 
-# --- TPU parts that press into the PETG: runners, pads, clips, dongle parks -------------------------
+# --- TPU parts that press into the PETG: runners, pads, clips ---------------------------------------
 def stem(x, cut):
     s = STEM; t = s["top"]
     if cut:
@@ -343,43 +330,6 @@ def clip(cut=False):
     post -= rod(BARREL + 0.05, BAR_X, AXIS_Z, -20, 20) + box(BAR_X - 2.5, BAR_X + 2.5, -20, 20, AXIS_Z, H + 1)
     return post + box(BAR_X - CLIP_R, LENGTH - 1.5, -CLIP_W / 2, CLIP_W / 2, -FOOT, 0.1) + box(XR + 0.5, LENGTH - 1.5, -CLIP_W / 2 - 2.0, CLIP_W / 2 + 2.0, -FOOT, 0.9)
 
-CARD = dict(size=(15.0, 11.0, 1.0), slot=1.4, grip=-0.2, x=4.2)     # microSD; two slots in each USB-A park, beside the plugs
-PARK_WALL = 1.2
-
-def till(x0, kind=None, cards=False):
-    """A cell in the shoulder, open toward +y. Its roof leans in at 45 degrees so only %g mm is bridged. kind None: the cutter;
-    'a' or 'c': the TPU park that presses into its bottom - a floor, a wall round the cell and a sleeve round each slot, all in whole
-    loops. Two slots grip a dongle by its plug; the 'a' park also takes two microSD cards on edge. cards=True: the cards themselves."""
-    t = TILL; z0, z1, w, h = t["skin"], H - t["skin"], t["w"], t["haunch"]
-    pts = [(x0, z1 - h), (x0 + h, z1), (x0 + w - h, z1), (x0 + w, z1 - h), (x0 + w, z0), (x0, z0)]
-    y0 = FACE_Y + t["floor"]
-    if kind is None:
-        return xz(pts, y0, HEIGHT + 1)
-    (pl, pt, pd), g = USB[kind]["plug"], USB[kind]["grip"]
-    y1 = y0 + PARK_FLOOR + pd; pw = PARK_WALL
-    full = xz(pts, y0, y1)
-    zcs = (z0 + (z1 - z0) * 0.25, z0 + (z1 - z0) * 0.75)
-    slots = [box(x0 + w / 2 - pt / 2 - g, x0 + w / 2 + pt / 2 + g, y0 + PARK_FLOOR, HEIGHT, zc - pl / 2 - g, zc + pl / 2 + g) for zc in zcs]
-    scoops = []
-    if kind == "a":                                                       # card slots: one beside each plug, on opposite sides
-        (cl, cw, ct), cg = CARD["size"], CARD["grip"]
-        for zc, xc in zip(zcs, (x0 + CARD["x"], x0 + w - CARD["x"])):
-            if cards:
-                scoops.append(box(xc - ct / 2, xc + ct / 2, y0 + PARK_FLOOR, y0 + PARK_FLOOR + cl, zc - cw / 2, zc + cw / 2))
-                continue
-            slots.append(box(xc - CARD["slot"] / 2, xc + CARD["slot"] / 2, y0 + PARK_FLOOR, HEIGHT, zc - cw / 2 - cg, zc + cw / 2 + cg))
-            scoops.append(Manifold.cylinder(8.0, 3.5, 3.5, 24).rotate([0, 90, 0]).translate([xc - 4.0, y1, zc]))      # thumbnail scoop at the slot's mouth
-    if cards:
-        return union(scoops)
-    grown = lambda b, d: (lambda q: box(q[0] - d, q[3] + d, y0, y1, q[2] - d, q[5] + d))(b.bounding_box())
-    inside = prof(CrossSection([pts[::-1]]).offset(-pw, JoinType.Miter, 2.0), y0 + PARK_FLOOR, y1 + 1)
-    body = (full - inside) + (union([grown(b, pw) for b in slots] + [box(x0, x0 + w, y0, y1, zc - pw / 2, zc + pw / 2) for zc in zcs]) ^ full)
-    body -= union(slots + scoops)
-    for zc in zcs:
-        body += box(x0 - 0.25, x0 + 0.1, y0 + 2.0, y0 + 4.0, zc - 5, zc + 5) + box(x0 + w - 0.1, x0 + w + 0.25, y0 + 2.0, y0 + 4.0, zc - 5, zc + 5)   # press beads
-    return body
-till.__doc__ = till.__doc__ % (TILL["w"] - 2 * TILL["haunch"])
-
 # --- Skids, cable clips ------------------------------------------------------------------------------
 def skid_rails(x0, cut=False):
     """Two PETG dovetail rails standing in a shallow recess of the y = 0 wall; they run up the wall, so they print without overhang."""
@@ -411,19 +361,21 @@ def cable_clip(x, y):
     cs += CrossSection([[(1.5, -0.01), (1.5, 1.2), (2.1, 1.8), (2.1, 2.3), (1.5, 2.9), (-1.5, 2.9), (-2.1, 2.3), (-2.1, 1.8), (-1.5, 1.2), (-1.5, -0.01)]])
     return prof(cs, y - c["long"] / 2, y + c["long"] / 2).translate([x, 0, Z_LID])
 
-def dongle(i, slot):
-    """A stand-in dongle parked in till i (for pictures and clash checks only)."""
-    k = USB[TILL_KIND[i]]; (pl, pt, pd), (hl, ht, hd) = k["plug"], k["head"]
-    t = TILL; z0, z1 = t["skin"], H - t["skin"]; xc = TILL_X[i] + t["w"] / 2; zc = z0 + (z1 - z0) * (0.25 + 0.5 * slot); y0 = FACE_Y + t["floor"] + PARK_FLOOR
-    return box(xc - pt / 2, xc + pt / 2, y0, y0 + pd + 0.1, zc - pl / 2, zc + pl / 2) + box(xc - ht / 2, xc + ht / 2, y0 + pd, y0 + pd + hd, zc - hl / 2, zc + hl / 2)
+def ramp(s):
+    """The ramp at the cassette's front (s = -1) or rear (s = +1) end: a triangular tube with RAMP['wall'] walls, standing on the tray wall.
+    It is part of the tray quadrant, not of the cassette shell: on the tray it is an upright prism that prints with no overhang, while the
+    shell's ends hold its clamp screws 5.5 mm in and the shell is already 208 mm on a 210 mm bed."""
+    xe, y0 = HANDLE_X + s * (M.CAS_X + RAMP["gap"]), FACE_Y - 0.6
+    tri = CrossSection([[(xe, y0), (xe + M.BAND + 0.6, y0), (xe, HEIGHT)] if s > 0 else [(xe, y0), (xe, HEIGHT), (xe - M.BAND - 0.6, y0)]])
+    tube = Manifold.extrude(tri - tri.offset(-RAMP["wall"], JoinType.Miter, 2.0), H)
+    return tube - box(xe - 40, xe + 40, 0, FACE_Y, Z_LID, H + 1) - box(xe - 40, xe + 40, 0, WIDTH - 0.05, -1, H + 1)      # clear of the lid; fused to the wall's outer face
 
 def crest():
-    """What the tray grows on its up edge: (add, cut). Shoulders beside the cassette, the land behind its face, four keys; then the
-    cassette's eight nut traps and bores, the tills, and the rack and fold clearances cut again but only as far as the lid still reaches."""
+    """What the tray grows on its up edge: (add, cut). The land behind the cassette's face with its four keys, a ramp at each end and the
+    rear corner post; then the cassette's eight nut traps and bores, and the rack and fold clearances cut again but only as far as the
+    lid still reaches."""
     cx = lambda x: HANDLE_X + x
-    notch = box(cx(-M.CAS_X) - 0.5, cx(M.CAS_X) + 0.5, FACE_Y, HEIGHT + 1, -1, H + 1)
-    add = (box(0, LENGTH, FACE_Y, HEIGHT, 0, H) - notch + box(LAND_X0, LAND_X1, LAND_Y, FACE_Y, 0, Z_LID) + box(BAR_X - HEEL + 0.3, LENGTH, NOTCH_Y1, FACE_Y + 0.1, 0, H)) ^ ENVELOPE_T
-    add -= yz([(FACE_Y - 0.01, H - 0.6), (FACE_Y + 0.6, H + 0.01), (FACE_Y - 0.01, H + 0.01)], -1, LENGTH + 1)      # the same bevel as the lid's edge: the joint is a drawn line
+    add = box(LAND_X0, LAND_X1, LAND_Y, FACE_Y, 0, Z_LID) + (box(BAR_X - HEEL + 0.3, LENGTH, NOTCH_Y1, WIDTH, 0, H) ^ ENVELOPE) + ramp(-1) + ramp(+1)
     add += union([M.cham(M.rect(x - M.KEY_W / 2, x + M.KEY_W / 2, -0.1, M.KEY_H), 0, H, 0.6).translate([HANDLE_X, FACE_Y, 0]) for x in M.KEY_X])
     cut = [RACK_CUT ^ box(LAND_X0, LAND_X1, LAND_Y - 1, NOTCH_Y1, 0, H + 1), rod(3.9, MID_X, AXIS_Z, LAND_Y - 1, MID_SEGS[-1][1] + 0.6),
            place_runner(runner(RUNNERS["runner-cross-r"][3] - RUNNERS["runner-cross-r"][2], True), RUNNERS["runner-cross-r"])]
@@ -431,7 +383,7 @@ def crest():
         zc, low = z, z < M.ZM
         cut.append(M.teardrop_y(M.M3_CLEAR / 2, cx(x), zc, FACE_Y - 6.5, FACE_Y + 1))
         cut.append(box(cx(x) - M.NUT_AF / 2, cx(x) + M.NUT_AF / 2, FACE_Y - 4.9, FACE_Y - 4.9 + M.NUT_T, -1 if low else zc - M.NUT_C, zc + M.NUT_C if low else H + 1))
-    return add, union(cut + [till(x0) for x0 in TILL_X])
+    return add, union(cut)
 
 # --- Tray ---------------------------------------------------------------------------------------
 def tongue(axis, c, a, b, zc, h, grow=0.0):
@@ -473,7 +425,7 @@ def angle_marks():
     return out
 
 def build_tray():
-    body = Manifold.extrude(TRAY_PLAN, Z_LID) ^ ENVELOPE_T                 # square against the cassette; no finger well
+    body = Manifold.extrude(OUTLINE, Z_LID) ^ ENVELOPE
     body -= union([box(x0, x1, y0, y1, FLOOR, H + 1) for x0, x1, y0, y1 in BAYS.values()])
     dam_y = WALL + G + FY + TW + 0.2
     body += box(X2 - TW, X2 + CHX, dam_y, dam_y + DAM, FLOOR - 0.1, FLOOR + 12.0)
@@ -524,34 +476,7 @@ def lid_boss(x):
     return box(x - 5.0, x + 5.0, YS - SP_H, YS + SP_N, BOSS_LO, Z_LID + 0.1)
 
 TB_PAD = Z_LID - top_z("trackball") - 0.5
-# The laptop panel is a honeycomb: open hexagons through the full 4.2 mm, inside a solid frame. Cells are smaller than anything loose below.
-HEX = dict(af=6.0, wall=1.2, edge=8.0, root=9.0, spar=8.0, spars=(22.0, WIDTH - 22.0), margin=1.8)
 FOUND = dict(x=(210.0, 322.0), y=(60.0, 90.0), deep=0.6, cap=7.0)      # the "if found" plate, inside the back panel over the keyboard
-
-def honeycomb():
-    """(cells, field, relief) as plan CrossSections. Solid stays: the edges, the hinge root and the fold, a band over the spine and the seam
-    screws, a spar under each outer row of pads, the tooth windows with their cheeks and pivots, the pad seats, the lid over the tracker.
-    The thinned skin over the charger and the tall coil stack stays a skin: 1 mm cannot be a rib."""
-    fx0, fx1, e = FRONT_X + PLATE_GAP, MID_X - PLATE_GAP, HEX
-    relief = CrossSection.batch_boolean([footprint(k, 0.6 - (GRIP if k == "charger" else 0.0)).translate(POCKETS[k]["c"]) for k in ("charger", "coil_c")], OpType.Add)
-    keep = [R2(0, LENGTH, -1, e["edge"]), R2(0, LENGTH, WIDTH - e["edge"], WIDTH + 1), R2(0, fx0 + e["root"], 0, WIDTH), R2(fx1 - e["root"], LENGTH, 0, WIDTH),
-            R2(0, LENGTH, SP0 - 2.0, SP1 + 2.0), relief.offset(e["margin"], JoinType.Round, 2.0, 24),
-            footprint("tracker", 4.0).translate(POCKETS["tracker"]["c"])]
-    keep += [R2(0, LENGTH, y - e["spar"] / 2, y + e["spar"] / 2) for y in e["spars"]]
-    keep += [R2(x - 6.5, x + 6.5, SP0 - 14.0, SP0) for x in LIDBOSS_X["front"]]                                        # the seam screws' access channels
-    keep += [R2(TOOTH_X - 6.5, TOOTH_X + TOOTH_L + 7.5, y - 26.5, y + 14.5) for y in TOOTH_Y]
-    keep += [CrossSection.circle(PAD_R + 2.6, 32).translate([x, y]) for x, y in PADS]
-    field = R2(fx0, fx1, 0, WIDTH) - CrossSection.batch_boolean(keep, OpType.Add)
-    pitch = e["af"] + e["wall"]; cell = CrossSection.circle(e["af"] / np.sqrt(3), 6)
-    cells = []
-    for i, x in enumerate(np.arange(fx0, fx1, pitch * np.sqrt(3) / 2)):
-        for y in np.arange(0, WIDTH, pitch) + (pitch / 2 if i % 2 else 0.0):
-            c = cell.translate([x, y])
-            if (c - field).area() < 1e-6:
-                cells.append(c)
-    return CrossSection.batch_boolean(cells, OpType.Add), field, relief
-
-HEX_CELLS, HEX_FIELD, HEX_RELIEF = honeycomb()
 
 def found_plate():
     """(recess, letters): a sunk panel inside the back lid and, standing in it, the owner's two lines, mirrored because they are read from inside."""
@@ -582,9 +507,6 @@ def build_lid():
     cuts += [on_lid(pad(True), x, y) for x, y in PADS]
     cuts.append(rod(PIN, FRONT_X, AXIS_Z, -1, WIDTH + 1) + rod(PIN, MID_X, AXIS_Z, -1, WIDTH + 1))
     front -= union(cuts)
-    cells = Manifold.extrude(HEX_CELLS, LID + 2).translate([0, 0, Z_LID - 1])
-    assert abs((front ^ cells).volume() - HEX_CELLS.area() * LID) < 1.0, "a cell cuts something other than plain panel"
-    front -= cells
     tx, ty = POCKETS["tracker"]["c"]                                      # a bar over the tracker: it cannot ride up out of its slot
     front += box(tx - 8.0, tx + 8.0, ty - 2.5, ty + 2.5, top_z("tracker") + 0.5, Z_LID + 0.1)
     back = box(bx0, BAR_X, 0, WIDTH, Z_LID, H) + union([knuckle(MID_X, +1, *s) for i, s in enumerate(MID_SEGS) if i % 2 == 1])
@@ -600,7 +522,7 @@ def build_lid():
     recess, letters = found_plate()
     back = back - recess + union(letters) if letters else back - recess
     out, big, zc = [], 1000.0, Z_LID + LID / 2
-    for name, m, (a, b) in (("front", front ^ ENVELOPE_LID, (fx0 + 3, fx1 - 3)), ("back", back ^ ENVELOPE_LID, (bx0 + 3, BAR_X - 6))):
+    for name, m, (a, b) in (("front", front ^ ENVELOPE, (fx0 + 3, fx1 - 3)), ("back", back ^ ENVELOPE, (bx0 + 3, BAR_X - 6))):
         l, r = m ^ box(-big, big, -big, YS, -big, big), m ^ box(-big, big, YS, big, -big, big)
         r += tongue("x", YS, a, b, zc, 1.2); l -= tongue("x", YS, a, b, zc, 1.2, 0.15)
         holes = union([j[0] for j in JOINTS[name]])
@@ -705,13 +627,10 @@ for i, y in enumerate(CLIP_Y):
     add("clip-%d" % (i + 1), clip().translate([0, y, 0]), TPU, "tray", "clip")
 for n, spec in RUNNERS.items():
     add(n, place_runner(runner(spec[3] - spec[2]), spec), TPU, "tray")
-for i, x0 in enumerate(TILL_X):
-    add("park-%d" % (i + 1), till(x0, TILL_KIND[i]), TPU, "tray", "park-" + TILL_KIND[i])
 for i, x0 in enumerate(SKID["x"]):
     add("skid-%d" % (i + 1), skid(x0), TPU, "tray", "skid")
 for i, (x, y) in enumerate(CABLE["at"]):
     add("cable-%d" % (i + 1), cable_clip(x, y), TPU, "back", "cable")
-CARDS = union([till(x0, "a", cards=True) for x0, k in zip(TILL_X, TILL_KIND) if k == "a"])
 _petg = union([v["m"] for v in ITEMS.values() if v["mat"] == PETG] + [clip(True).translate([0, y, 0]) for y in CLIP_Y])
 _petg += box(LAND_X0 - GAP, LAND_X1 + GAP, LAND_Y - GAP, FACE_Y, 0, H)       # the nests keep their play off the land
 for bay in BAYS:
@@ -755,7 +674,7 @@ def handle(angle):
         out[k] = dict(m=m, mat=mat, g=g)
     return out
 
-ASSEMBLY = ["1 press the TPU into the four tray quadrants while they are apart: runners, rear clips, dongle parks",
+ASSEMBLY = ["1 press the TPU into the four tray quadrants while they are apart: runners, rear clips",
             "2 drop the spine and cross-seam nuts into their slots, bolt the four quadrants together on a flat table (M3x8 spine, M3x6 cross seams)",
             "3 bolt the two halves of each lid panel (M3x6); press in the six pads; hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
             "4 assemble the handle cassette on the bench (its own four M3x30 and two pins), press in its soles",
@@ -769,9 +688,7 @@ def main():
     STOWED, OUT = handle(0.0), handle(M.SWING)
     HANDLES = {"stowed": STOWED, "out": OUT}
     solid = lambda hd, mats=(PETG, TPU, STEEL): union([v["m"] for v in hd.values() if v["mat"] in mats])
-    dongle_all = union([dongle(i, s) for i in range(len(TILL_X)) for s in (0, 1)])
-    BEFORE = dict(note="the merged case before the second pass, same methods", lid_front_cm3=75.2 + 70.1, lid_front_minutes=299 + 201, petg_hours=51.5, tpu_hours=18.4, tpu_cm3=119.5,
-                  printed_estimated_g=994, closed_mm=[345.0, 266.6, 43.0], designs=36, pieces=58, plates=17, sideways_handle_edge_44_charger_N=9.5, sideways_far_edge_44_charger_N=9.7)
+    BEFORE = dict(note="round three as last reported, with the honeycomb panel and the crest shoulders", petg_hours=50.6, tpu_hours=15.8, printed_estimated_g=940, designs=38, pieces=62, plates=17, hang_deg=0.79)
 
     # --- Print orientation, checks, STLs -----------------------------------------------------------------
     def bed(m, how=None):
@@ -779,11 +696,11 @@ def main():
         lo = m.bounding_box()[:3]
         return m.translate([-lo[0], -lo[1], -lo[2]])
 
-    HOW = {"lid": ("flip", "outside face", "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges; honeycomb cells are vertical holes"),
-           "tray": (None, "floor", "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge %g mm between 45 degree haunches and the nut traps %g mm" % (TILL["w"] - 2 * TILL["haunch"], M.NUT_T)),
+    HOW = {"lid": ("flip", "outside face", "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges"),
+           "tray": (None, "floor", "none; runner channels are 3.8 mm bridges; on the two right quadrants the nut-trap roofs bridge %g mm; the ramps are upright tubes" % M.NUT_T),
            "tooth": ("side", "side (profile on the bed)", "none"), "shoe": ("side", "side (profile on the bed)", "none"), "nest": (None, "floor", "none; nails are 45 degree"),
            "sheet": (None, "flat", "none"), "pad": (None, "pad face", "none"), "clip": (None, "foot", "none"), "runner": (None, "pad face", "none"),
-           "park": ("side", "its floor (slots open upward)", "none"), "skid": ("side", "its outer face (dovetail slots open upward)", "none"),
+           "skid": ("side", "its outer face (dovetail slots open upward)", "none"),
            "cable": ("side", "side (profile on the bed)", "none")}
     PRINT, facts_parts, grams = {}, [], {}
     for name, v in ITEMS.items():
@@ -889,7 +806,6 @@ def main():
 
     worst = lambda d: max(d.values()) if d else 0.0
     hm = lambda hd: {"handle:" + k: v["m"] for k, v in hd.items()}
-    pressed = lambda d: ({k: v for k, v in d.items() if "park-" not in k}, {k: v for k, v in d.items() if "park-" in k})     # (clashes, the parks' press beads)
 
     def hardware_check(parts, hw, hd):
         """Case screws and nuts against every case part and the cassette; the cassette's steel (its mounting bolts and their nuts in the land
@@ -915,23 +831,16 @@ def main():
     print("(a) devices vs closed PETG and handle: worst %.2f mm3; vs each other %.2f; TPU squeeze (grip pockets only) %s" % (worst(clash["devices_vs_closed_petg_mm3"]), dev_dev, squeeze))
     assert worst(clash["devices_vs_closed_petg_mm3"]) < 0.01 and dev_dev < 0.01
     assert all(squeeze[k] < 0.05 for k in squeeze if POCKETS[k]["kind"] == "coil" or k == "legs"), "an estimate-sized pocket squeezes"
-    closed_pairs, beads = pressed(pairs(parts))
+    closed_pairs = pairs(parts)
     clash["closed_parts_pairs_over_zero_mm3"] = closed_pairs
-    clash["parks_pressed_into_tills_mm3"] = beads
-    print("(b) closed parts vs each other: %d parts, worst %.2f mm3 %s (park beads pressed in: %.1f mm3 each)" % (len(parts), worst(closed_pairs), closed_pairs, worst(beads)))
+    print("(b) closed parts vs each other: %d parts, worst %.2f mm3 %s" % (len(parts), worst(closed_pairs), closed_pairs))
     assert worst(closed_pairs) < 0.01
-    clash["dongles_vs_petg_and_handle_mm3"] = round(kit.clash(dongle_all, petg_all) + kit.clash(dongle_all, solid(STOWED)) + kit.clash(dongle_all, solid(OUT)), 2)
-    clash["dongles_reach_past_crest_mm"] = round(float(dongle_all.bounding_box()[4] - HEIGHT), 2)
-    assert clash["dongles_vs_petg_and_handle_mm3"] < 0.01 and clash["dongles_reach_past_crest_mm"] <= 0
-    clash["cards_vs_petg_dongles_handle_mm3"] = round(kit.clash(CARDS, petg_all) + kit.clash(CARDS, dongle_all) + kit.clash(CARDS, solid(STOWED)) + kit.clash(CARDS, solid(OUT)), 2)
-    clash["cards_reach_past_crest_mm"] = round(float(CARDS.bounding_box()[4] - HEIGHT), 2)
-    assert clash["cards_vs_petg_dongles_handle_mm3"] < 0.01 and clash["cards_reach_past_crest_mm"] <= 0
     for state, hd in HANDLES.items():
         c = clash["handle_" + state] = {"handle_vs_closed_case_pairs_over_zero_mm3": pairs(hm(hd), parts), "hardware_closed": hardware_check(parts, hw, hd)}
         print("    handle %-6s: its parts vs the closed case worst %.2f mm3; screws and nuts vs every part %s" % (state, worst(c["handle_vs_closed_case_pairs_over_zero_mm3"]), c["hardware_closed"]))
         assert worst(c["handle_vs_closed_case_pairs_over_zero_mm3"]) < 0.01 and max(c["hardware_closed"].values()) < 0.01
     clash["handle_internal"] = {k: v for k, v in M.clash.items() if k != "intended"}
-    gear_all = union([g for _, _, g in DEV]) + dongle_all; fixed = union([m for k, m in parts.items() if ITEMS[k]["group"] == "tray"])
+    gear_all = union([g for _, _, g in DEV]); fixed = union([m for k, m in parts.items() if ITEMS[k]["group"] == "tray"])
     sweep, lid_y = {s: {} for s in HANDLES}, []
     for deg in (4.0, 12.0, 30.0, 45.0, 60.0, 75.0, 90.0, 110.0, 135.0, 160.0, round(open_deg, 1)):
         p2, _ = posed("swing", deg)
@@ -967,7 +876,7 @@ def main():
         geo = stand_geo(tilt)
         hard = union([m for k, m in parts_s.items() if not k.startswith("shoe")]); shoes = union([m for k, m in parts_s.items() if k.startswith("shoe")])
         base, screen = macbook(tilt, True); shut = macbook(tilt, False)[0]
-        pp, _ = pressed(pairs(parts_s)); geo["parts_pairs_over_zero_mm3"] = pp          # the foot bar lies tangent in its notch: slivers under 0.1 mm3
+        pp = pairs(parts_s); geo["parts_pairs_over_zero_mm3"] = pp          # the foot bar lies tangent in its notch: slivers under 0.1 mm3
         stay = union([g for _, k, g in DEV if k in STAYS])
         geo["ballast_left_in_vs_stand_mm3"] = round(kit.clash(stay, union([m for k, m in parts_s.items() if not k.startswith("nest")])), 2)
         for state, hd in HANDLES.items():
@@ -977,12 +886,12 @@ def main():
                                       "handle_vs_case_pairs_over_zero_mm3": pairs(hm(hd), parts_s), "hardware": hardware_check(parts_s, hw_s, hd)}
             g2 = geo["handle_" + state]
             assert g2["macbook_closed_vs_stand_mm3"] < 0.01 and g2["macbook_open_vs_stand_and_shoes_mm3"] < 0.01 and worst(g2["handle_vs_case_pairs_over_zero_mm3"]) < 0.01 and max(g2["hardware"].values()) < 0.01
-        geo["macbook_underside_above_crest_mm"] = round(float(base.bounding_box()[2] - (H + PAD)), 1)
+        geo["macbook_underside_above_handle_mm"] = round(float(base.bounding_box()[2] - (H + PAD)), 1)
         assert worst(pp) < 0.1 and geo["ballast_left_in_vs_stand_mm3"] < 0.01, pp
         stand_facts.append(geo)
-        print("(e) stand %2.0f deg: rear edge %.0f, hinge line %.0f mm; MacBook closed/open clash, handle stowed %.2f/%.2f, out %.2f/%.2f; parts worst %.2f %s; ballast clash %.2f; laptop clears the crest by %.1f mm" % (
+        print("(e) stand %2.0f deg: rear edge %.0f, hinge line %.0f mm; MacBook closed/open clash, handle stowed %.2f/%.2f, out %.2f/%.2f; parts worst %.2f %s; ballast clash %.2f; laptop clears the handle by %.1f mm" % (
             tilt, geo["rear_edge_lift_mm"], geo["hinge_line_height_mm"], geo["handle_stowed"]["macbook_closed_vs_stand_mm3"], geo["handle_stowed"]["macbook_open_vs_stand_and_shoes_mm3"],
-            geo["handle_out"]["macbook_closed_vs_stand_mm3"], geo["handle_out"]["macbook_open_vs_stand_and_shoes_mm3"], worst(pp), pp, geo["ballast_left_in_vs_stand_mm3"], geo["macbook_underside_above_crest_mm"]))
+            geo["handle_out"]["macbook_closed_vs_stand_mm3"], geo["handle_out"]["macbook_open_vs_stand_and_shoes_mm3"], worst(pp), pp, geo["ballast_left_in_vs_stand_mm3"], geo["macbook_underside_above_handle_mm"]))
 
     # --- Where the weight is: hanging from the grip ------------------------------------------------------------
     centre = lambda m: kit.to_mesh(m).center_mass
@@ -1067,25 +976,16 @@ def main():
     assert min(land_depth.values()) >= M.HOST_WALL - 0.05 and root_skin >= 2.0
 
     # --- The second pass: what each feature is, what it costs ---------------------------------------------------
-    # 1. the honeycomb panel as a beam from the front hinge to the fold, the laptop's weight spread along it
+    # 1. the laptop panel as a beam from the front hinge to the fold, the laptop's weight spread along it (the honeycomb is gone: solid plate)
     E_PETG, SANDWICH, t3 = 2000.0, 0.92, LID ** 3 / 12                    # MPa, assumed; a sliced 4.2 mm plate (1.2 skins, 20 % infill) against a solid one
-    side = (HEX["af"] + HEX["wall"]) / np.sqrt(3)
-    k_hex = min(1.0, 2.3 * (HEX["wall"] / side) ** 3)                      # in-plane modulus of a regular honeycomb over the solid's (Gibson and Ashby; thin-wall formula)
-    panel2d = R2(FRONT_X + PLATE_GAP, MID_X - PLATE_GAP, 0, WIDTH) - HEX_RELIEF
-    tiles = HEX_CELLS.offset(HEX["wall"] / 2, JoinType.Miter, 2.0)
+    relief2d = CrossSection.batch_boolean([footprint(k, 0.6 - (GRIP if k == "charger" else 0.0)).translate(POCKETS[k]["c"]) for k in ("charger", "coil_c")], OpType.Add)
+    panel2d = R2(FRONT_X + PLATE_GAP, MID_X - PLATE_GAP, 0, WIDTH) - relief2d
     xs = np.linspace(FRONT_X, MID_X, 189); q = kit.DEVICES["macbook"]["grams"] * 9.81e-3 * np.cos(np.radians(TILT)) / L1
-    def sag(after):
-        d = 0.0
-        for x in xs:
-            strip = R2(x - 0.5, x + 0.5, -1, WIDTH + 1)
-            w_all, w_hex = (panel2d ^ strip).area(), (tiles ^ strip).area()
-            ei = E_PETG * t3 * ((w_all - w_hex) + k_hex * w_hex if after else SANDWICH * w_all) if w_all > 1 else 1e12      # the knuckle zones are taken as stiff
-            u = x - FRONT_X; d += (q * u * (L1 - u) / 2) * (u / 2 if u < L1 / 2 else (L1 - u) / 2) / ei * (xs[1] - xs[0])
-        return float(d)
-    sag0, sag1 = sag(False), sag(True)
-    lap = R2(FRONT_X + S0, LENGTH, -1, WIDTH + 1)                          # what the laptop covers of the panel
-    lf = [f for f in facts_parts if f["part"].startswith("lid-front")]
-    lf_cm3, lf_min = sum(f["volume_cm3"] for f in lf) if "volume_cm3" in lf[0] else sum(PRINT[f["part"]]["m"].volume() / 1000 for f in lf), sum(f["print_minutes_estimated_each"] for f in lf)
+    sag0 = 0.0
+    for x in xs:
+        w_all = (panel2d ^ R2(x - 0.5, x + 0.5, -1, WIDTH + 1)).area()
+        u = x - FRONT_X; ei = E_PETG * t3 * SANDWICH * w_all if w_all > 1 else 1e12                      # the knuckle zones are taken as stiff
+        sag0 += (q * u * (L1 - u) / 2) * (u / 2 if u < L1 / 2 else (L1 - u) / 2) / ei * (xs[1] - xs[0])
     # 2. standing on the skids on its y = 0 edge
     up = lambda zlo, zhi, y0: float(np.degrees(np.arctan2(min(com_all[2] - zlo, zhi - com_all[2]), com_all[1] + y0)))
     stand_edge = {"through_thickness_deg": round(up(EDGE, Z_LID - 0.2, SKID["proud"]), 1), "through_thickness_before_on_the_bare_edge_deg": round(up(EDGE, H - EDGE, 0.0), 1),
@@ -1096,17 +996,9 @@ def main():
     t44c = tip["charger"]["44"]["sideways_over_handle_edge_with_2N_cable_pull_N"]
     second = {
         "design_rule": "nothing is read through plastic or by colour: every mark is relief 0.6 mm deep in strokes of 1.2 mm or more; no magnets, no latch indicator",
-        "before": BEFORE,
-        "1_honeycomb_panel": {"status": "done, with a cost in stiffness", "cell_across_flats_mm": HEX["af"], "wall_mm": HEX["wall"], "cells": int(round(HEX_CELLS.area() / (np.sqrt(3) / 2 * HEX["af"] ** 2))),
-            "open_area_cm2": round(HEX_CELLS.area() / 100, 1), "open_area_under_the_laptop_cm2": round((HEX_CELLS ^ lap).area() / 100, 1),
-            "stays_solid": "edges %g mm, hinge root and fold %g mm, the spine band with the seam screws, a spar %g mm wide under each outer row of pads, tooth windows with cheeks and pivots, pad seats, the lid over the tracker" % (HEX["edge"], HEX["root"], HEX["spar"]),
-            "stays_skinned": "the 1 mm skin over the charger and over the tall coil stack (keyboard cables and IEMs): 1 mm cannot be a rib",
-            "open_over": "both USB-C coils, the player, the mains cord, the keyboard legs; a 6 mm cell passes neither a USB-C plug (8.25 mm) nor an IEM shell",
-            "midspan_sag_under_laptop_mm": {"before": round(sag0, 2), "after": round(sag1, 2)},
-            "method": "simply supported beam, hinge to fold (%.0f mm), 1.55 kg x cos %g deg spread evenly, E = %g MPa (assumed); section from the plan every millimetre: solid frame at full section, honeycomb field at %.3f of solid (Gibson-Ashby in-plane modulus, wall/side %.2f), 1 mm skins ignored; before = sliced plate at %.2f of solid. Not tested; PETG also creeps under a warm laptop" % (L1, TILT, E_PETG, k_hex, HEX["wall"] / side, SANDWICH),
-            "volume_cm3": {"before": BEFORE["lid_front_cm3"], "after": round(lf_cm3, 1)}, "print_minutes": {"before": BEFORE["lid_front_minutes"], "after": round(lf_min)},
-            "hinge_root": "%.1f mm over the coil stack, full %.1f mm elsewhere: the stack stands %.1f mm above the lid's underside within %.1f mm of the hinge, so full section there needs the pocket moved back" % (root_skin, LID, top_z("coil_c") - Z_LID, ROOT),
-            "costs": "stiffness (sag above); the lid no longer seals over five pockets, so grit and rain get in; the laptop's own intakes are on its sides, so the gain is a cooler underside, not more intake"},
+        "1_laptop_panel": {"status": "honeycomb removed on the owner's word: the panel is the solid plate again, sealed over every pocket", "midspan_sag_under_laptop_mm": round(float(sag0), 2),
+            "method": "simply supported beam, hinge to fold (%.0f mm), 1.55 kg x cos %g deg spread evenly, E = %g MPa (assumed), sliced plate at %.2f of solid, the 1 mm skins over the charger and the coil stack ignored. Not tested" % (L1, TILT, E_PETG, SANDWICH),
+            "hinge_root": "%.1f mm over the coil stack (stepped relief), full %.1f mm elsewhere" % (root_skin, LID)},
         "2_skids": {"status": "done", "proud_mm": SKID["proud"], "closed_height_mm": {"before": HEIGHT, "after": ACROSS, "limit": HEIGHT_MAX}, "at_x_mm": [[x, x + SKID["w"]] for x in SKID["x"]],
             "capture": "each slides down over two PETG dovetail rails in a 0.6 mm recess of the wall with the lid open; the closed lid sits on its foot. No glue. In stand mode the rear one is held by fit alone.",
             "standing_on_edge_tip_angle": stand_edge, "thumb_notch": "there is no thumb notch on the y = 0 wall in this build; the skids stand clear of the fold and rack cuts (x 187 to 258), asserted",
@@ -1115,11 +1007,8 @@ def main():
             "buttons": "TPU side wall opened %g mm and the PETG dam cut down to %g mm beside it; the trench to the charger is %.1f mm wide, so the buttons are pressed with a fingertip's edge or a nail, not a thumb" % (FIIO_USE["buttons"], FIIO_USE["dam_z"], CH_Y0 - (POCKETS["fiio"]["c"][1] + FY / 2)),
             "capture": "re-run: see clash_mm3.items_free_to_move_1.5mm", "to_measure": ["jack and USB-C centres from the player's corner and their height above its back", "first and last button along the long edge", "which face of the charger carries its USB ports"],
             "costs": "one of the player's two hold-down nails; 56 mm of the dam (the charger still bears on %.0f mm of it at each end)" % ((CHX + TW - FIIO_USE["buttons"]) / 2)},
-        "4_tracker_and_cards": {"status": "done; four card slots, not three", "tracker": dict(TRACKER, pocket="stands on edge in a TPU slot in bay c under solid lid with a boss over it; lift the lid and pinch it out, no tool",
-            radio="PETG and TPU pass Bluetooth and UWB; the nearest steel is the cassette's M3 bolts about %.0f mm away - a small unknown, test it" % (FACE_Y - POCKETS["tracker"]["c"][1])),
-            "cards": {"slots": 2 * TILL_KIND.count("a"), "where": "two in each USB-A park, in the tills either side of the handle: reached from the top of the bag", "slot_mm": [CARD["slot"], CARD["size"][1] + 2 * CARD["grip"]],
-                      "card_stands_proud_mm": round(CARD["size"][0] - USB["a"]["plug"][2], 2), "grip": "on the card's 11 mm edges (0.2 mm squeeze each side): a 1 mm slot will not print in Bowden TPU"},
-            "costs": "no PETG touched; the spare pocket is now the tracker's"},
+        "4_tracker": {"status": "done; the card slots went with the shoulders", "tracker": dict(TRACKER, pocket="stands on edge in a TPU slot in bay c under solid lid with a bar over it; lift the lid and pinch it out, no tool",
+            radio="PETG and TPU pass Bluetooth and UWB; the nearest steel is the cassette's M3 bolts about %.0f mm away - a small unknown, test it" % (FACE_Y - POCKETS["tracker"]["c"][1]))},
         "5_cable_guide": {"status": "done with a compromise: two clips, across the top of the strut, not down it", "clips": "two TPU clips pressed into T slots inside the back panel at (x, y) %s; closed, they hang in the free corners of the trackball bay" % (list(CABLE["at"]),),
             "keeper": "at the gate the charger's TPU end wall is left standing 16 mm wide with a keyhole at z = 14.5: a relief in nest a, no new part",
             "why": "below those corners the panel lies 1 to 2 mm above the keyboard and the trackball when closed: no room for a clip, and clips on the outside face would stand out of the 43 mm",
@@ -1128,16 +1017,15 @@ def main():
             "numerals": "seven-bar figures %g x %g mm with 1.2 mm bars: the bold typeface only reaches a 1.2 mm stroke at 7 mm, wider than a spine flange" % ANGLE_DIGIT, "costs": "the fifth spine screw moved from x = 242 to 247 to clear the 40"},
         "7_if_found_plate": {"status": "done; blank until OWNER_LINE_1 and OWNER_LINE_2 are set", "lines": [OWNER_LINE_1, OWNER_LINE_2], "plate_mm": [FOUND["x"][1] - FOUND["x"][0], FOUND["y"][1] - FOUND["y"][0], FOUND["deep"]],
             "where": "inside the back panel over the keyboard, on the left half", "letters": "DejaVu Sans Bold, %g mm high, standing in the recess flush with the face, mirrored so they read from inside" % FOUND["cap"]},
-        "8_phone_slot": {"status": "not done: no room", "why": "the laptop is %.1f mm wide on a %.1f mm case: it overhangs the crest by %.1f mm and passes %.1f mm above it, so nothing can stand on the crest beside it; behind the fold the crest is behind the screen, and the rear shoulder is %.1f mm long with two tills in it against the 80 mm asked" % (
-            kit.size("macbook")[0], ACROSS, lap_over - (HEIGHT - WIDTH), min(g["macbook_underside_above_crest_mm"] for g in stand_facts), LENGTH - HANDLE_X - M.CAS_X - 0.5),
-            "would_take": "giving up the two rear tills for a slot behind the screen, or a separate clip-on part"},
+        "8_phone_slot": {"status": "not done: no room", "why": "the laptop is %.1f mm wide on a %.1f mm case: it overhangs the handle edge by %.1f mm and passes %.1f mm above the cassette, so nothing can stand there beside it; behind the fold that edge is behind the screen" % (
+            kit.size("macbook")[0], ACROSS, lap_over - (HEIGHT - WIDTH), min(g["macbook_underside_above_handle_mm"] for g in stand_facts))},
         "9_nest_tags": {"status": "done; nest b by stencil", "version": NEST_VERSION, "how": "A, C, D: letter and number raised 0.6 mm on a floor tab in a free corner; B: cut through the keyboard pocket's wall as a stencil, because that pocket fills its bay"}}
     # --- The print ledger: one row per plate --------------------------------------------------------------------
     rows = [("tray front left", ["tray-fl"], "medium", "largest PETG job; 190 x 155 footprint, 42 mm walls, no enclosure: corners may lift - brim, glue stick, draught shield"),
             ("tray rear left", ["tray-rl"], "medium", "as above; carries the rear skid rails on its outer wall"),
-            ("tray front right", ["tray-fr"], "high", "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the crest, tills and nut traps: lay it square, brim on the y sides only, check the first layer at both ends"),
-            ("tray rear right", ["tray-rr"], "medium", "till roofs bridge 14 mm, nut-trap roofs 2.6 mm"),
-            ("laptop panel left", ["lid-front-l"], "medium", "honeycomb: the first layer is a net of loops - slow first layer (15 mm/s), no elephant-foot compensation needed inside the cells; stringing shows in the cells, dry the PETG"),
+            ("tray front right", ["tray-fr"], "high", "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the land, nut traps and a ramp: lay it square, brim on the y sides only, check the first layer at both ends"),
+            ("tray rear right", ["tray-rr"], "medium", "nut-trap roofs bridge 2.6 mm; the ramp is an upright tube with 1.8 mm walls"),
+            ("laptop panel left", ["lid-front-l"], "medium", "flat plate, outside face down: a large first layer that shows - level bed, glue stick; thin 1 mm skin over the charger"),
             ("laptop panel right", ["lid-front-r"], "medium", "as above"),
             ("back panel left", ["lid-back-l"], "low", "flat plate, 8.7 mm tall; the owner's lines are islands in a 0.6 mm recess on the top face"),
             ("back panel right", ["lid-back-r"], "low", "flat plate; two T slots open upward"),
@@ -1146,8 +1034,8 @@ def main():
             ("nest a", ["nest-a"], "high", "Bowden TPU, 179 x 147, walls 1.2 mm up to 33 mm tall (held by tie bars and corners): no retraction, 20 mm/s, dry filament"),
             ("nest b", ["nest-b"], "medium", "one loop round the keyboard, 37 mm tall at the corners"), ("nest c", ["nest-c"], "high", "as nest a, 194 x 82"), ("nest d", ["nest-d"], "low", "low walls"),
             ("interleaf sheet", ["sheet"], "low", "0.6 mm perforated sheet: two layers, will string in the holes"),
-            ("TPU smalls 1: runners, clips, pads, shoes, soles, skids, cable clips", [k for k in PRINT if PRINT[k]["mat"] == TPU and k.split("-")[0] in ("runner", "clip", "pad", "shoe", "skid", "cable")] + ["handle-sole"], "medium", "many islands: print in two or three sittings by kind to keep travel short; the 194 mm runner lies along x"),
-            ("TPU smalls 2: dongle parks, handle skin", ["park-a", "park-c", "handle-skin"], "medium", "parks are loops and sleeves 1.2 mm thick, 8 to 13 mm tall; the skin is a long thin shell")]
+            ("TPU smalls: runners, clips, pads, shoes, soles, skids, cable clips, handle skin", [k for k in PRINT if PRINT[k]["mat"] == TPU and k.split("-")[0] in ("runner", "clip", "pad", "shoe", "skid", "cable")] + ["handle-sole", "handle-skin"], "medium", "many islands: print in two or three sittings by kind to keep travel short; the 194 mm runner lies along x; the skin is a long thin shell")
+            ]
     by = {f["part"]: f for f in facts_parts}; ledger_rows = []
     for name, labels, risk, why in rows:
         mat = PRINT[labels[0]]["mat"]
@@ -1164,10 +1052,9 @@ def main():
               "riskiest": ["tray front right: 204.8 mm on the 210 mm bed - de-risked by keeping it under the limit with 5 mm spare, floor-down with no supports, 45 degree haunches under every roof, and by cutting its land as coupon 8 first",
                            "nests a and c in Bowden TPU - de-risked by whole-loop 1.2 mm walls, tie bars on the floor, nothing needing retraction inside a wall, and coupon 5 (two pockets) before the full nests",
                            "handle shells: 208 mm on the 210 mm bed with the detent and pivot geometry - de-risked by coupon 8, which is the handle's first print with every spring strength"],
-              "rules_checked": {"supports": "none on any part", "longest_bridge_mm": TILL["w"] - 2 * TILL["haunch"], "thinnest_wall_mm": 1.2, "relief": "0.6 mm deep, strokes 1.2 mm or more (asserted per glyph)",
+              "rules_checked": {"supports": "none on any part", "longest_bridge_mm": 12.0, "longest_bridge_is": "the 12 mm access channel of a lid seam screw, teardrop roofed", "thinnest_wall_mm": 1.2, "relief": "0.6 mm deep, strokes 1.2 mm or more (asserted per glyph)",
                                 "least_moving_clearance_mm": LID_GAP, "press_fits": "TPU into PETG, line to line or 0.25 mm beads"}}
-    print("second pass: honeycomb %d cells, %.0f cm2 open (%.0f under the laptop); sag %.2f -> %.2f mm; panel %.1f -> %.1f cm3, %d -> %d min" % (
-        second["1_honeycomb_panel"]["cells"], HEX_CELLS.area() / 100, (HEX_CELLS ^ lap).area() / 100, sag0, sag1, BEFORE["lid_front_cm3"], lf_cm3, BEFORE["lid_front_minutes"], lf_min))
+    print("second pass: laptop panel solid again, sag %.2f mm" % sag0)
     print("             standing on the skids: %s; closed %g x %.1f x %g; 2 N cable pull at 44 deg: %s" % (stand_edge, LENGTH, ACROSS, CLOSED[2], t44c))
     print("print ledger: %d plates (%d before the second pass), %d designs, %d pieces; PETG %.1f h %d g, TPU %.1f h %d g; ceiling %s -> %s" % (
         len(rows), BEFORE["plates"], len(PRINT), ledger["pieces"]["after"], tot(PETG, "hours"), tot(PETG, "grams"), tot(TPU, "hours"), tot(TPU, "grams"), CEILING, ledger["within_ceiling"]))
@@ -1205,10 +1092,9 @@ def main():
                         "nut_traps": {"bottom_entered_x_mm": [HANDLE_X + x for x, z in zip(M.BOLT_X, M.BOLT_Z) if z < M.ZM], "top_entered_under_the_lid_x_mm": [HANDLE_X + x for x, z in zip(M.BOLT_X, M.BOLT_Z) if z > M.ZM]},
                         "solid_PETG_behind_face_at_each_bolt_mm": land_depth, "land_mm": {"deep": M.HOST_WALL, "from_x": LAND_X0, "to_x": LAND_X1, "ordinary_wall_from_there_to_x": HANDLE_X + M.CAS_X},
                         "splice": splice, "flat_on_table_slides_at_N": {"tpu_mu_0.6": round(0.6 * w_carry, 1), "bare_petg": round(MU_PETG * w_carry, 1)}},
-             "crest": {"shoulders_mm": [round(HANDLE_X - M.CAS_X - 0.5, 1), round(LENGTH - HANDLE_X - M.CAS_X - 0.5, 1)], "tills": {"count": len(TILL_X), "inside_mm": [TILL["w"], round(M.BAND - TILL["floor"], 1), round(H - 2 * TILL["skin"], 1)],
-                       "roof_bridge_mm": TILL["w"] - 2 * TILL["haunch"]}, "parks": {"layout_front_to_rear": list(TILL_KIND), "a": "2 x USB-A plug %s" % (list(USB["a"]["plug"]),), "c": "2 x USB-C plug %s" % (list(USB["c"]["plug"]),),
-                       "room_for_a_dongle_body_above_its_plug_mm": {k: round(M.BAND - TILL["floor"] - PARK_FLOOR - v["plug"][2], 1) for k, v in USB.items()}},
-                       "unverified": "plug sizes typed from memory of the USB standard; dongle bodies are placeholders"},
+             "cassette_ends": {"finish": "a hollow 45 degree ramp on the tray at each end, %g mm walls, %.1f mm long, full height" % (RAMP["wall"], M.BAND + 0.6), "front_x_mm": [round(HANDLE_X - M.CAS_X - RAMP["gap"] - M.BAND - 0.6, 1), HANDLE_X - M.CAS_X - RAMP["gap"]],
+                               "rear_x_mm": [HANDLE_X + M.CAS_X + RAMP["gap"], round(HANDLE_X + M.CAS_X + RAMP["gap"] + M.BAND + 0.6, 1)], "cassette_stands_proud_mm": M.BAND,
+                               "worse_without_shoulders": "the cassette's long face and its grip are no longer flanked: a knock on the up edge lands on the shells; the up edge outside the land is the ordinary %g mm wall again" % WALL},
              "second_pass": second, "print_ledger": ledger, "assembly_order": ASSEMBLY,
              "clash_mm3": clash,
              "pockets": {k: {"holds": p["holds"], "bay": p["bay"], "centre": [round(p["c"][0], 1), round(p["c"][1], 1)], "top_z": round(float(top_z(k)), 1),
@@ -1237,7 +1123,7 @@ def main():
                     out.append((mesh, *LOOK[look]))
             return out
 
-        def groups(parts, hw=(), hd=STOWED, gear=(), mac=(), clip_box=None, dongles=True):
+        def groups(parts, hw=(), hd=STOWED, gear=(), mac=(), clip_box=None):
             cut = (lambda m: m ^ clip_box) if clip_box is not None else (lambda m: m)
             g = {look: [] for look in LOOK}
             for k, m in parts.items():
@@ -1245,7 +1131,7 @@ def main():
             g[STEEL] += [cut(m) for _, m, _ in hw]
             for k, v in (hd or {}).items():
                 g[H_LOOK.get(k, v["mat"])].append(cut(v["m"]))
-            g["device"] += [cut(m) for n, _, m in gear if n != "ball"] + ([cut(dongle_all), cut(CARDS)] if dongles else [])
+            g["device"] += [cut(m) for n, _, m in gear if n != "ball"]
             g["ball"] += [cut(m) for n, _, m in gear if n == "ball"]
             g["mac"] += list(mac)
             return g
@@ -1257,21 +1143,21 @@ def main():
         for tilt in TILTS:
             p, h = posed("stand", tilt)
             keep = p if tilt == TILT else {k: m for k, m in p.items() if k.startswith("lid")}
-            g = groups(keep, h if tilt == TILT else [], STOWED if tilt == TILT else None, dongles=tilt == TILT)
+            g = groups(keep, h if tilt == TILT else [], STOWED if tilt == TILT else None)
             for k in g:
                 racks[k] += g[k]
         racks["mac"] = macbook(TILT, True)
         # close-up: the T of the spine and the right cross seam (nests lifted out), and one tooth up, one down, on a piece of panel
         tray_only = {k: m for k, m in pc.items() if k.startswith("tray")}
-        seam = groups(tray_only, [h for h in hc if h[2] in ("spine", "cross seam")], None, clip_box=box(150, 262, 126, 244, -1, SCREW_Z), dongles=False)          # sectioned on the screw axes
+        seam = groups(tray_only, [h for h in hc if h[2] in ("spine", "cross seam")], None, clip_box=box(150, 262, 126, 244, -1, SCREW_Z))          # sectioned on the screw axes
         near = box(-5, 60, TOOTH_Y[0] - 40, TOOTH_Y[0] + 40, 20, 80)
         up = {k: m for k, m in posed("stand", 0.0)[0].items() if k in ("lid-front-l", "tooth-1", "shoe-1", "pad-1")}
         dn = {k: m for k, m in pc.items() if k in ("lid-front-l", "tooth-1", "shoe-1", "pad-1")}
         pv = [h for h in posed("stand", 0.0)[1] if h[2] == "tooth pivot"]
         closeup = scene(seam, move=T.translation_matrix([-150, -126, 0]))
-        closeup += scene(groups(up, pv, None, clip_box=near, dongles=False), move=T.translation_matrix([125, -TOOTH_Y[0] + 40, -20]))
-        closeup += scene(groups(dn, pv, None, clip_box=near, dongles=False), move=T.translation_matrix([200, -TOOTH_Y[0] + 40, -20]))
-        # the handle's story: out with four fingers in it; hanging on a plumb line; the crest opened; a dongle park
+        closeup += scene(groups(up, pv, None, clip_box=near), move=T.translation_matrix([125, -TOOTH_Y[0] + 40, -20]))
+        closeup += scene(groups(dn, pv, None, clip_box=near), move=T.translation_matrix([200, -TOOTH_Y[0] + 40, -20]))
+        # the handle's story: out with four fingers in it; hanging on a plumb line; the land opened
         hand = box(-44, 44, M.SILL + 3.0, M.SILL + 25.0, M.ZM - 30, M.ZM + 30).translate(PLACE)
         out_g = groups(pc, [], OUT); out_g["hand"] = [hand ^ box(-1, 400, 0, 400, -FOOT, 99)]
         hung = T.translation_matrix([0, 0, 60]) @ T.rotation_matrix(np.radians(hang_deg), [0, 1, 0], [HANDLE_X, 0, GRIP_Y]) @ T.rotation_matrix(np.pi / 2, [1, 0, 0])
@@ -1281,24 +1167,19 @@ def main():
         cutb = box(LAND_X0 - 24, HANDLE_X + M.CAS_X + 24, LAND_Y - 12, HEIGHT + 1, -1, H + 1) - box(HANDLE_X, HANDLE_X + 80, FACE_Y - 3.6, 400, -1, 99)      # right of the middle the land is cut through its nut traps
         lift = [0, 14, 62]; in_host = box(-200, 200, -20, -2.35, -5, 50).translate(PLACE)
         land_g = {PETG: [pc["tray-fr"] ^ cutb] + [v["m"].translate(lift) for k, v in STOWED.items() if v["mat"] == PETG and k not in H_LOOK], "dark": [pc["tray-rr"] ^ cutb],
-                  TPU: [v["m"].translate(lift) for v in STOWED.values() if v["mat"] == TPU] + [pc[k] ^ cutb for k in pc if k.startswith("park")],
+                  TPU: [v["m"].translate(lift) for v in STOWED.values() if v["mat"] == TPU],
                   STEEL: [STOWED["bolts"]["m"] ^ in_host, (STOWED["bolts"]["m"] - in_host).translate(lift)] + [v["m"].translate(lift) for k, v in STOWED.items() if v["mat"] == STEEL and k != "bolts"]}
-        fl = box(HANDLE_X + M.CAS_X - 30, LENGTH + 1, LAND_Y - 12, HEIGHT + 60, -1, H + 1)
-        park_g = {PETG: [pc["tray-rr"] ^ fl, pc["lid-back-r"] ^ fl] + [v["m"] ^ fl for v in STOWED.values() if v["mat"] == PETG],
-                  TPU: [pc["park-3"], pc["park-4"].translate([0, 34, 0]), pc["clip-2"] ^ fl] + [v["m"] ^ fl for v in STOWED.values() if v["mat"] == TPU],
-                  "device": [dongle(2, 0), dongle(2, 1), dongle(3, 0).translate([0, 50, 0]), dongle(3, 1).translate([0, 50, 0])], STEEL: [v["m"] ^ fl for v in STOWED.values() if v["mat"] == STEEL]}
         # the second pass: the panel from below, the case on its skids, the player in use, the crest's small things, the cable's way down
         ball = lambda pt, r=1.9: Manifold.sphere(r, 16).translate(list(pt))
         wire = lambda pts, r=1.9: union([Manifold.batch_hull([ball(a, r), ball(b, r)]) for a, b in zip(pts[:-1], pts[1:])])
-        hexp = {k: m for k, m in pc.items() if k.startswith(("lid-front", "pad", "tooth", "shoe"))}
         fxc, fyc = POCKETS["fiio"]["c"]; zf = base_z("fiio") + kit.size("fiio")[2] / 2
         use_box = box(-1, XL1 + 1, -3, SP0 + 2, -1, H + 1)
-        in_use = groups({k: m for k, m in pc.items() if k in ("tray-fl", "tray-rl", "nest-a", "skid-1")}, [], None, [d for d in DEV if d[1] in ("fiio", "charger")], clip_box=use_box, dongles=False)
+        in_use = groups({k: m for k, m in pc.items() if k in ("tray-fl", "tray-rl", "nest-a", "skid-1")}, [], None, [d for d in DEV if d[1] in ("fiio", "charger")], clip_box=use_box)
         in_use["dark"] = [cylx(3.2, X2 - 15, X2 - 0.4).translate([0, fyc - 9, zf]), box(X2 - 13, X2 - 0.4, fyc + 4, fyc + 14, zf - 3, zf + 3),
                           wire([(X2 - 15, fyc - 9, zf), (52, 20, 8), (30, 30, 6), (22, 50, 5), (30, 64, 5)], 1.3),
                           wire([(X2 - 13, fyc + 9, zf), (60, 48, 9), (62, 62, 16), (70, 84, 22), (X2 - 0.5, 92, 22)])]
         crest_box = box(-1, MID_X + 4, 196, HEIGHT + 30, -1, H + 1)
-        crest_g = groups({k: m for k, m in pc.items() if k.startswith(("tray", "park", "nest-c"))}, [], STOWED, [d for d in DEV if d[1] in ("tracker", "legs", "coil_b")], clip_box=crest_box)
+        crest_g = groups({k: m for k, m in pc.items() if k.startswith(("tray", "nest-c"))}, [], STOWED, [d for d in DEV if d[1] in ("tracker", "legs", "coil_b")], clip_box=crest_box)
         mvs = mover("stand", TILT); pt = lambda f, q: (lambda b: [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2])(f(ball(q, 0.5)).bounding_box())
         port = pt(mvs["front"], (FRONT_X + S0 + MAC_Y - 14, WIDTH / 2 + kit.size("macbook")[0] / 2, H + PAD + 5))
         zc = Z_LID - CABLE["flange"][1] - CABLE["wall"] - CABLE["bore"] / 2
@@ -1317,25 +1198,23 @@ def main():
                 layout[pr["mat"]].append(pr["m"].translate([x - b[0], y - b[4], 0])); x += b[3] - b[0] + 12; rowh = max(rowh, b[4] - b[1])
         g40 = stand_facts[TILTS.index(TILT)]
         render.sheet(os.path.join(HERE, NAME + ".png"),
-                     "Compasso, round three: hinge line %.0f mm up at %.0f deg, %g x %.1f x %g closed" % (g40["hinge_line_height_mm"], TILT, LENGTH, ACROSS, CLOSED[2]),
-                     [("Closed, up edge toward you: the grip lies inlaid in the crest", scene(groups(pc)), 68, 22),
+                     "Compasso, round three: %g x %.1f x %g closed" % (LENGTH, ACROSS, CLOSED[2]),
+                     [("Closed, up edge toward you: handle stowed, a ramp at each end", scene(groups(pc)), 68, 22),
                       ("Handle out, four fingers in it (block 88 x 22)", scene(out_g), 68, 22),
-                      ("Hanging from the grip: plumb line and centre of mass, %.1f deg off level" % abs(hang_deg), scene(hang_g, move=hung), -90, 4),
+                      ("The edge it rides on: two TPU skids on dovetail rails", scene(groups(pc)), -108, 14),
+                      ("Underside: TPU runners, clips, and the handle's four soles", scene(groups(pc), lift=0.0, move=flip), -60, 40),
                       ("Open and packed, from above", scene(groups(po, ho, STOWED, DEV)), -90, 89.9),
                       ("Open and packed", scene(groups(po, ho, STOWED, DEV)), -55, 38),
+                      ("Hanging from the grip: %.1f deg off level" % abs(hang_deg), scene(hang_g, move=hung), -90, 4),
+                      ("Handle lifted off: keys, bores, nuts in their traps", scene(land_g), 80, 24),
                       ("Stand with the MacBook Pro 14, from the user's side", scene(groups(ps, hs, STOWED, stays, macbook(TILT, True))), -152, 18),
                       ("Stand from the side: rack at %s deg" % "/".join("%d" % t for t in TILTS), scene(racks), -90, 0),
-                      ("Stand from behind: charger, cord and spare cables stay in", scene(groups(ps, hs, STOWED, stays, macbook(TILT, True))), 35, 30),
-                      ("M3 seams cut open on the screw axes; the tooth, up and stowed", closeup, -70, 50),
-                      ("Handle lifted off: keys, bores, nuts in their traps; rear quadrant dark", scene(land_g), 80, 24),
-                      ("Rear shoulder of the crest: two tills, one TPU dongle park drawn out", scene(park_g), 100, 28),
-                      ("Underside: TPU runners, clips, and the handle's four soles", scene(groups(pc), lift=0.0, move=flip), -60, 40),
-                      ("Laptop panel from below: honeycomb in a solid frame", scene(groups(hexp, [h for h in hc if h[2] in ("lid seam", "tooth pivot") and h[1].bounding_box()[0] < MID_X], None, dongles=False), lift=0.0, move=flip), -60, 50),
-                      ("The edge it rides on: two TPU skids on dovetail rails", scene(groups(pc)), -108, 14),
-                      ("Player in use: jack and USB-C into the cable pocket, buttons by the cut dam", scene(in_use), -100, 62),
-                      ("Crest opened: tracker on edge, USB-C and USB-A parks, microSD beside the plugs", scene(crest_g), 108, 50),
-                      ("Cable (red) from the laptop: two clips under the strut, keeper at the gate", scene(guide), 62, 24),
-                      ("Printed parts, as they lie on the bed", scene(layout, lift=0.0), -75, 52)], columns=5, pixel=0.42)
+                      ("Stand from behind: charger, cord and cables stay in", scene(groups(ps, hs, STOWED, stays, macbook(TILT, True))), 35, 30),
+                      ("Cable (red): two clips under the strut, keeper at the gate", scene(guide), 62, 24),
+                      ("M3 seams cut open; the tooth, up and stowed", closeup, -70, 50),
+                      ("Player in use: plugs into the cable pocket, buttons by the cut dam", scene(in_use), -100, 62),
+                      ("Up edge opened: tracker on edge under the lid, land, front ramp", scene(crest_g), 108, 50),
+                      ("Printed parts, as they lie on the bed", scene(layout, lift=0.0), -75, 52)], columns=4, pixel=0.42)
     print("done")
 
 
