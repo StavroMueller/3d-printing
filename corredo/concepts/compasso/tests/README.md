@@ -75,3 +75,12 @@ re-arrange the plate or split it into objects, or the map no longer matches.
 Then test in this order, each against its paragraph in "What each one proves": 1, 2 (two minutes each, and they tell
 whether the printer's holes run tight before anything else is judged), 3, 4, 6, 9, 7, 5, and 8 last because it is
 the long one. Note each as pass, tight or loose, with which feature. Every miss names its parameter above.
+
+## Results
+
+The first one-plate PETG print ran out of filament above about 21 mm, so pieces taller than the handle shells
+(1a, 1b, 2a, 2b, 4c, 8g, 8h, 9a) are cut short and their coupons can only be tested in part until reprinted.
+
+| # | Coupon | Result | Notes |
+|---|---|---|---|
+| 3 | hinge | pass (owner, 2026-12-10) | no changes |
