@@ -1,17 +1,30 @@
 {
  "name": "Compasso",
- "round": 2,
+ "round": 3,
  "slug": "compasso",
  "closed_size_mm": [
   345.0,
-  245.0,
-  42.99999999999999
+  268.4,
+  43.0
  ],
  "bag_mm": [
   345.0,
   245.0,
   43.0
  ],
+ "envelope": {
+  "length_and_thickness_within_bag": true,
+  "height_mm": 268.4,
+  "height_limit_mm": 270.0,
+  "height_limit_rests_on": "the owner's statement that a taller case is fine the way the bag closes; the measured compartment is 254 mm tall, so the crest stands 14.4 mm above it",
+  "height_stack_mm": {
+   "skids": 1.8,
+   "lid and tray": 245.0,
+   "lid edge to cassette face": 0.4,
+   "handle band": 21.200000000000003
+  },
+  "bar_top_when_out_mm": 296.7
+ },
  "height_stack_mm": {
   "feet_proud": 0.3,
   "petg": 42.4,
@@ -23,80 +36,88 @@
    "material": "PETG",
    "extents": [
     190.2,
-    154.6,
+    155.2,
     42.4
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 28302,
-   "unsupported_overhang_mm2": 940,
-   "solid_cm3": 136.4,
-   "solid_grams": 173,
+   "unsupported_overhang_mm2": 944,
+   "solid_cm3": 133.8,
+   "solid_grams": 170,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges on the first layers",
-   "estimated_grams": 147.0
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 144.5,
+   "stl": "compasso-tray-fl.stl",
+   "print_minutes_estimated_each": 524
   },
   {
    "part": "tray-rl",
    "material": "PETG",
    "extents": [
     156.0,
-    154.6,
+    155.2,
     38.2
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 22216,
-   "unsupported_overhang_mm2": 1305,
-   "solid_cm3": 118.7,
-   "solid_grams": 151,
+   "unsupported_overhang_mm2": 1308,
+   "solid_cm3": 118.4,
+   "solid_grams": 150,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges on the first layers",
-   "estimated_grams": 128.3
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 127.5,
+   "stl": "compasso-tray-rl.stl",
+   "print_minutes_estimated_each": 444
   },
   {
    "part": "tray-fr",
    "material": "PETG",
    "extents": [
     204.8,
-    91.6,
+    113.2,
     42.4
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 16873,
-   "unsupported_overhang_mm2": 1375,
-   "solid_cm3": 115.2,
-   "solid_grams": 146,
+   "bed_contact_mm2": 18473,
+   "unsupported_overhang_mm2": 1963,
+   "solid_cm3": 162.2,
+   "solid_grams": 206,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges on the first layers",
-   "estimated_grams": 124.1
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 175.1,
+   "stl": "compasso-tray-fr.stl",
+   "print_minutes_estimated_each": 493
   },
   {
    "part": "tray-rr",
    "material": "PETG",
    "extents": [
     141.4,
-    91.6,
-    38.2
+    113.2,
+    42.4
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 10926,
-   "unsupported_overhang_mm2": 1249,
-   "solid_cm3": 84.1,
-   "solid_grams": 107,
+   "bed_contact_mm2": 12504,
+   "unsupported_overhang_mm2": 1807,
+   "solid_cm3": 123.6,
+   "solid_grams": 157,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges on the first layers",
-   "estimated_grams": 91.0
+   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the till roofs bridge 14 mm between 45 degree haunches and the nut traps 2.6 mm",
+   "estimated_grams": 133.4,
+   "stl": "compasso-tray-rr.stl",
+   "print_minutes_estimated_each": 373
   },
   {
    "part": "lid-front-l",
@@ -108,15 +129,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 28015,
-   "unsupported_overhang_mm2": 567,
-   "solid_cm3": 75.1,
-   "solid_grams": 95,
+   "bed_contact_mm2": 25614,
+   "unsupported_overhang_mm2": 572,
+   "solid_cm3": 65.1,
+   "solid_grams": 83,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
-   "estimated_grams": 66.5
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges; honeycomb cells are vertical holes",
+   "estimated_grams": 58.1,
+   "stl": "compasso-lid-front-l.stl",
+   "print_minutes_estimated_each": 259
   },
   {
    "part": "lid-front-r",
@@ -128,15 +151,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 16029,
-   "unsupported_overhang_mm2": 428,
-   "solid_cm3": 69.9,
-   "solid_grams": 89,
+   "bed_contact_mm2": 11009,
+   "unsupported_overhang_mm2": 417,
+   "solid_cm3": 48.4,
+   "solid_grams": 61,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
-   "estimated_grams": 62.3
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges; honeycomb cells are vertical holes",
+   "estimated_grams": 42.7,
+   "stl": "compasso-lid-front-r.stl",
+   "print_minutes_estimated_each": 192
   },
   {
    "part": "lid-back-l",
@@ -149,14 +174,16 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 22931,
-   "unsupported_overhang_mm2": 431,
-   "solid_cm3": 99.3,
-   "solid_grams": 126,
+   "unsupported_overhang_mm2": 436,
+   "solid_cm3": 97.3,
+   "solid_grams": 124,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
-   "estimated_grams": 88.2
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges; honeycomb cells are vertical holes",
+   "estimated_grams": 86.8,
+   "stl": "compasso-lid-back-l.stl",
+   "print_minutes_estimated_each": 274
   },
   {
    "part": "lid-back-r",
@@ -168,15 +195,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 13260,
-   "unsupported_overhang_mm2": 229,
-   "solid_cm3": 59.6,
-   "solid_grams": 76,
+   "bed_contact_mm2": 13408,
+   "unsupported_overhang_mm2": 215,
+   "solid_cm3": 59.4,
+   "solid_grams": 75,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
-   "estimated_grams": 53.2
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges; honeycomb cells are vertical holes",
+   "estimated_grams": 52.5,
+   "stl": "compasso-lid-back-r.stl",
+   "print_minutes_estimated_each": 166
   },
   {
    "part": "tooth",
@@ -196,7 +225,9 @@
    "bed_face": "side (profile on the bed)",
    "count": 2,
    "supports": "none",
-   "estimated_grams": 3.0
+   "estimated_grams": 3.0,
+   "stl": "compasso-tooth.stl",
+   "print_minutes_estimated_each": 7
   },
   {
    "part": "shoe",
@@ -217,6 +248,7 @@
    "count": 2,
    "supports": "none",
    "estimated_grams": 0.0,
+   "stl": "compasso-shoe.stl",
    "print_hours_at_1.8mm3s": 0.1
   },
   {
@@ -238,6 +270,7 @@
    "count": 6,
    "supports": "none",
    "estimated_grams": 0.0,
+   "stl": "compasso-pad.stl",
    "print_hours_at_1.8mm3s": 0.09
   },
   {
@@ -259,6 +292,7 @@
    "count": 2,
    "supports": "none",
    "estimated_grams": 4.0,
+   "stl": "compasso-clip.stl",
    "print_hours_at_1.8mm3s": 0.95
   },
   {
@@ -280,6 +314,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
+   "stl": "compasso-runner-front-l.stl",
    "print_hours_at_1.8mm3s": 0.12
   },
   {
@@ -301,6 +336,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
+   "stl": "compasso-runner-front-r.stl",
    "print_hours_at_1.8mm3s": 0.07
   },
   {
@@ -322,6 +358,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
+   "stl": "compasso-runner-spine-f.stl",
    "print_hours_at_1.8mm3s": 0.15
   },
   {
@@ -343,6 +380,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
+   "stl": "compasso-runner-spine-r.stl",
    "print_hours_at_1.8mm3s": 0.1
   },
   {
@@ -364,6 +402,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
+   "stl": "compasso-runner-cross-l.stl",
    "print_hours_at_1.8mm3s": 0.11
   },
   {
@@ -385,6 +424,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 0.0,
+   "stl": "compasso-runner-cross-r.stl",
    "print_hours_at_1.8mm3s": 0.06
   },
   {
@@ -406,6 +446,7 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
+   "stl": "compasso-runner-rear-l.stl",
    "print_hours_at_1.8mm3s": 0.11
   },
   {
@@ -427,28 +468,96 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 0.0,
+   "stl": "compasso-runner-rear-r.stl",
    "print_hours_at_1.8mm3s": 0.06
   },
   {
-   "part": "liner",
+   "part": "park-c",
    "material": "TPU",
    "extents": [
-    10.8,
-    5.4,
-    56.6
+    24.5,
+    37.6,
+    7.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 30,
+   "bed_contact_mm2": 877,
+   "unsupported_overhang_mm2": 10,
+   "solid_cm3": 2.5,
+   "solid_grams": 3,
+   "pieces": 1,
+   "bed_face": "its floor (slots open upward)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 3.0,
+   "stl": "compasso-park-c.stl",
+   "print_hours_at_1.8mm3s": 0.76
+  },
+  {
+   "part": "park-a",
+   "material": "TPU",
+   "extents": [
+    24.5,
+    37.6,
+    12.8
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 877,
+   "unsupported_overhang_mm2": 10,
+   "solid_cm3": 4.5,
+   "solid_grams": 5,
+   "pieces": 1,
+   "bed_face": "its floor (slots open upward)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 5.0,
+   "stl": "compasso-park-a.stl",
+   "print_hours_at_1.8mm3s": 1.38
+  },
+  {
+   "part": "skid",
+   "material": "TPU",
+   "extents": [
+    24.0,
+    36.8,
+    2.4
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 883,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 1.7,
+   "solid_cm3": 1.9,
    "solid_grams": 2,
    "pieces": 1,
-   "bed_face": "end (profile on the bed)",
-   "count": 1,
+   "bed_face": "its outer face (dovetail slots open upward)",
+   "count": 2,
    "supports": "none",
    "estimated_grams": 2.0,
-   "print_hours_at_1.8mm3s": 0.26
+   "stl": "compasso-skid.stl",
+   "print_hours_at_1.8mm3s": 0.57
+  },
+  {
+   "part": "cable",
+   "material": "TPU",
+   "extents": [
+    12.0,
+    11.9,
+    8.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 59,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.5,
+   "solid_grams": 1,
+   "pieces": 1,
+   "bed_face": "side (profile on the bed)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 1.0,
+   "stl": "compasso-cable.stl",
+   "print_hours_at_1.8mm3s": 0.14
   },
   {
    "part": "nest-a",
@@ -460,16 +569,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 5062,
-   "unsupported_overhang_mm2": 0,
-   "solid_cm3": 18.0,
-   "solid_grams": 22,
+   "bed_contact_mm2": 5188,
+   "unsupported_overhang_mm2": 1,
+   "solid_cm3": 17.4,
+   "solid_grams": 21,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
    "supports": "none; nails are 45 degree",
-   "estimated_grams": 22.0,
-   "print_hours_at_1.8mm3s": 2.78
+   "estimated_grams": 21.0,
+   "stl": "compasso-nest-a.stl",
+   "print_hours_at_1.8mm3s": 2.69
   },
   {
    "part": "nest-b",
@@ -482,15 +592,16 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 729,
-   "unsupported_overhang_mm2": 0,
-   "solid_cm3": 12.6,
+   "unsupported_overhang_mm2": 14,
+   "solid_cm3": 12.5,
    "solid_grams": 15,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
    "supports": "none; nails are 45 degree",
    "estimated_grams": 15.0,
-   "print_hours_at_1.8mm3s": 1.94
+   "stl": "compasso-nest-b.stl",
+   "print_hours_at_1.8mm3s": 1.93
   },
   {
    "part": "nest-c",
@@ -502,16 +613,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 6095,
+   "bed_contact_mm2": 7021,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 15.1,
-   "solid_grams": 18,
+   "solid_cm3": 17.0,
+   "solid_grams": 21,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
    "supports": "none; nails are 45 degree",
-   "estimated_grams": 18.0,
-   "print_hours_at_1.8mm3s": 2.32
+   "estimated_grams": 21.0,
+   "stl": "compasso-nest-c.stl",
+   "print_hours_at_1.8mm3s": 2.62
   },
   {
    "part": "nest-d",
@@ -523,15 +635,16 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 4228,
+   "bed_contact_mm2": 4151,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 9.9,
+   "solid_cm3": 9.8,
    "solid_grams": 12,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
    "supports": "none; nails are 45 degree",
    "estimated_grams": 12.0,
+   "stl": "compasso-nest-d.stl",
    "print_hours_at_1.8mm3s": 1.52
   },
   {
@@ -553,43 +666,287 @@
    "count": 1,
    "supports": "none",
    "estimated_grams": 8.0,
+   "stl": "compasso-sheet.stl",
    "print_hours_at_1.8mm3s": 1.04
+  },
+  {
+   "part": "handle-shell",
+   "material": "PETG",
+   "extents": [
+    208.0,
+    21.2,
+    21.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1113,
+   "unsupported_overhang_mm2": 261,
+   "solid_cm3": 35.7,
+   "solid_grams": 45,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 2,
+   "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes have teardrop roofs",
+   "estimated_grams": 38.2,
+   "stl": "compasso-handle-shell.stl",
+   "print_minutes_estimated_each": 90
+  },
+  {
+   "part": "handle-link",
+   "material": "PETG",
+   "extents": [
+    48.4,
+    12.8,
+    6.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 342,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 2.3,
+   "solid_grams": 3,
+   "pieces": 1,
+   "bed_face": "either face (symmetric)",
+   "count": 2,
+   "supports": "none",
+   "estimated_grams": 3.0,
+   "stl": "compasso-handle-link.stl",
+   "print_minutes_estimated_each": 8
+  },
+  {
+   "part": "handle-leaf-soft",
+   "material": "PETG",
+   "extents": [
+    19.0,
+    3.6,
+    3.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 19,
+   "unsupported_overhang_mm2": 9,
+   "solid_cm3": 0.1,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "its side: the profile lies on the bed",
+   "count": 2,
+   "supports": "none; first layer inset 0.2; use a brim",
+   "estimated_grams": 0.0,
+   "stl": "compasso-handle-leaf-soft.stl",
+   "print_minutes_estimated_each": 0
+  },
+  {
+   "part": "handle-leaf-standard",
+   "material": "PETG",
+   "extents": [
+    19.0,
+    3.6,
+    3.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 22,
+   "unsupported_overhang_mm2": 9,
+   "solid_cm3": 0.1,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "its side",
+   "count": 2,
+   "supports": "none; first layer inset 0.2; use a brim",
+   "estimated_grams": 0.0,
+   "stl": "compasso-handle-leaf-standard.stl",
+   "print_minutes_estimated_each": 0
+  },
+  {
+   "part": "handle-leaf-firm",
+   "material": "PETG",
+   "extents": [
+    19.0,
+    3.6,
+    3.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 26,
+   "unsupported_overhang_mm2": 9,
+   "solid_cm3": 0.1,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "its side",
+   "count": 2,
+   "supports": "none; first layer inset 0.2; use a brim",
+   "estimated_grams": 0.0,
+   "stl": "compasso-handle-leaf-firm.stl",
+   "print_minutes_estimated_each": 0
+  },
+  {
+   "part": "handle-cup",
+   "material": "PETG",
+   "extents": [
+    9.0,
+    9.0,
+    4.5
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 44,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.2,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "floor",
+   "count": 4,
+   "supports": "none",
+   "estimated_grams": 0.0,
+   "stl": "compasso-handle-cup.stl",
+   "print_minutes_estimated_each": 1
+  },
+  {
+   "part": "handle-grip",
+   "material": "PETG",
+   "extents": [
+    156.9,
+    15.0,
+    10.7
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1191,
+   "unsupported_overhang_mm2": 138,
+   "solid_cm3": 17.3,
+   "solid_grams": 22,
+   "pieces": 1,
+   "bed_face": "outside face",
+   "count": 2,
+   "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs",
+   "estimated_grams": 18.7,
+   "stl": "compasso-handle-grip.stl",
+   "print_minutes_estimated_each": 49
+  },
+  {
+   "part": "handle-sole",
+   "material": "TPU",
+   "extents": [
+    16.5,
+    4.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 73,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.1,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 4,
+   "supports": "none",
+   "estimated_grams": 0.0,
+   "stl": "compasso-handle-sole.stl",
+   "print_hours_at_1.8mm3s": 0.09
+  },
+  {
+   "part": "handle-skin",
+   "material": "TPU",
+   "extents": [
+    23.8,
+    145.0,
+    14.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1987,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 8.3,
+   "solid_grams": 10,
+   "pieces": 1,
+   "bed_face": "underside of the grip",
+   "count": 1,
+   "supports": "none; 45 degree lips and bead",
+   "estimated_grams": 10.0,
+   "stl": "compasso-handle-skin.stl",
+   "print_hours_at_1.8mm3s": 1.28
   }
  ],
  "weight_g": {
-  "printed_solid_upper_bound": 1060,
-  "printed_estimated": 858,
+  "printed_solid_upper_bound": 1145,
+  "printed_estimated": 940,
   "fill_factors": {
    "tray": 0.85,
-   "lid": 0.7
+   "lid": 0.7,
+   "shell": 0.85,
+   "grip": 0.85
   },
-  "hardware": 28,
-  "gear": 1743,
-  "carried_total": 2628
+  "hardware": 27,
+  "handle_printed": 132,
+  "handle_hardware": 29,
+  "gear": 1754,
+  "carried_total": 2881
+ },
+ "print_time": {
+  "petg_hours": 50.6,
+  "tpu_hours": 15.9,
+  "method": "not sliced. PETG: shell volume (1.2 mm of every surface) plus 20 % infill, at 70 % of 6 mm3/s; TPU: volume at 1.8 mm3/s"
  },
  "hardware": {
   "screws": {
    "M3x6": {
-    "used": 7,
-    "in_stock": 20
+    "used": 13,
+    "in_stock": 20,
+    "case": 13,
+    "handle": 0
    },
    "M3x8": {
-    "used": 13,
-    "in_stock": 20
+    "used": 15,
+    "in_stock": 20,
+    "case": 7,
+    "handle": 8
+   },
+   "M3x12": {
+    "used": 6,
+    "in_stock": 20,
+    "case": 0,
+    "handle": 6
    },
    "M3x20": {
     "used": 2,
-    "in_stock": 40
+    "in_stock": 40,
+    "case": 2,
+    "handle": 0
+   },
+   "M3x30": {
+    "used": 4,
+    "in_stock": 15,
+    "case": 0,
+    "handle": 4
    }
   },
   "by_use": {
    "cross seam": 7,
    "lid seam": 6,
    "spine": 7,
-   "tooth pivot": 2
+   "tooth pivot": 2,
+   "handle: cassette": {
+    "M3x30 (pivots, cheeks)": 4,
+    "M3x12 (pins)": 2,
+    "M3 nut": 6,
+    "M3 lock washer (pins)": 2
+   },
+   "handle: grip": {
+    "M3x12": 4,
+    "M3 nut": 4
+   },
+   "handle: mounting": {
+    "M3x8": 8,
+    "M3 nut": 8
+   }
   },
-  "nuts": 22,
-  "washers": 0,
+  "nuts": {
+   "used": 40,
+   "in_stock": 150
+  },
+  "lock_washers": 2,
+  "flat_washers": 0,
   "counterbore_mm": [
    6.2,
    3.2
@@ -601,14 +958,14 @@
   "magnets": 0
  },
  "counts": {
-  "petg_designs": 9,
-  "tpu_designs": 17,
-  "pieces": 34,
+  "petg_designs": 16,
+  "tpu_designs": 22,
+  "pieces": 62,
   "structural_minimum": "8 PETG shells: 345 x 245 does not fit 210 x 210, so tray and each lid panel are split once each way or once across"
  },
  "tpu": {
-  "volume_cm3": 76.4,
-  "print_hours_at_1.8mm3s": 11.8,
+  "volume_cm3": 103.3,
+  "print_hours_at_1.8mm3s": 15.9,
   "budget_hours": 12
  },
  "stand": {
@@ -622,18 +979,34 @@
     "notch_x_mm": 254.6,
     "strut_deg_from_desk": 48.4,
     "laptop_overhang_past_fold_mm": 47.0,
-    "macbook_closed_vs_stand_mm3": 0.0,
-    "macbook_open_vs_stand_and_shoes_mm3": 0.0,
     "parts_pairs_over_zero_mm3": {
      "tray-rl/lid-back-l": 0.01,
      "tray-rr/lid-back-r": 0.01
     },
-    "hardware": {
-     "screws_vs_parts_worst_mm3": 0.0,
-     "nuts_vs_parts_worst_mm3": 0.0,
-     "screws_vs_screws_worst_mm3": 0.0
+    "ballast_left_in_vs_stand_mm3": 0.0,
+    "handle_stowed": {
+     "macbook_closed_vs_stand_mm3": 0.0,
+     "macbook_open_vs_stand_and_shoes_mm3": 0.0,
+     "handle_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "screws_vs_parts_worst_mm3": 0.0,
+      "nuts_vs_parts_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "handle_steel_vs_case_parts_mm3": 0.0
+     }
     },
-    "ballast_left_in_vs_stand_mm3": 0.0
+    "handle_out": {
+     "macbook_closed_vs_stand_mm3": 0.0,
+     "macbook_open_vs_stand_and_shoes_mm3": 0.0,
+     "handle_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "screws_vs_parts_worst_mm3": 0.0,
+      "nuts_vs_parts_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "handle_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "macbook_underside_above_crest_mm": 9.3
    },
    {
     "tilt_deg": 40.0,
@@ -643,18 +1016,34 @@
     "notch_x_mm": 233.5,
     "strut_deg_from_desk": 54.8,
     "laptop_overhang_past_fold_mm": 47.0,
-    "macbook_closed_vs_stand_mm3": 0.0,
-    "macbook_open_vs_stand_and_shoes_mm3": 0.0,
     "parts_pairs_over_zero_mm3": {
      "tray-rl/lid-back-l": 0.01,
      "tray-rr/lid-back-r": 0.01
     },
-    "hardware": {
-     "screws_vs_parts_worst_mm3": 0.0,
-     "nuts_vs_parts_worst_mm3": 0.0,
-     "screws_vs_screws_worst_mm3": 0.0
+    "ballast_left_in_vs_stand_mm3": 0.0,
+    "handle_stowed": {
+     "macbook_closed_vs_stand_mm3": 0.0,
+     "macbook_open_vs_stand_and_shoes_mm3": 0.0,
+     "handle_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "screws_vs_parts_worst_mm3": 0.0,
+      "nuts_vs_parts_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "handle_steel_vs_case_parts_mm3": 0.0
+     }
     },
-    "ballast_left_in_vs_stand_mm3": 0.0
+    "handle_out": {
+     "macbook_closed_vs_stand_mm3": 0.0,
+     "macbook_open_vs_stand_and_shoes_mm3": 0.0,
+     "handle_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "screws_vs_parts_worst_mm3": 0.0,
+      "nuts_vs_parts_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "handle_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "macbook_underside_above_crest_mm": 10.1
    },
    {
     "tilt_deg": 44.0,
@@ -664,18 +1053,34 @@
     "notch_x_mm": 208.9,
     "strut_deg_from_desk": 61.9,
     "laptop_overhang_past_fold_mm": 47.0,
-    "macbook_closed_vs_stand_mm3": 0.0,
-    "macbook_open_vs_stand_and_shoes_mm3": 0.0,
     "parts_pairs_over_zero_mm3": {
      "tray-rl/lid-back-l": 0.01,
-     "tray-rr/lid-back-r": 0.08
+     "tray-rr/lid-back-r": 0.07
     },
-    "hardware": {
-     "screws_vs_parts_worst_mm3": 0.0,
-     "nuts_vs_parts_worst_mm3": 0.0,
-     "screws_vs_screws_worst_mm3": 0.0
+    "ballast_left_in_vs_stand_mm3": 0.0,
+    "handle_stowed": {
+     "macbook_closed_vs_stand_mm3": 0.0,
+     "macbook_open_vs_stand_and_shoes_mm3": 0.0,
+     "handle_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "screws_vs_parts_worst_mm3": 0.0,
+      "nuts_vs_parts_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "handle_steel_vs_case_parts_mm3": 0.0
+     }
     },
-    "ballast_left_in_vs_stand_mm3": 0.0
+    "handle_out": {
+     "macbook_closed_vs_stand_mm3": 0.0,
+     "macbook_open_vs_stand_and_shoes_mm3": 0.0,
+     "handle_vs_case_pairs_over_zero_mm3": {},
+     "hardware": {
+      "screws_vs_parts_worst_mm3": 0.0,
+      "nuts_vs_parts_worst_mm3": 0.0,
+      "screws_vs_screws_worst_mm3": 0.0,
+      "handle_steel_vs_case_parts_mm3": 0.0
+     }
+    },
+    "macbook_underside_above_crest_mm": 10.8
    }
   ],
   "assumed": {
@@ -705,183 +1110,243 @@
   "by_ballast_then_tilt": {
    "none": {
     "36": {
-     "total_weight_N": 23.9,
+     "total_weight_N": 26.3,
      "push_height_mm": 406.2,
-     "backward_push_N": 12.3,
-     "forward_pull_N": 7.8,
-     "sideways_N": 6.7,
-     "sideways_about_case_edge_N": 7.0,
+     "backward_push_N": 13.2,
+     "forward_pull_N": 8.9,
+     "sideways_N": 7.6,
+     "sideways_over_far_edge_N": 8.5,
+     "sideways_over_handle_edge_N": 7.6,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_182_mm": 6.7,
+      "cable_led_out_at_the_gate_at_15_mm": 7.5
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 14.3,
-      "tpu_mu_0.7": 16.7,
-      "tpu_mu_0.8": 19.1,
-      "bare_petg_mu_0.25": 6.0
+      "tpu_mu_0.6": 15.8,
+      "tpu_mu_0.7": 18.4,
+      "tpu_mu_0.8": 21.0,
+      "bare_petg_mu_0.25": 6.6
      }
     },
     "40": {
-     "total_weight_N": 23.9,
+     "total_weight_N": 26.3,
      "push_height_mm": 418.7,
-     "backward_push_N": 12.2,
-     "forward_pull_N": 7.3,
-     "sideways_N": 6.5,
-     "sideways_about_case_edge_N": 6.8,
+     "backward_push_N": 13.2,
+     "forward_pull_N": 8.3,
+     "sideways_N": 7.4,
+     "sideways_over_far_edge_N": 8.3,
+     "sideways_over_handle_edge_N": 7.4,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_195_mm": 6.5,
+      "cable_led_out_at_the_gate_at_15_mm": 7.3
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 14.3,
-      "tpu_mu_0.7": 16.7,
-      "tpu_mu_0.8": 19.1,
-      "bare_petg_mu_0.25": 6.0
+      "tpu_mu_0.6": 15.8,
+      "tpu_mu_0.7": 18.4,
+      "tpu_mu_0.8": 21.0,
+      "bare_petg_mu_0.25": 6.6
      }
     },
     "44": {
-     "total_weight_N": 23.9,
+     "total_weight_N": 26.3,
      "push_height_mm": 430.3,
-     "backward_push_N": 12.2,
-     "forward_pull_N": 6.8,
-     "sideways_N": 6.3,
-     "sideways_about_case_edge_N": 6.6,
+     "backward_push_N": 13.1,
+     "forward_pull_N": 7.8,
+     "sideways_N": 7.2,
+     "sideways_over_far_edge_N": 8.1,
+     "sideways_over_handle_edge_N": 7.2,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_207_mm": 6.2,
+      "cable_led_out_at_the_gate_at_15_mm": 7.1
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 14.3,
-      "tpu_mu_0.7": 16.7,
-      "tpu_mu_0.8": 19.1,
-      "bare_petg_mu_0.25": 6.0
+      "tpu_mu_0.6": 15.8,
+      "tpu_mu_0.7": 18.4,
+      "tpu_mu_0.8": 21.0,
+      "bare_petg_mu_0.25": 6.6
      }
     }
    },
    "charger": {
     "36": {
-     "total_weight_N": 30.2,
+     "total_weight_N": 32.5,
      "push_height_mm": 406.2,
-     "backward_push_N": 15.6,
-     "forward_pull_N": 9.8,
-     "sideways_N": 8.5,
-     "sideways_about_case_edge_N": 8.9,
+     "backward_push_N": 16.5,
+     "forward_pull_N": 10.9,
+     "sideways_N": 10.0,
+     "sideways_over_far_edge_N": 10.0,
+     "sideways_over_handle_edge_N": 10.0,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_182_mm": 9.1,
+      "cable_led_out_at_the_gate_at_15_mm": 9.9
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 18.1,
-      "tpu_mu_0.7": 21.1,
-      "tpu_mu_0.8": 24.1,
-      "bare_petg_mu_0.25": 7.5
+      "tpu_mu_0.6": 19.5,
+      "tpu_mu_0.7": 22.8,
+      "tpu_mu_0.8": 26.0,
+      "bare_petg_mu_0.25": 8.1
      }
     },
     "40": {
-     "total_weight_N": 30.2,
+     "total_weight_N": 32.5,
      "push_height_mm": 418.7,
-     "backward_push_N": 15.4,
-     "forward_pull_N": 9.2,
-     "sideways_N": 8.2,
-     "sideways_about_case_edge_N": 8.7,
+     "backward_push_N": 16.3,
+     "forward_pull_N": 10.3,
+     "sideways_N": 9.7,
+     "sideways_over_far_edge_N": 9.7,
+     "sideways_over_handle_edge_N": 9.7,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_195_mm": 8.8,
+      "cable_led_out_at_the_gate_at_15_mm": 9.6
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 18.1,
-      "tpu_mu_0.7": 21.1,
-      "tpu_mu_0.8": 24.1,
-      "bare_petg_mu_0.25": 7.5
+      "tpu_mu_0.6": 19.5,
+      "tpu_mu_0.7": 22.8,
+      "tpu_mu_0.8": 26.0,
+      "bare_petg_mu_0.25": 8.1
      }
     },
     "44": {
-     "total_weight_N": 30.2,
+     "total_weight_N": 32.5,
      "push_height_mm": 430.3,
-     "backward_push_N": 15.3,
-     "forward_pull_N": 8.6,
-     "sideways_N": 8.0,
-     "sideways_about_case_edge_N": 8.4,
+     "backward_push_N": 16.2,
+     "forward_pull_N": 9.7,
+     "sideways_N": 9.4,
+     "sideways_over_far_edge_N": 9.5,
+     "sideways_over_handle_edge_N": 9.4,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_207_mm": 8.5,
+      "cable_led_out_at_the_gate_at_15_mm": 9.4
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 18.1,
-      "tpu_mu_0.7": 21.1,
-      "tpu_mu_0.8": 24.1,
-      "bare_petg_mu_0.25": 7.5
+      "tpu_mu_0.6": 19.5,
+      "tpu_mu_0.7": 22.8,
+      "tpu_mu_0.8": 26.0,
+      "bare_petg_mu_0.25": 8.1
      }
     }
    },
    "charger_and_spare_cables": {
     "36": {
-     "total_weight_N": 31.7,
+     "total_weight_N": 34.1,
      "push_height_mm": 406.2,
-     "backward_push_N": 16.8,
-     "forward_pull_N": 10.0,
-     "sideways_N": 8.9,
-     "sideways_about_case_edge_N": 9.4,
+     "backward_push_N": 17.7,
+     "forward_pull_N": 11.0,
+     "sideways_N": 10.5,
+     "sideways_over_far_edge_N": 10.5,
+     "sideways_over_handle_edge_N": 10.5,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_182_mm": 9.6,
+      "cable_led_out_at_the_gate_at_15_mm": 10.4
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 19.0,
-      "tpu_mu_0.7": 22.2,
-      "tpu_mu_0.8": 25.4,
-      "bare_petg_mu_0.25": 7.9
+      "tpu_mu_0.6": 20.5,
+      "tpu_mu_0.7": 23.9,
+      "tpu_mu_0.8": 27.3,
+      "bare_petg_mu_0.25": 8.5
      }
     },
     "40": {
-     "total_weight_N": 31.7,
+     "total_weight_N": 34.1,
      "push_height_mm": 418.7,
-     "backward_push_N": 16.6,
-     "forward_pull_N": 9.4,
-     "sideways_N": 8.7,
-     "sideways_about_case_edge_N": 9.1,
+     "backward_push_N": 17.5,
+     "forward_pull_N": 10.4,
+     "sideways_N": 10.2,
+     "sideways_over_far_edge_N": 10.2,
+     "sideways_over_handle_edge_N": 10.2,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_195_mm": 9.3,
+      "cable_led_out_at_the_gate_at_15_mm": 10.1
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 19.0,
-      "tpu_mu_0.7": 22.2,
-      "tpu_mu_0.8": 25.4,
-      "bare_petg_mu_0.25": 7.9
+      "tpu_mu_0.6": 20.5,
+      "tpu_mu_0.7": 23.9,
+      "tpu_mu_0.8": 27.3,
+      "bare_petg_mu_0.25": 8.5
      }
     },
     "44": {
-     "total_weight_N": 31.7,
+     "total_weight_N": 34.1,
      "push_height_mm": 430.3,
-     "backward_push_N": 16.4,
-     "forward_pull_N": 8.8,
-     "sideways_N": 8.4,
-     "sideways_about_case_edge_N": 8.9,
+     "backward_push_N": 17.3,
+     "forward_pull_N": 9.8,
+     "sideways_N": 9.9,
+     "sideways_over_far_edge_N": 9.9,
+     "sideways_over_handle_edge_N": 9.9,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_207_mm": 9.0,
+      "cable_led_out_at_the_gate_at_15_mm": 9.9
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 19.0,
-      "tpu_mu_0.7": 22.2,
-      "tpu_mu_0.8": 25.4,
-      "bare_petg_mu_0.25": 7.9
+      "tpu_mu_0.6": 20.5,
+      "tpu_mu_0.7": 23.9,
+      "tpu_mu_0.8": 27.3,
+      "bare_petg_mu_0.25": 8.5
      }
     }
    },
    "charger_cables_and_mains_cord": {
     "36": {
-     "total_weight_N": 32.9,
+     "total_weight_N": 35.3,
      "push_height_mm": 406.2,
-     "backward_push_N": 17.3,
-     "forward_pull_N": 10.4,
-     "sideways_N": 9.4,
-     "sideways_about_case_edge_N": 9.9,
+     "backward_push_N": 18.3,
+     "forward_pull_N": 11.4,
+     "sideways_N": 10.7,
+     "sideways_over_far_edge_N": 11.0,
+     "sideways_over_handle_edge_N": 10.7,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_182_mm": 9.8,
+      "cable_led_out_at_the_gate_at_15_mm": 10.6
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 19.8,
-      "tpu_mu_0.7": 23.0,
-      "tpu_mu_0.8": 26.3,
-      "bare_petg_mu_0.25": 8.2
+      "tpu_mu_0.6": 21.2,
+      "tpu_mu_0.7": 24.7,
+      "tpu_mu_0.8": 28.2,
+      "bare_petg_mu_0.25": 8.8
      }
     },
     "40": {
-     "total_weight_N": 32.9,
+     "total_weight_N": 35.3,
      "push_height_mm": 418.7,
-     "backward_push_N": 17.1,
-     "forward_pull_N": 9.8,
-     "sideways_N": 9.1,
-     "sideways_about_case_edge_N": 9.6,
+     "backward_push_N": 18.1,
+     "forward_pull_N": 10.8,
+     "sideways_N": 10.4,
+     "sideways_over_far_edge_N": 10.7,
+     "sideways_over_handle_edge_N": 10.4,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_195_mm": 9.5,
+      "cable_led_out_at_the_gate_at_15_mm": 10.3
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 19.8,
-      "tpu_mu_0.7": 23.0,
-      "tpu_mu_0.8": 26.3,
-      "bare_petg_mu_0.25": 8.2
+      "tpu_mu_0.6": 21.2,
+      "tpu_mu_0.7": 24.7,
+      "tpu_mu_0.8": 28.2,
+      "bare_petg_mu_0.25": 8.8
      }
     },
     "44": {
-     "total_weight_N": 32.9,
+     "total_weight_N": 35.3,
      "push_height_mm": 430.3,
-     "backward_push_N": 17.0,
-     "forward_pull_N": 9.2,
-     "sideways_N": 8.9,
-     "sideways_about_case_edge_N": 9.3,
+     "backward_push_N": 17.9,
+     "forward_pull_N": 10.2,
+     "sideways_N": 10.1,
+     "sideways_over_far_edge_N": 10.4,
+     "sideways_over_handle_edge_N": 10.1,
+     "sideways_over_handle_edge_with_2N_cable_pull_N": {
+      "cable_free_from_the_port_at_207_mm": 9.2,
+      "cable_led_out_at_the_gate_at_15_mm": 10.1
+     },
      "slides_at_N": {
-      "tpu_mu_0.6": 19.8,
-      "tpu_mu_0.7": 23.0,
-      "tpu_mu_0.8": 26.3,
-      "bare_petg_mu_0.25": 8.2
+      "tpu_mu_0.6": 21.2,
+      "tpu_mu_0.7": 24.7,
+      "tpu_mu_0.8": 28.2,
+      "bare_petg_mu_0.25": 8.8
      }
     }
    }
   },
   "meets_8N_all_directions_at_44deg_with_charger": true,
-  "pivots": "outermost TPU: front runner, rear clips, clip sides; 'about_case_edge' lets the case rock 0.3 mm onto its PETG edge first",
+  "pivots": "outermost TPU on each side: front runner, rear clips, the runner ends at y = 6 (far edge, the user's right) and the handle's soles at y = 255.8 (the user's left)",
   "friction_assumed": {
    "tpu_on_smooth_table": "0.6 to 0.8 (assumption, not measured)",
    "bare_petg": 0.25
@@ -891,31 +1356,533 @@
   "pitches_off_without_teeth_at_N": 1.5,
   "pull_per_tooth_at_8N_poke_N": 4.5,
   "tpu_lip_shear_MPa": 0.16,
-  "slide_load_on_teeth_N": 10.6
+  "slide_load_on_teeth_N": 10.6,
+  "lid_skin_behind_front_hinge_over_coil_stack_mm": 2.1
  },
- "grip": {
-  "up_edge": "y = 245 (keyboard and charger ride low)",
-  "well_mm": [
-   57.0,
-   26.0,
-   18.2
+ "handle": {
+  "module": "modules/maniglia (its own facts.json holds the mechanism, loads and detent)",
+  "middle_x_mm": 171.0,
+  "mounting_face_y_mm": 245.4,
+  "thickness_mm": 42.4,
+  "soles_proud_mm": 0.3,
+  "finger_opening_mm": [
+   120.0,
+   28.25
   ],
-  "carried_N": 25.8,
-  "lip_section_mm": [
-   3.0,
-   17.6
+  "carried_N": 28.3,
+  "static_design_load_N": 27.0,
+  "loaded_com_xyz_mm": [
+   173.0,
+   132.8,
+   19.8
   ],
-  "lip_stress_MPa": 4.6,
-  "loaded_com_xy_mm": [
-   172,
-   119
+  "grip_xy_mm": [
+   171.0,
+   278.6
   ],
-  "hang_angle_deg": 0.4,
+  "hang_angle_deg": 0.79,
+  "com_from_grip_centre_mm": 2.0,
+  "hang_angle_if_on_the_seam_deg": -11.6,
+  "lean_across_thickness_deg": -0.54,
+  "sign": "+ means the rear end (x = LENGTH) hangs low",
+  "nut_traps": {
+   "bottom_entered_x_mm": [
+    108.0,
+    144.0,
+    180.0,
+    216.0
+   ],
+   "top_entered_under_the_lid_x_mm": [
+    126.0,
+    162.0,
+    198.0,
+    234.0
+   ]
+  },
+  "solid_PETG_behind_face_at_each_bolt_mm": {
+   "-63": 7.0,
+   "-45": 7.0,
+   "-27": 7.0,
+   "-9": 7.0,
+   "+9": 7.0,
+   "+27": 20.0,
+   "+45": 7.0,
+   "+63": 7.0
+  },
+  "land_mm": {
+   "deep": 7.0,
+   "from_x": 67.0,
+   "to_x": 258.2,
+   "ordinary_wall_from_there_to_x": 275.0
+  },
+  "splice": {
+   "seam_under_cassette_at_mm": 33.8,
+   "bolts_front_of_seam": 6,
+   "bolts_rear_of_seam": 2,
+   "carried_rear_of_seam_g": 1100,
+   "per_rear_bolt_N_in_100N_snatch": 20.0,
+   "rear_bolt_head_on_sill_MPa": 0.64,
+   "allow_across_layers_MPa": 10.0,
+   "note": "worst case: the rear quadrants hang on their 2 bolts alone, as if the seam's screws, its tongue and the spine were not there"
+  },
   "flat_on_table_slides_at_N": {
-   "tpu_mu_0.6": 15.5,
-   "bare_petg": 6.4
+   "tpu_mu_0.6": 17.0,
+   "bare_petg": 7.1
   }
  },
+ "crest": {
+  "shoulders_mm": [
+   66.5,
+   69.5
+  ],
+  "tills": {
+   "count": 4,
+   "inside_mm": [
+    24.0,
+    19.4,
+    37.6
+   ],
+   "roof_bridge_mm": 14.0
+  },
+  "parks": {
+   "layout_front_to_rear": [
+    "c",
+    "a",
+    "a",
+    "c"
+   ],
+   "a": "2 x USB-A plug [12.0, 4.5, 11.75]",
+   "c": "2 x USB-C plug [8.25, 2.4, 6.65]",
+   "room_for_a_dongle_body_above_its_plug_mm": {
+    "a": 6.7,
+    "c": 11.8
+   }
+  },
+  "unverified": "plug sizes typed from memory of the USB standard; dongle bodies are placeholders"
+ },
+ "second_pass": {
+  "design_rule": "nothing is read through plastic or by colour: every mark is relief 0.6 mm deep in strokes of 1.2 mm or more; no magnets, no latch indicator",
+  "before": {
+   "note": "the merged case before the second pass, same methods",
+   "lid_front_cm3": 145.3,
+   "lid_front_minutes": 500,
+   "petg_hours": 51.5,
+   "tpu_hours": 18.4,
+   "tpu_cm3": 119.5,
+   "printed_estimated_g": 994,
+   "closed_mm": [
+    345.0,
+    266.6,
+    43.0
+   ],
+   "designs": 36,
+   "pieces": 58,
+   "plates": 17,
+   "sideways_handle_edge_44_charger_N": 9.5,
+   "sideways_far_edge_44_charger_N": 9.7
+  },
+  "1_honeycomb_panel": {
+   "status": "done, with a cost in stiffness",
+   "cell_across_flats_mm": 6.0,
+   "wall_mm": 1.2,
+   "cells": 245,
+   "open_area_cm2": 76.4,
+   "open_area_under_the_laptop_cm2": 75.4,
+   "stays_solid": "edges 8 mm, hinge root and fold 9 mm, the spine band with the seam screws, a spar 8 mm wide under each outer row of pads, tooth windows with cheeks and pivots, pad seats, the lid over the tracker",
+   "stays_skinned": "the 1 mm skin over the charger and over the tall coil stack (keyboard cables and IEMs): 1 mm cannot be a rib",
+   "open_over": "both USB-C coils, the player, the mains cord, the keyboard legs; a 6 mm cell passes neither a USB-C plug (8.25 mm) nor an IEM shell",
+   "midspan_sag_under_laptop_mm": {
+    "before": 0.55,
+    "after": 0.97
+   },
+   "method": "simply supported beam, hinge to fold (188 mm), 1.55 kg x cos 40 deg spread evenly, E = 2000 MPa (assumed); section from the plan every millimetre: solid frame at full section, honeycomb field at 0.055 of solid (Gibson-Ashby in-plane modulus, wall/side 0.29), 1 mm skins ignored; before = sliced plate at 0.92 of solid. Not tested; PETG also creeps under a warm laptop",
+   "volume_cm3": {
+    "before": 145.3,
+    "after": 113.5
+   },
+   "print_minutes": {
+    "before": 500,
+    "after": 451
+   },
+   "hinge_root": "2.1 mm over the coil stack, full 4.2 mm elsewhere: the stack stands 2.0 mm above the lid's underside within 5.5 mm of the hinge, so full section there needs the pocket moved back",
+   "costs": "stiffness (sag above); the lid no longer seals over five pockets, so grit and rain get in; the laptop's own intakes are on its sides, so the gain is a cooler underside, not more intake"
+  },
+  "2_skids": {
+   "status": "done",
+   "proud_mm": 1.8,
+   "closed_height_mm": {
+    "before": 266.6,
+    "after": 268.40000000000003,
+    "limit": 270.0
+   },
+   "at_x_mm": [
+    [
+     20.0,
+     44.0
+    ],
+    [
+     300.0,
+     324.0
+    ]
+   ],
+   "capture": "each slides down over two PETG dovetail rails in a 0.6 mm recess of the wall with the lid open; the closed lid sits on its foot. No glue. In stand mode the rear one is held by fit alone.",
+   "standing_on_edge_tip_angle": {
+    "through_thickness_deg": 7.7,
+    "through_thickness_before_on_the_bare_edge_deg": 8.0,
+    "along_length_deg": 48.3,
+    "base_mm": {
+     "through_thickness": 36.8,
+     "along_length": 304.0
+    },
+    "com_above_floor_mm": 134.6
+   },
+   "thumb_notch": "there is no thumb notch on the y = 0 wall in this build; the skids stand clear of the fold and rack cuts (x 187 to 258), asserted",
+   "costs": "1.8 mm of height; the wall behind each skid is 1.2 mm; the rails stand 0.6 mm proud of the wall under the skid"
+  },
+  "3_player_in_place": {
+   "status": "done with a compromise on the buttons",
+   "ports": "TPU end wall opened 30 mm wide down to 1 mm above the pocket floor; plugs lie in the first cable pocket (70 mm round), empty once its cable is in use",
+   "buttons": "TPU side wall opened 56 mm and the PETG dam cut down to 3 mm beside it; the trench to the charger is 7.4 mm wide, so the buttons are pressed with a fingertip's edge or a nail, not a thumb",
+   "capture": "re-run: see clash_mm3.items_free_to_move_1.5mm",
+   "to_measure": [
+    "jack and USB-C centres from the player's corner and their height above its back",
+    "first and last button along the long edge",
+    "which face of the charger carries its USB ports"
+   ],
+   "costs": "one of the player's two hold-down nails; 56 mm of the dam (the charger still bears on 25 mm of it at each end)"
+  },
+  "4_tracker_and_cards": {
+   "status": "done; four card slots, not three",
+   "tracker": {
+    "name": "Apple AirTag",
+    "dia": 31.9,
+    "thick": 8.0,
+    "grams": 11,
+    "pocket": "stands on edge in a TPU slot in bay c under solid lid with a boss over it; lift the lid and pinch it out, no tool",
+    "radio": "PETG and TPU pass Bluetooth and UWB; the nearest steel is the cassette's M3 bolts about 12 mm away - a small unknown, test it"
+   },
+   "cards": {
+    "slots": 4,
+    "where": "two in each USB-A park, in the tills either side of the handle: reached from the top of the bag",
+    "slot_mm": [
+     1.4,
+     10.6
+    ],
+    "card_stands_proud_mm": 3.25,
+    "grip": "on the card's 11 mm edges (0.2 mm squeeze each side): a 1 mm slot will not print in Bowden TPU"
+   },
+   "costs": "no PETG touched; the spare pocket is now the tracker's"
+  },
+  "5_cable_guide": {
+   "status": "done with a compromise: two clips, across the top of the strut, not down it",
+   "clips": "two TPU clips pressed into T slots inside the back panel at (x, y) [(222.0, 231.0), (222.0, 172.0)]; closed, they hang in the free corners of the trackball bay",
+   "keeper": "at the gate the charger's TPU end wall is left standing 16 mm wide with a keyhole at z = 14.5: a relief in nest a, no new part",
+   "why": "below those corners the panel lies 1 to 2 mm above the keyboard and the trackball when closed: no room for a clip, and clips on the outside face would stand out of the 43 mm",
+   "sideways_tip_at_44deg_with_charger_and_2N_pull_N": {
+    "cable_free_from_the_port_at_207_mm": 8.5,
+    "cable_led_out_at_the_gate_at_15_mm": 9.4
+   },
+   "costs": "two T slots 3 mm deep leave 1.2 mm of panel; one small TPU design, two pieces"
+  },
+  "6_angle_numbers": {
+   "status": "done",
+   "where": "sunk 0.6 mm in the spine top, one digit on each flange, hard against its own notch: behind it for 36 and 40, in front of it for 44 (the lid's seam boss is behind)",
+   "numerals": "seven-bar figures 3.6 x 5.8 mm with 1.2 mm bars: the bold typeface only reaches a 1.2 mm stroke at 7 mm, wider than a spine flange",
+   "costs": "the fifth spine screw moved from x = 242 to 247 to clear the 40"
+  },
+  "7_if_found_plate": {
+   "status": "done; blank until OWNER_LINE_1 and OWNER_LINE_2 are set",
+   "lines": [
+    "",
+    ""
+   ],
+   "plate_mm": [
+    112.0,
+    30.0,
+    0.6
+   ],
+   "where": "inside the back panel over the keyboard, on the left half",
+   "letters": "DejaVu Sans Bold, 7 mm high, standing in the recess flush with the face, mirrored so they read from inside"
+  },
+  "8_phone_slot": {
+   "status": "not done: no room",
+   "why": "the laptop is 312.6 mm wide on a 268.4 mm case: it overhangs the crest by 12.2 mm and passes 9.3 mm above it, so nothing can stand on the crest beside it; behind the fold the crest is behind the screen, and the rear shoulder is 69.5 mm long with two tills in it against the 80 mm asked",
+   "would_take": "giving up the two rear tills for a slot behind the screen, or a separate clip-on part"
+  },
+  "9_nest_tags": {
+   "status": "done; nest b by stencil",
+   "version": 1,
+   "how": "A, C, D: letter and number raised 0.6 mm on a floor tab in a free corner; B: cut through the keyboard pocket's wall as a stencil, because that pocket fills its bay"
+  }
+ },
+ "print_ledger": {
+  "rows": [
+   {
+    "plate": "tray front left",
+    "material": "PETG",
+    "parts": {
+     "tray-fl": 1
+    },
+    "hours": 8.7,
+    "grams": 144,
+    "risk": "medium",
+    "why": "largest PETG job; 190 x 155 footprint, 42 mm walls, no enclosure: corners may lift - brim, glue stick, draught shield"
+   },
+   {
+    "plate": "tray rear left",
+    "material": "PETG",
+    "parts": {
+     "tray-rl": 1
+    },
+    "hours": 7.4,
+    "grams": 128,
+    "risk": "medium",
+    "why": "as above; carries the rear skid rails on its outer wall"
+   },
+   {
+    "plate": "tray front right",
+    "material": "PETG",
+    "parts": {
+     "tray-fr": 1
+    },
+    "hours": 8.2,
+    "grams": 175,
+    "risk": "high",
+    "why": "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the crest, tills and nut traps: lay it square, brim on the y sides only, check the first layer at both ends"
+   },
+   {
+    "plate": "tray rear right",
+    "material": "PETG",
+    "parts": {
+     "tray-rr": 1
+    },
+    "hours": 6.2,
+    "grams": 133,
+    "risk": "medium",
+    "why": "till roofs bridge 14 mm, nut-trap roofs 2.6 mm"
+   },
+   {
+    "plate": "laptop panel left",
+    "material": "PETG",
+    "parts": {
+     "lid-front-l": 1
+    },
+    "hours": 4.3,
+    "grams": 58,
+    "risk": "medium",
+    "why": "honeycomb: the first layer is a net of loops - slow first layer (15 mm/s), no elephant-foot compensation needed inside the cells; stringing shows in the cells, dry the PETG"
+   },
+   {
+    "plate": "laptop panel right",
+    "material": "PETG",
+    "parts": {
+     "lid-front-r": 1
+    },
+    "hours": 3.2,
+    "grams": 43,
+    "risk": "medium",
+    "why": "as above"
+   },
+   {
+    "plate": "back panel left",
+    "material": "PETG",
+    "parts": {
+     "lid-back-l": 1
+    },
+    "hours": 4.6,
+    "grams": 87,
+    "risk": "low",
+    "why": "flat plate, 8.7 mm tall; the owner's lines are islands in a 0.6 mm recess on the top face"
+   },
+   {
+    "plate": "back panel right",
+    "material": "PETG",
+    "parts": {
+     "lid-back-r": 1
+    },
+    "hours": 2.8,
+    "grams": 52,
+    "risk": "low",
+    "why": "flat plate; two T slots open upward"
+   },
+   {
+    "plate": "handle A: shells, links, leaves, cups",
+    "material": "PETG",
+    "parts": {
+     "handle-shell": 2,
+     "handle-link": 2,
+     "handle-leaf-soft": 2,
+     "handle-leaf-standard": 2,
+     "handle-leaf-firm": 2,
+     "handle-cup": 4
+    },
+    "hours": 3.3,
+    "grams": 82,
+    "risk": "high",
+    "why": "the shells are 208 mm on a 210 mm bed: lay them along x, 3 mm skirt not brim; small springs and cups want a slow, cool layer"
+   },
+   {
+    "plate": "handle B and teeth: grips, teeth",
+    "material": "PETG",
+    "parts": {
+     "handle-grip": 2,
+     "tooth": 2
+    },
+    "hours": 1.9,
+    "grams": 43,
+    "risk": "low",
+    "why": "small parts"
+   },
+   {
+    "plate": "nest a",
+    "material": "TPU",
+    "parts": {
+     "nest-a": 1
+    },
+    "hours": 2.7,
+    "grams": 21,
+    "risk": "high",
+    "why": "Bowden TPU, 179 x 147, walls 1.2 mm up to 33 mm tall (held by tie bars and corners): no retraction, 20 mm/s, dry filament"
+   },
+   {
+    "plate": "nest b",
+    "material": "TPU",
+    "parts": {
+     "nest-b": 1
+    },
+    "hours": 1.9,
+    "grams": 15,
+    "risk": "medium",
+    "why": "one loop round the keyboard, 37 mm tall at the corners"
+   },
+   {
+    "plate": "nest c",
+    "material": "TPU",
+    "parts": {
+     "nest-c": 1
+    },
+    "hours": 2.6,
+    "grams": 21,
+    "risk": "high",
+    "why": "as nest a, 194 x 82"
+   },
+   {
+    "plate": "nest d",
+    "material": "TPU",
+    "parts": {
+     "nest-d": 1
+    },
+    "hours": 1.5,
+    "grams": 12,
+    "risk": "low",
+    "why": "low walls"
+   },
+   {
+    "plate": "interleaf sheet",
+    "material": "TPU",
+    "parts": {
+     "sheet": 1
+    },
+    "hours": 1.0,
+    "grams": 8,
+    "risk": "low",
+    "why": "0.6 mm perforated sheet: two layers, will string in the holes"
+   },
+   {
+    "plate": "TPU smalls 1: runners, clips, pads, shoes, soles, skids, cable clips",
+    "material": "TPU",
+    "parts": {
+     "shoe": 2,
+     "pad": 6,
+     "clip": 2,
+     "runner-front-l": 1,
+     "runner-front-r": 1,
+     "runner-spine-f": 1,
+     "runner-spine-r": 1,
+     "runner-cross-l": 1,
+     "runner-cross-r": 1,
+     "runner-rear-l": 1,
+     "runner-rear-r": 1,
+     "skid": 2,
+     "cable": 2,
+     "handle-sole": 4
+    },
+    "hours": 2.7,
+    "grams": 20,
+    "risk": "medium",
+    "why": "many islands: print in two or three sittings by kind to keep travel short; the 194 mm runner lies along x"
+   },
+   {
+    "plate": "TPU smalls 2: dongle parks, handle skin",
+    "material": "TPU",
+    "parts": {
+     "park-a": 2,
+     "park-c": 2,
+     "handle-skin": 1
+    },
+    "hours": 3.4,
+    "grams": 26,
+    "risk": "medium",
+    "why": "parks are loops and sleeves 1.2 mm thick, 8 to 13 mm tall; the skin is a long thin shell"
+   }
+  ],
+  "plates": {
+   "before_second_pass": 17,
+   "after": 17,
+   "PETG": 10,
+   "TPU": 7
+  },
+  "designs": {
+   "before_second_pass": 36,
+   "after": 38
+  },
+  "pieces": {
+   "before_second_pass": 58,
+   "after": 62
+  },
+  "totals": {
+   "PETG": {
+    "hours": 50.6,
+    "grams": 945
+   },
+   "TPU": {
+    "hours": 15.8,
+    "grams": 123
+   }
+  },
+  "ceiling_hours": {
+   "PETG": 45.0,
+   "TPU": 16.0
+  },
+  "within_ceiling": {
+   "PETG": false,
+   "TPU": true
+  },
+  "method": "not sliced. PETG: shell volume (1.2 mm of every surface) plus 20 % infill, at 70 % of 6 mm3/s; TPU: volume at 1.8 mm3/s. Grams as sliced are estimates (fill factors).",
+  "riskiest": [
+   "tray front right: 204.8 mm on the 210 mm bed - de-risked by keeping it under the limit with 5 mm spare, floor-down with no supports, 45 degree haunches under every roof, and by cutting its land as coupon 8 first",
+   "nests a and c in Bowden TPU - de-risked by whole-loop 1.2 mm walls, tie bars on the floor, nothing needing retraction inside a wall, and coupon 5 (two pockets) before the full nests",
+   "handle shells: 208 mm on the 210 mm bed with the detent and pivot geometry - de-risked by coupon 8, which is the handle's first print with every spring strength"
+  ],
+  "rules_checked": {
+   "supports": "none on any part",
+   "longest_bridge_mm": 14.0,
+   "thinnest_wall_mm": 1.2,
+   "relief": "0.6 mm deep, strokes 1.2 mm or more (asserted per glyph)",
+   "least_moving_clearance_mm": 0.4,
+   "press_fits": "TPU into PETG, line to line or 0.25 mm beads"
+  }
+ },
+ "assembly_order": [
+  "1 press the TPU into the four tray quadrants while they are apart: runners, rear clips, dongle parks",
+  "2 drop the spine and cross-seam nuts into their slots, bolt the four quadrants together on a flat table (M3x8 spine, M3x6 cross seams)",
+  "3 bolt the two halves of each lid panel (M3x6); press in the six pads; hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
+  "4 assemble the handle cassette on the bench (its own four M3x30 and two pins), press in its soles",
+  "5 drop the cassette's four bottom nuts into the land from below and tape over them, turn the tray over, drop in the four top nuts, offer the cassette up on its keys and run in eight M3x8 from outside",
+  "6 lay the nests in their bays, the sheet between the keyboard halves",
+  "7 lid: push the 1.75 mm filament pin through the fold, then through the front hinge; slide the two skids down their rails and close the lid on them",
+  "tools: the M3 hex key and a strip of tape; no step needs a third hand"
+ ],
  "clash_mm3": {
   "devices_vs_closed_petg_mm3": {
    "usbc_cable@coil_a": 0.0,
@@ -927,38 +1894,97 @@
    "usbc_cable@coil_b": 0.0,
    "ac_cord@cord": 0.0,
    "voyager_legs@legs": 0.0,
+   "tracker@tracker": 0.0,
    "ball@ball": 0.0,
    "trackball@trackball": 0.0
   },
   "devices_vs_tpu_squeeze_mm3": {
    "coil_a": 0.0,
    "coil_c": 0.0,
-   "fiio": 668.6,
-   "charger": 1483.4,
-   "voyager": 3034.0,
+   "fiio": 475.0,
+   "charger": 1519.8,
+   "voyager": 3021.6,
    "coil_b": 0.0,
-   "cord": 1278.8,
+   "cord": 1252.5,
    "legs": 0.0,
+   "tracker": 316.6,
    "ball": 0.0,
    "trackball": 1193.6
   },
   "devices_vs_each_other_mm3": 0.0,
   "closed_parts_pairs_over_zero_mm3": {},
-  "hardware_closed": {
-   "screws_vs_parts_worst_mm3": 0.0,
-   "nuts_vs_parts_worst_mm3": 0.0,
-   "screws_vs_screws_worst_mm3": 0.0
+  "parks_pressed_into_tills_mm3": {
+   "tray-fr/park-1": 20.22,
+   "tray-fr/park-2": 20.22,
+   "tray-rr/park-3": 20.22,
+   "tray-rr/park-4": 20.22
   },
-  "lid_swing_vs_tray_nests_gear_mm3": {
-   "4": 0.0,
-   "12": 0.0,
-   "30": 0.0,
-   "60": 0.0,
-   "90": 0.0,
-   "135": 0.0,
-   "186.2": 0.0
+  "dongles_vs_petg_and_handle_mm3": 0.0,
+  "dongles_reach_past_crest_mm": -0.15,
+  "cards_vs_petg_dongles_handle_mm3": 0.0,
+  "cards_reach_past_crest_mm": -3.4,
+  "handle_stowed": {
+   "handle_vs_closed_case_pairs_over_zero_mm3": {},
+   "hardware_closed": {
+    "screws_vs_parts_worst_mm3": 0.0,
+    "nuts_vs_parts_worst_mm3": 0.0,
+    "screws_vs_screws_worst_mm3": 0.0,
+    "handle_steel_vs_case_parts_mm3": 0.0
+   }
   },
-  "tooth_swing_vs_lid_and_tray_mm3": {
+  "handle_out": {
+   "handle_vs_closed_case_pairs_over_zero_mm3": {},
+   "hardware_closed": {
+    "screws_vs_parts_worst_mm3": 0.0,
+    "nuts_vs_parts_worst_mm3": 0.0,
+    "screws_vs_screws_worst_mm3": 0.0,
+    "handle_steel_vs_case_parts_mm3": 0.0
+   }
+  },
+  "handle_internal": {
+   "links_vs_cassette": 0.0,
+   "bar_vs_cassette_and_host": 0.0,
+   "links_vs_bar": 0.0,
+   "runners_vs_bar": 0.0,
+   "screws_vs_printed": 0.0,
+   "skin_vs_links_and_runners": 0.0,
+   "poses_checked": 20,
+   "springs_vs_shells": 0.0,
+   "shell_vs_shell": 0.0,
+   "soles_vs_shells_and_screws": 0.0,
+   "cassette_vs_host": 0.0,
+   "grip_half_vs_half": 0.0
+  },
+  "lid_swing_vs_tray_nests_gear_handle_mm3": {
+   "stowed": {
+    "4": 0.0,
+    "12": 0.0,
+    "30": 0.0,
+    "45": 0.0,
+    "60": 0.0,
+    "75": 0.0,
+    "90": 0.0,
+    "110": 0.0,
+    "135": 0.0,
+    "160": 0.0,
+    "186.2": 0.0
+   },
+   "out": {
+    "4": 0.0,
+    "12": 0.0,
+    "30": 0.0,
+    "45": 0.0,
+    "60": 0.0,
+    "75": 0.0,
+    "90": 0.0,
+    "110": 0.0,
+    "135": 0.0,
+    "160": 0.0,
+    "186.2": 0.0
+   }
+  },
+  "lid_edge_to_handle_face_mm": 0.4,
+  "tooth_swing_vs_lid_tray_handle_mm3": {
    "15": 0.0,
    "30": 0.0,
    "45": 0.0,
@@ -1064,10 +2090,22 @@
    "bay": "c",
    "centre": [
     108.1,
-    229.8
+    225.0
    ],
    "top_z": 14.0,
    "room_above_mm": 24.2
+  },
+  "tracker": {
+   "holds": [
+    "tracker"
+   ],
+   "bay": "c",
+   "centre": [
+    165.8,
+    233.3
+   ],
+   "top_z": 33.9,
+   "room_above_mm": 4.3
   },
   "ball": {
    "holds": [

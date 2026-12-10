@@ -29,7 +29,7 @@ def hw_in(b, kinds=("spine", "cross seam", "tooth pivot", "lid seam")):
             out.append(m)
     return out
 
-COUPONS = []                                          # dict(n, name, proves, pieces=[(label, material, solid in case coords, how to bed, bed face)], hardware, extra)
+COUPONS = []                                          # dict(n, name, pieces=[(label, material, solid in case coords, how to bed, bed face[, count])], hardware, steel)
 
 def coupon(n, name, pieces, hardware="none", steel=()):
     COUPONS.append(dict(n=n, name=name, pieces=pieces, hardware=hardware, steel=list(steel)))
@@ -37,7 +37,7 @@ def coupon(n, name, pieces, hardware="none", steel=()):
 # 1  spine seam: 30 mm either side of the screw at x = 66, both flanges, full height so the nut drops down its real slot
 x = C.SPINE_X[1]; b = box(x - 15, x + 15, SP0 - 8, SP1 + 8, -1, H + 1)
 coupon(1, "seam-spine", [("head-side", "PETG", part("tray-fl") ^ b, None, "floor"), ("nut-side", "PETG", part("tray-fr") ^ b, None, "floor")], "1 x M3x8, 1 nut", hw_in(b))
-# 2  cross seam, right one, round the screw at y = 202 (kept clear of the finger well)
+# 2  cross seam, right one, round the screw at y = 202 (below the crest's land)
 y = C.XSEAM_R_Y[1]; b = box(XRS0 - 8, XRS1 + 8, y - 17, y + 9, -1, H + 1)
 coupon(2, "seam-cross", [("head-side", "PETG", part("tray-fr") ^ b, None, "floor"), ("nut-side", "PETG", part("tray-rr") ^ b, None, "floor")], "1 x M3x6, 1 nut", hw_in(b))
 # 3  front hinge: knuckles 2, 3, 4 (tray, lid, tray). Tray leaf cut at z = 22 for a flat base; lid leaf is 15 mm of real panel
@@ -63,6 +63,24 @@ coupon(6, "tooth", [("panel", "PETG", part("lid-front-l") ^ b, "flip", "outside 
 # 7  runner: 60 mm of the real spine runner (two stems) and the flange it presses into, cut at z = 12
 b = box(32, 92, YS, SP1 + 3, -1, 12)
 coupon(7, "runner", [("rail", "PETG", part("tray-fr") ^ b, None, "floor"), ("runner", "TPU", part("runner-spine-f") ^ box(32, 92, -1, WIDTH, -1, 12), None, "pad face")])
+# 8  the handle's first print: shells, links, every leaf, the cups - and, as a second plate, the crest's land cut from the two right
+#    quadrants (seam, keys, bores and all eight nut traps), so the cassette is bolted to the real thing before the trays are printed
+M = C.M; hp = lambda label: M.PRINT[label][0]
+land = box(C.HANDLE_X - M.CAS_X - 0.5, C.HANDLE_X + M.CAS_X + 0.5, C.LAND_Y - 1.2, C.HEIGHT + 1, -1, H + 1)
+coupon(8, "handle", [("shell", "PETG", hp("shell"), None, M.PRINT["shell"][2], 2), ("link", "PETG", hp("link"), None, M.PRINT["link"][2], 2)]
+       + [("leaf-" + k, "PETG", hp("leaf-" + k), None, M.PRINT["leaf-" + k][2], 2) for k in ("soft", "standard", "firm")]
+       + [("cup", "PETG", hp("cup"), None, M.PRINT["cup"][2], 4),
+          ("land-front", "PETG", part("tray-fr") ^ land, None, "floor"), ("land-rear", "PETG", part("tray-rr") ^ land, None, "floor")],
+       "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
+       [v["m"] for k, v in C.handle(M.SWING).items() if v["mat"] == C.STEEL and k != "grip-screws"])
+# 9  honeycomb: a corner of the laptop panel with frame, spar, one pad seat and a field of cells - the first-layer test for the open net
+b = box(96, 150, WIDTH - 62, WIDTH + 1, 0, H + 1)
+coupon(9, "honeycomb", [("panel", "PETG", part("lid-front-r") ^ b, "flip", "outside face"), ("pad", "TPU", part("pad-4"), None, "pad face")])
+# 10 skid: the front skid, the stretch of wall with its recess and two rails (and 12 mm of floor to stand on), and the lid edge that shuts it in
+k = C.SKID; x0 = k["x"][0]
+coupon(10, "skid", [("wall", "PETG", part("tray-fl") ^ box(x0 - 5, x0 + k["w"] + 5, -2, 12, -1, H + 1), None, "floor"),
+                    ("lid-edge", "PETG", part("lid-front-l") ^ box(x0 - 5, x0 + k["w"] + 5, -1, 8, 0, H + 1), "flip", "outside face"),
+                    ("skid", "TPU", part("skid-1"), "side", "outer face")])
 
 # --- check, export, time ------------------------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True)
@@ -72,33 +90,38 @@ for old in os.listdir(OUT):
 report = []
 for c in COUPONS:
     plate, px, files, secs, mats, notes = [], 0.0, [], 0.0, set(), []
-    for label, mat, solid, how, face in c["pieces"]:
-        m = bed(solid, how)
+    for label, mat, solid, how, face, *count in c["pieces"]:
+        m = bed(solid, how); count = count[0] if count else 1
         f = kit.check_part("%d-%s-%s" % (c["n"], c["name"], label), m, mat)
         assert f["fits_bed"] and f["on_bed_z0"], label
         if f["pieces"] != 1:
             notes.append("%s is %d bodies" % (label, f["pieces"]))
         fn = "compasso-test-%d-%s-%s-%s.stl" % (c["n"], c["name"], label, mat)
         kit.to_mesh(m).export(os.path.join(OUT, fn)); files.append(fn)
-        secs += m.volume() / RATE[mat]; mats.add(mat)
-        if mat == "PETG":
+        secs += count * m.volume() / RATE[mat]; mats.add(mat)
+        if mat == "PETG" and c["name"] != "handle":
             plate.append(m.translate([px, 0, 0])); px += m.bounding_box()[3] + 8.0
+        if count > 1:
+            notes.append("print %d of %s" % (count, label))
     if len(plate) > 1:
         fn = "compasso-test-%d-%s-plate-PETG.stl" % (c["n"], c["name"])
         trimesh.util.concatenate([kit.to_mesh(m) for m in plate]).export(os.path.join(OUT, fn)); files.append(fn)
     report.append(dict(n=c["n"], name=c["name"], files=files, materials=sorted(mats), minutes=round(secs / 60), hardware=c["hardware"], notes=notes,
-                       faces={l: f for l, _, _, _, f in c["pieces"]}))
+                       faces={p[0]: p[4] for p in c["pieces"]}))
     print("coupon %d %-10s about %3d min  %s  %s" % (c["n"], c["name"], secs / 60, c["hardware"], notes or ""))
 json.dump(report, open(os.path.join(OUT, "coupons.json"), "w"), indent=1)
 
 # --- sheet: every coupon as it goes together -------------------------------------------------------------
 if "--no-render" not in sys.argv:
     LOOK = {"PETG": (render.PETG, 0.25), "TPU": (render.TPU, 0.12), "steel": (np.array([0.62, 0.63, 0.66]), 0.6)}
-    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30)}
+    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-60, 50), 10: (-110, 25)}
     panels = []
     for c in COUPONS:
         groups, shift = {"PETG": [], "TPU": [], "steel": list(c["steel"])}, 0.0
-        for label, mat, solid, how, face in c["pieces"]:
+        if c["name"] == "handle":                                            # shown bolted up, links out, on the two pieces of land
+            hd = C.handle(M.SWING)
+            groups["PETG"] = [p[2] for p in c["pieces"][-2:]] + [v["m"] for k, v in hd.items() if v["mat"] == C.PETG and not k.startswith("grip")]
+        for label, mat, solid, how, face, *_ in c["pieces"] if c["name"] != "handle" else []:
             if c["name"] == "tooth" and label in ("tooth", "shoe"):          # shown swung up, as it holds the laptop
                 solid = C.swing(solid, 90.0, C.TOOTH_X, C.BOSS_Z)
             if c["name"] == "rack":                                              # separate pieces: lay them side by side
@@ -118,6 +141,6 @@ if "--no-render" not in sys.argv:
                 mesh = trimesh.util.concatenate([kit.to_mesh(s) for s in solids]); mesh.apply_translation([0, 0, -lo + 0.3])
                 scene.append((mesh, *LOOK[mat]))
         r = report[c["n"] - 1]
-        panels.append(("%d  %s  (about %d min; %s)" % (c["n"], c["name"], r["minutes"], c["hardware"].split(" (")[0]), scene, *VIEW[c["n"]]))
-    render.sheet(os.path.join(OUT, "coupons.png"), "Compasso test coupons, cut from the case parts", panels, columns=4, pixel=0.16)
+        panels.append(("%d  %s  (about %d min; %s)" % (c["n"], c["name"], r["minutes"], c["hardware"].split(" (")[0].split(";")[0]), scene, *VIEW[c["n"]]))
+    render.sheet(os.path.join(OUT, "coupons.png"), "Compasso test coupons, cut from the case parts", panels, columns=5, pixel=0.16)
 print("done")

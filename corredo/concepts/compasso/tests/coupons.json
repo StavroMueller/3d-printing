@@ -92,7 +92,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 156,
+  "minutes": 149,
   "hardware": "none",
   "notes": [],
   "faces": {
@@ -114,7 +114,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 31,
+  "minutes": 28,
   "hardware": "1 x M3x20, 1 nut (a split lock washer under the head if you like)",
   "notes": [],
   "faces": {
@@ -140,6 +140,84 @@
   "faces": {
    "rail": "floor",
    "runner": "pad face"
+  }
+ },
+ {
+  "n": 8,
+  "name": "handle",
+  "files": [
+   "compasso-test-8-handle-shell-PETG.stl",
+   "compasso-test-8-handle-link-PETG.stl",
+   "compasso-test-8-handle-leaf-soft-PETG.stl",
+   "compasso-test-8-handle-leaf-standard-PETG.stl",
+   "compasso-test-8-handle-leaf-firm-PETG.stl",
+   "compasso-test-8-handle-cup-PETG.stl",
+   "compasso-test-8-handle-land-front-PETG.stl",
+   "compasso-test-8-handle-land-rear-PETG.stl"
+  ],
+  "materials": [
+   "PETG"
+  ],
+  "minutes": 363,
+  "hardware": "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
+  "notes": [
+   "print 2 of shell",
+   "print 2 of link",
+   "print 2 of leaf-soft",
+   "print 2 of leaf-standard",
+   "print 2 of leaf-firm",
+   "print 4 of cup"
+  ],
+  "faces": {
+   "shell": "outside face",
+   "link": "either face (symmetric)",
+   "leaf-soft": "its side: the profile lies on the bed",
+   "leaf-standard": "its side",
+   "leaf-firm": "its side",
+   "cup": "floor",
+   "land-front": "floor",
+   "land-rear": "floor"
+  }
+ },
+ {
+  "n": 9,
+  "name": "honeycomb",
+  "files": [
+   "compasso-test-9-honeycomb-panel-PETG.stl",
+   "compasso-test-9-honeycomb-pad-TPU.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 23,
+  "hardware": "none",
+  "notes": [],
+  "faces": {
+   "panel": "outside face",
+   "pad": "pad face"
+  }
+ },
+ {
+  "n": 10,
+  "name": "skid",
+  "files": [
+   "compasso-test-10-skid-wall-PETG.stl",
+   "compasso-test-10-skid-lid-edge-PETG.stl",
+   "compasso-test-10-skid-skid-TPU.stl",
+   "compasso-test-10-skid-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 27,
+  "hardware": "none",
+  "notes": [],
+  "faces": {
+   "wall": "floor",
+   "lid-edge": "outside face",
+   "skid": "outer face"
   }
  }
 ]
