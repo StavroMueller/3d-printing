@@ -84,3 +84,4 @@ The first one-plate PETG print ran out of filament above about 21 mm, so pieces 
 | # | Coupon | Result | Notes |
 |---|---|---|---|
 | 3 | hinge | pass (owner, 2026-12-10) | no changes |
+| 1 | seam-spine | pass in part (owner, 2026-12-10) | cut-short pieces: nut slot, counterbore and screw clamp tested; tongue seat at 29 mm not yet |
