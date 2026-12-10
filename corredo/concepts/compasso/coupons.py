@@ -84,9 +84,9 @@ os.makedirs(OUT, exist_ok=True)
 for old in os.listdir(OUT):
     if old.endswith(".stl"):
         os.remove(os.path.join(OUT, old))
-def pack(solids, gap=5.0):
-    """Pack bedded solids onto one usable bed: biggest footprint first, each into the lowest-y then lowest-x free spot on a 1 mm grid,
-    in whichever of its two orientations sits lower. Returns one mesh, centred on the bed."""
+def pack(tagged, gap=5.0):
+    """Pack (tag, bedded solid) pairs onto one usable bed: biggest footprint first, each into the lowest-y then lowest-x free spot on a 1 mm grid,
+    in whichever of its two orientations sits lower. Returns one mesh centred on the bed, and each tag with its footprint there."""
     nx, ny = int(kit.USABLE[0]), int(kit.USABLE[1])
     taken, placed = np.zeros((ny, nx), bool), []
     def spot(w, d):                                       # first free (y, x) for a w x d footprint, or None
@@ -95,7 +95,8 @@ def pack(solids, gap=5.0):
             for x in range(nx - w + 1):
                 if not taken[y:y + d, x:x + w].any():
                     return y, x, w, d
-    for m in sorted(solids, key=lambda m: -(m.bounding_box()[3] - m.bounding_box()[0]) * (m.bounding_box()[4] - m.bounding_box()[1])):
+    area = lambda m: (m.bounding_box()[3] - m.bounding_box()[0]) * (m.bounding_box()[4] - m.bounding_box()[1])
+    for tag, m in sorted(tagged, key=lambda tm: -area(tm[1])):
         best = None
         for turn in (0, 90):
             t = m.rotate([0, 0, turn]); q = t.bounding_box(); s = spot(q[3] - q[0], q[4] - q[1])
@@ -104,15 +105,33 @@ def pack(solids, gap=5.0):
         assert best, "coupons do not fit one plate"
         (y, x, w, d), t = best; g = int(gap)
         taken[max(0, y - g):y + d + g, max(0, x - g):x + w + g] = True
-        placed.append(t.translate([x, y, 0]))
-    mesh = trimesh.util.concatenate([kit.to_mesh(m) for m in placed])
-    mesh.apply_translation(-np.append((mesh.bounds[0][:2] + mesh.bounds[1][:2]) / 2, 0))
-    return mesh
+        placed.append((tag, t.translate([x, y, 0])))
+    mesh = trimesh.util.concatenate([kit.to_mesh(m) for tag, m in placed])
+    centre = (mesh.bounds[0][:2] + mesh.bounds[1][:2]) / 2
+    mesh.apply_translation(-np.append(centre, 0))
+    return mesh, [(tag, np.array(m.bounding_box())[[0, 1, 3, 4]] - np.tile(centre, 2)) for tag, m in placed]
 
-report, everything = [], {"PETG": [], "TPU": []}        # everything: each piece, as many times as it is printed, for the one-plate files
+def plate_map(path, plates):
+    """Top view of each one-plate file as the slicer shows it, every piece tagged <coupon><letter>, with the key beside it."""
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    tint = plt.get_cmap("tab10")
+    fig, axes = plt.subplots(1, len(plates), figsize=(9 * len(plates), 9))
+    for ax, (mat, spots) in zip(axes, plates.items()):
+        for (n, letter, label), (x0, y0, x1, y1) in spots:
+            ax.add_patch(plt.Rectangle((x0, y0), x1 - x0, y1 - y0, fc=tint(n - 1), ec="black", alpha=0.75))
+            ax.text((x0 + x1) / 2, (y0 + y1) / 2, "%d%s" % (n, letter), ha="center", va="center", fontsize=8, fontweight="bold")
+        key = sorted({(n, letter, label) for (n, letter, label), _ in spots})
+        ax.text(1.02, 1.0, "\n".join("%d%s  %s" % k for k in key), transform=ax.transAxes, va="top", fontsize=9, family="monospace")
+        half = kit.BED[0] / 2
+        ax.add_patch(plt.Rectangle((-half, -half), 2 * half, 2 * half, fill=False))
+        ax.set_xlim(-half - 3, half + 3); ax.set_ylim(-half - 3, half + 3); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title("%s plate from above, front of the printer at the bottom" % mat); ax.set_xlabel("x: left to right")
+    fig.tight_layout(); fig.savefig(path, dpi=90); plt.close(fig)
+
+report, everything = [], {"PETG": [], "TPU": []}        # everything: ((coupon, letter, label), piece), as many times as it is printed
 for c in COUPONS:
     plate, px, files, secs, mats, notes = [], 0.0, [], 0.0, set(), []
-    for label, mat, solid, how, face, *count in c["pieces"]:
+    for letter, (label, mat, solid, how, face, *count) in zip("abcdefghij", c["pieces"]):
         m = bed(solid, how); count = count[0] if count else 1
         f = kit.check_part("%d-%s-%s" % (c["n"], c["name"], label), m, mat)
         assert f["fits_bed"] and f["on_bed_z0"], label
@@ -120,7 +139,7 @@ for c in COUPONS:
             notes.append("%s is %d bodies" % (label, f["pieces"]))
         fn = "compasso-test-%d-%s-%s-%s.stl" % (c["n"], c["name"], label, mat)
         kit.to_mesh(m).export(os.path.join(OUT, fn)); files.append(fn)
-        secs += count * m.volume() / RATE[mat]; mats.add(mat); everything[mat] += [m] * count
+        secs += count * m.volume() / RATE[mat]; mats.add(mat); everything[mat] += [((c["n"], letter, label), m)] * count
         if mat == "PETG" and c["name"] != "handle":
             plate.append(m.translate([px, 0, 0])); px += m.bounding_box()[3] + 8.0
         if count > 1:
@@ -133,9 +152,11 @@ for c in COUPONS:
     print("coupon %d %-10s about %3d min  %s  %s" % (c["n"], c["name"], secs / 60, c["hardware"], notes or ""))
 json.dump(report, open(os.path.join(OUT, "coupons.json"), "w"), indent=1)
 for mat, solids in everything.items():                   # one plate per filament: every coupon in a single print
-    mesh = pack(solids); e = mesh.extents
+    mesh, everything[mat] = pack(solids); e = mesh.extents
     mesh.export(os.path.join(OUT, "compasso-test-all-%s.stl" % mat))
-    print("all %-4s %d pieces on %.0f x %.0f x %.0f mm, about %.1f h" % (mat, len(solids), e[0], e[1], e[2], sum(m.volume() for m in solids) / RATE[mat] / 3600))
+    print("all %-4s %d pieces on %.0f x %.0f x %.0f mm, about %.1f h" % (mat, len(solids), e[0], e[1], e[2], mesh.volume / RATE[mat] / 3600))
+
+plate_map(os.path.join(OUT, "plate-map.png"), everything)
 
 # --- sheet: every coupon as it goes together -------------------------------------------------------------
 if "--no-render" not in sys.argv:

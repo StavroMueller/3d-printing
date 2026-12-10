@@ -55,3 +55,23 @@ It imports the built parts from `compasso.py` and slices them with boxes; change
 5 mm apart inside the 210 x 210 mm usable bed: one plate per filament. PETG is 31 pieces and about 10.4 h; TPU is
 6 pieces and about 2.2 h (by volume, not sliced). One failed piece can spoil the whole plate, so the per-coupon files
 above remain the safer first print.
+
+`plate-map.png` is the top view of both plates with every piece tagged `<coupon><letter>`. In the slicer, do not
+re-arrange the plate or split it into objects, or the map no longer matches.
+
+### Off the plate, onto the bench
+
+1. Before lifting anything, lay out nine cups or squares of paper numbered 1 to 9.
+2. With the map beside the printer, lift the pieces one coupon at a time and drop each in its cup. The small grey
+   ones are all coupon 8: four cups (8f) and three pairs of leaf springs. The leaves look alike; they sit in a column
+   left of the shells, firm (8e) at the back, standard (8d) in the middle, soft (8c) at the front, with their twins
+   8d at the far right and 8c beside the foot bar. Bag each pair and mark it as it comes off.
+3. Do the same for the TPU plate: 4d to cup 4, 5a and 5c to cup 5, 6c to cup 6, 7b to cup 7, 9c to cup 9.
+4. Clear strings from nut slots, hinge bores and stem holes with a pick. Do not sand or file a mating face: a fit that
+   needs filing is a result to report, not to hide.
+5. Hardware for all nine: 1 x M3x6, 9 x M3x8, 2 x M3x12, 1 x M3x20, 4 x M3x30, 17 nuts, 2 lock washers, 85 mm of
+   1.75 mm filament, the M3 hex key.
+
+Then test in this order, each against its paragraph in "What each one proves": 1, 2 (two minutes each, and they tell
+whether the printer's holes run tight before anything else is judged), 3, 4, 6, 9, 7, 5, and 8 last because it is
+the long one. Note each as pass, tight or loose, with which feature. Every miss names its parameter above.
