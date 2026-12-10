@@ -1,472 +1,523 @@
-"""Maniglia (the handle) - a design spike for Corredo, round two: the handle as a CASSETTE any case can adopt.
+"""Maniglia (the handle) - a Corredo module: a carry handle as a CASSETTE any case can adopt.
 
 One idea: the grip bar hangs on two swinging links (after the Panasonic Toughbook CF-33; the inside is invented).
 Each link turns on an M3 in the cassette and carries an M3 pin whose two printed cups run in grooves inside the bar.
 Stowed, the links fold flat inside the bar and the bar lies flush in the cassette's notch.
 
-Run:  cd corredo && python3 -I spikes/maniglia/maniglia.py        (--no-render skips the sheet)
+Run alone:  cd corredo && python3 -I modules/maniglia/maniglia.py        (--no-render skips the sheet)
+As a module: `import maniglia; M = maniglia.cassette(case_t=<host PETG thickness>, sole_proud=<host foot height>)` builds every part and
+returns them with all the numbers below; nothing is printed, written or drawn until M.main() is called.
 Frame: x along the host's edge (0 = middle of the cassette), y out of the edge (0 = the mounting face),
-z through the thickness (0 and 43 = the two outside faces).
+z through the thickness (0 and CASE_T = the host's two PETG faces).
 
 === INTERFACE: what a host case must provide (also in facts.json under "interface") =====================
- * A straight edge 43 mm thick: a flat face at y = 0 at least 208 mm long, on a PETG wall at least 7 mm deep behind it.
- * Eight M3 bolts on an 18 mm pitch at x = -63, -45, -27, -9, +9, +27, +45, +63, zig-zag in z: 11, 32, 11, 32, 11, 32,
-   11, 32 (from the z = 0 face). Each is an M3x8 cap screw driven from the cassette's notch floor (head sunk 3.2 mm
-   there) into an M3 nut trapped in the HOST: a slot 5.7 wide (x) by 2.6 (y) at y = -4.9 .. -2.3, entered from the
-   nearer outside face (or any face the host can reach), with a 3.4 mm bore from the face to y = -6.5.
- * Four keys ON THE HOST: ribs 6.0 wide (x), 2.0 proud (y), the full 43 in z, centred on x = -54, -18, +18, +54.
+ * A straight edge CASE_T thick (the host sets it; 43 mm when run alone) with a flat face at y = 0 at least 208 mm long.
+   Behind that face the host's wall must be 7 mm of solid PETG wherever bolts and keys are, |x| <= 67.9; beyond that the face must
+   stay flat but the host's ordinary wall will do.
+ * Eight M3 bolts on an 18 mm pitch at x = -63, -45, -27, -9, +9, +27, +45, +63, zig-zag in z: 11, CASE_T - 11, 11, ... (from the
+   z = 0 face). Each is an M3x8 cap screw driven from the cassette's notch floor (head sunk 3.2 mm there) into an M3 nut trapped in
+   the HOST: a slot 5.7 wide (x) by 2.6 (y) at y = -4.9 .. -2.3, entered from the nearer outside face (or any face the host can
+   reach), with a 3.4 mm bore from the face to y = -6.5.
+ * Four keys ON THE HOST: ribs 6.0 wide (x), 2.0 proud (y), the host's full thickness in z, centred on x = -54, -18, +18, +54.
    The cassette carries the matching grooves (6.6 wide, 2.4 deep). The keys take shear along the edge, the bolts only clamp.
- * A seam between two host parts may lie anywhere in |x| < 4: four bolts and two keys land on each side (a splice).
+ * A seam between two host parts may lie in |x| < 4 (four bolts and two keys each side: a splice), or between two bolts where no
+   key stands, |x| from 32.3 to 36.6 (six bolts and three keys one side, two and one the other; tested on Compasso at +33.8).
  * Keep clear: nothing of the host above y = 0 for |x| < 104.5; the bar sweeps up to y = 49.5 when out.
    The host may carry its own band of the same 21.2 mm height beyond |x| = 104.5.
+ * Four TPU soles, two on each outside face, stand SOLE_PROUD (the host's foot height, 0.3 by default) out of the cassette, so its
+   edge meets a desk in the plane of the host's TPU feet and never on bare PETG. They press in on mushroom stems: no glue, replaceable.
  * Left-right and face-face symmetric: the cassette cannot be mounted the wrong way round.
 """
-import os, sys, json
+import os, sys, json, types
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 import kit, render
 from manifold3d import Manifold, CrossSection, OpType, JoinType
 
-# --- Parameters -----------------------------------------------------------------------------------
 NAME = "maniglia"
-CASE_T = kit.size("bag")[2]; ZM = CASE_T / 2   # 43 thick; the links run on the middle plane
-RUN = 0.3                                      # running clearance per side on every sliding fit (0.6 on a width)
-M3_CLEAR, NUT_AF, NUT_T, HEAD_D = 3.4, 5.7, 2.6, 6.2   # clearance bore, nut slot across flats and thickness, head counterbore
-SILL = 5.0                                     # cassette under the notch: 3.2 for a sunk cap head + 1.8 under it
-SKIN = 1.2                                     # TPU grip skin, two 0.6 perimeters
-LIP, TOP_WALL = 3.6, 1.8                       # grip material under and over the runner groove
-CUP_D, CUP_H, CUP_FLOOR = 9.0, 4.5, 1.2        # printed cup on each end of a pin: traps the nut (or head), runs in the groove
-NUT_C = NUT_AF / np.sqrt(3)                     # a nut slides in flats first: the slot's blind end is a corner's reach past the axis
-WASHER_D = 6.6                                 # round seat for a 6.2 lock washer under the nut
-GROOVE_W, GROOVE_D = CUP_D + 2 * RUN, CUP_H + 0.4
-BAR_Y0 = SILL + SKIN                           # underside of the grip's PETG when stowed
-PIVOT_Y = BAR_Y0 + LIP + GROOVE_W / 2          # link pivots, and the pins when stowed
-BAND = PIVOT_Y + GROOVE_W / 2 + TOP_WALL       # what the cassette adds to the case height
-LINK_T, LINK_W, FOOT_R = 6.0, 9.0, 6.4
-HALF = LINK_T / 2 + RUN                        # half the height of the link pocket and of the bar's channel
-SLEEVE_D = 6.4                                 # printed sleeve round each pivot screw; the link foot bore is this + 2 RUN
-SWING, RISE, OPEN_W = 55.0, 28.25, 120.0       # link swing (deg), bar rise, finger opening wanted
-ARM_R = RISE / np.sin(np.radians(SWING))       # pivot to pin
-PIN_OUT = OPEN_W / 2 + LINK_W / 2 / np.sin(np.radians(SWING))   # pin x when out (outer groove end = the travel stop)
-PIVOT_X = PIN_OUT + ARM_R * np.cos(np.radians(SWING))
-PIN_STOW = PIVOT_X - ARM_R
-CAS_X = 104.0                                  # cassette half-length
-RAKE = np.tan(np.radians(20.0))                # notch ends and bar ends lean out 20 degrees
-BAR_X, FLANGE = 73.0, 7.4                      # grip half-length at its underside; wall each side of the channel
-BAR_T = 2 * (HALF + FLANGE)                    # grip in PETG, across
-SOLID_X = PIN_STOW - LINK_W / 2 - 0.9          # the grip is solid between the folded link tips
-GRIP_SCREWS, GRIP_Y = (12.0, 34.0), BAR_Y0 + 6.5
-TAIL_R, RIDGE_AT = 9.4, 7.9                    # heel on the link foot; where the spring's ridge meets it (radii from the pivot)
-EDGE = 0.8                                     # chamfer on the heel's two edges: the flanks the spring clicks over
-LEAF_SPAN, LEAF_W, LEAF_TMAX, LEAF_DEG = 17.0, 3.6, 1.6, -42.0   # spring leaf: between its feet, width, thickest, lie
-LEAF_T = {"soft": 1.2, "standard": 1.4, "firm": 1.6}
-FOOT_r, RIDGE_r = 1.0, 0.6                     # leaf's two feet and its ridge (half-rounds)
-RIDE, SEAT = 0.5, 0.15                         # leaf deflection riding under the heel / left when clicked home
-BOLT_X = [-63.0 + 18.0 * k for k in range(8)]; BOLT_Z = [11.0 if k % 2 == 0 else CASE_T - 11.0 for k in range(8)]
-KEY_X, KEY_W, KEY_H = (-54.0, -18.0, 18.0, 54.0), 6.0, 2.0
-HOST_WALL = 7.0
-CLAMP = (98.5, 4.5)                            # second screw through each cheek
-CBORE, NUT_IN = 7.0, 6.0                       # M3x30 across 43: head sunk 7, nut slot starts 6 in from the other face
-E_PETG, MU = 2000.0, 0.3                       # ASSUMED: modulus MPa, PETG on PETG friction
-S_IN, S_ACROSS, S_STEEL = 25.0, 10.0, 400.0    # ASSUMED allowables, MPa
-STATIC, SNATCH, HAND = 27.0, 100.0, 100.0
-SEG = 64
-STEEL = np.array([0.62, 0.64, 0.67])
 
-rect = lambda x0, x1, y0, y1: CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
-disc = lambda r, x=0.0, y=0.0: CrossSection.circle(r, SEG).translate([x, y])
-ext = lambda cs, z0, z1: Manifold.extrude(cs, z1 - z0).translate([0, 0, z0])
-cyl = lambda r, x, y, z0, z1, n=SEG: Manifold.cylinder(z1 - z0, r, r, n).translate([x, y, z0])
-box = lambda x0, x1, y0, y1, z0, z1: Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
-union = lambda items: Manifold.batch_boolean(list(items), OpType.Add)
-union2 = lambda items: CrossSection.batch_boolean(list(items), OpType.Add)
-mirror = lambda m: m.mirror([1, 0, 0])
-turn = lambda m: m.rotate([0, 180, 0]).translate([0, 0, CASE_T])       # half a turn about the y axis through the middle
-u = lambda deg: np.array([np.cos(np.radians(deg)), np.sin(np.radians(deg))])
-def sector(r, a0, a1, x=0.0, y=0.0):
-    a = np.radians(np.linspace(a0, a1, 40))
-    return CrossSection([[(0.0, 0.0)] + [(r * np.cos(t), r * np.sin(t)) for t in a]]).translate([x, y])
-def prism_x(yz, x0, x1):
-    """Polygon drawn in (y, z), extruded along x."""
-    return Manifold.extrude(CrossSection([yz]), x1 - x0).transform(np.array([[0, 0, 1.0, x0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))
-def cham(cs, z0, z1, c):
-    """Convex outline extruded z0..z1 with a 45 degree chamfer round its lower edge (elephant-foot relief, soft edge)."""
-    return Manifold.batch_hull([ext(cs.offset(-c, JoinType.Miter, 2.0), z0, z0 + 0.01), ext(cs, z0 + c, z1)])
-def teardrop_y(r, x, z, y0, y1):
-    """Hole along y that prints with z up: round with a 45 degree roof."""
-    k = r / np.sqrt(2)
-    cs = disc(r) + CrossSection([[(-k, k), (k, k), (0.0, r * np.sqrt(2))]])
-    return Manifold.extrude(cs, y1 - y0).transform(np.array([[1.0, 0, 0, x], [0, 0, -1.0, y1], [0, 1.0, 0, z]]))
-def cbore_up(x, y, depth):
-    """Counterbore on the bed face for a cap head, with a two-step roof so nothing bridges round a hole."""
-    return union([cyl(HEAD_D / 2, x, y, -1, depth), box(x - HEAD_D / 2, x + HEAD_D / 2, y - M3_CLEAR / 2, y + M3_CLEAR / 2, depth - 0.01, depth + 0.3),
-                  box(x - M3_CLEAR / 2, x + M3_CLEAR / 2, y - M3_CLEAR / 2, y + M3_CLEAR / 2, depth, depth + 0.6)])
-def on_bed(m):
-    b = m.bounding_box()
-    return m.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])
 
-# --- Kinematics -------------------------------------------------------------------------------------
-P = np.array([-PIVOT_X, PIVOT_Y])                            # left pivot; everything on the right is the mirror
-TILT = np.degrees(np.arcsin(RIDGE_r * 0 + 0.0))              # (the ridge is radial)
-# The spring's ridge sits just under each edge of the heel: one edge when stowed, the other when out.
-_zc = (RIDE - SEAT) - RIDGE_r                                # ridge axis above the link's underside when clicked home
-RIDGE_IN = EDGE + _zc - RIDGE_r * np.sqrt(2)                 # how far the ridge axis lies under the heel's edge (mm)
-TAIL_HALF = SWING / 2 + np.degrees(RIDGE_IN / RIDGE_AT)      # heel half-angle about the link's back
-RIDGE_DEG = 180.0 + SWING / 2                                # where the ridge is, seen from the left pivot
-D = P + RIDGE_AT * u(RIDGE_DEG)                              # middle of the left spring
-OPEN_H = RISE
-assert abs(2 * (PIN_OUT - LINK_W / 2 / np.sin(np.radians(SWING))) - OPEN_W) < 1e-6 and OPEN_H >= 25
-assert PIVOT_Y + FOOT_R <= BAND and (RIDE - SEAT) - RIDGE_r * (1 - np.sqrt(0.5)) > 0.1, "ridge would miss the heel's flank"
+def cassette(case_t=None, sole_proud=0.3):
+    """Build the whole cassette for a host edge case_t thick (default: the bag limit in devices.json) whose TPU feet stand sole_proud.
+    Returns a namespace of every parameter, part, pose function, clash figure and fact; its main() writes STLs, facts and the sheet."""
+    # --- Parameters -----------------------------------------------------------------------------------
+    CASE_T = kit.size("bag")[2] if case_t is None else float(case_t); ZM = CASE_T / 2   # the host's PETG thickness; the links run on the middle plane
+    SOLE_PROUD = float(sole_proud)                 # how far the TPU soles stand out of each face: the host's feet (and pads)
+    RUN = 0.3                                      # running clearance per side on every sliding fit (0.6 on a width)
+    M3_CLEAR, NUT_AF, NUT_T, HEAD_D = 3.4, 5.7, 2.6, 6.2   # clearance bore, nut slot across flats and thickness, head counterbore
+    SILL = 5.0                                     # cassette under the notch: 3.2 for a sunk cap head + 1.8 under it
+    SKIN = 1.2                                     # TPU grip skin, two 0.6 perimeters
+    # TPU sole on each cheek's outside face: a strip sunk 0.5 mm with two mushroom stems (the proportions of Compasso's runners)
+    SOLE = dict(x0=77.5, x1=94.0, y=8.2, w=4.4, stems=(81.0, 90.5), sink=0.5, r=1.4, hole=1.5, top=4.3, bulb=1.9, room=2.05)
+    LIP, TOP_WALL = 3.6, 1.8                       # grip material under and over the runner groove
+    CUP_D, CUP_H, CUP_FLOOR = 9.0, 4.5, 1.2        # printed cup on each end of a pin: traps the nut (or head), runs in the groove
+    NUT_C = NUT_AF / np.sqrt(3)                     # a nut slides in flats first: the slot's blind end is a corner's reach past the axis
+    WASHER_D = 6.6                                 # round seat for a 6.2 lock washer under the nut
+    GROOVE_W, GROOVE_D = CUP_D + 2 * RUN, CUP_H + 0.4
+    BAR_Y0 = SILL + SKIN                           # underside of the grip's PETG when stowed
+    PIVOT_Y = BAR_Y0 + LIP + GROOVE_W / 2          # link pivots, and the pins when stowed
+    BAND = PIVOT_Y + GROOVE_W / 2 + TOP_WALL       # what the cassette adds to the case height
+    LINK_T, LINK_W, FOOT_R = 6.0, 9.0, 6.4
+    HALF = LINK_T / 2 + RUN                        # half the height of the link pocket and of the bar's channel
+    SLEEVE_D = 6.4                                 # printed sleeve round each pivot screw; the link foot bore is this + 2 RUN
+    SWING, RISE, OPEN_W = 55.0, 28.25, 120.0       # link swing (deg), bar rise, finger opening wanted
+    ARM_R = RISE / np.sin(np.radians(SWING))       # pivot to pin
+    PIN_OUT = OPEN_W / 2 + LINK_W / 2 / np.sin(np.radians(SWING))   # pin x when out (outer groove end = the travel stop)
+    PIVOT_X = PIN_OUT + ARM_R * np.cos(np.radians(SWING))
+    PIN_STOW = PIVOT_X - ARM_R
+    CAS_X = 104.0                                  # cassette half-length
+    RAKE = np.tan(np.radians(20.0))                # notch ends and bar ends lean out 20 degrees
+    BAR_X, FLANGE = 73.0, 7.4                      # grip half-length at its underside; wall each side of the channel
+    BAR_T = 2 * (HALF + FLANGE)                    # grip in PETG, across
+    SOLID_X = PIN_STOW - LINK_W / 2 - 0.9          # the grip is solid between the folded link tips
+    GRIP_SCREWS, GRIP_Y = (12.0, 34.0), BAR_Y0 + 6.5
+    TAIL_R, RIDGE_AT = 9.4, 7.9                    # heel on the link foot; where the spring's ridge meets it (radii from the pivot)
+    EDGE = 0.8                                     # chamfer on the heel's two edges: the flanks the spring clicks over
+    LEAF_SPAN, LEAF_W, LEAF_TMAX, LEAF_DEG = 17.0, 3.6, 1.6, -42.0   # spring leaf: between its feet, width, thickest, lie
+    LEAF_T = {"soft": 1.2, "standard": 1.4, "firm": 1.6}
+    FOOT_r, RIDGE_r = 1.0, 0.6                     # leaf's two feet and its ridge (half-rounds)
+    RIDE, SEAT = 0.5, 0.15                         # leaf deflection riding under the heel / left when clicked home
+    BOLT_X = [-63.0 + 18.0 * k for k in range(8)]; BOLT_Z = [11.0 if k % 2 == 0 else CASE_T - 11.0 for k in range(8)]
+    KEY_X, KEY_W, KEY_H = (-54.0, -18.0, 18.0, 54.0), 6.0, 2.0
+    HOST_WALL = 7.0
+    LAND_X = BOLT_X[-1] + NUT_AF / 2 + 2.0             # the host wall must be HOST_WALL deep out to here; beyond, only flat
+    SEAM_WINDOW = (27.0 + NUT_AF / 2 + 2.4, 45.0 - NUT_AF / 2 - 5.6)   # a seam between the +-27 and +-45 bolts: clear of both nut traps
+    CLAMP = (98.5, 4.5)                            # second screw through each cheek
+    NUT_IN = 6.0; CBORE = CASE_T - 30.0 - NUT_IN    # M3x30 across the thickness: nut slot 6 in from one face, head sunk what is left on the other (7 at 43)
+    assert 3.4 <= CBORE <= 9.0, "an M3x30 does not suit a %g mm edge" % CASE_T
+    E_PETG, MU = 2000.0, 0.3                       # ASSUMED: modulus MPa, PETG on PETG friction
+    S_IN, S_ACROSS, S_STEEL = 25.0, 10.0, 400.0    # ASSUMED allowables, MPa
+    STATIC, SNATCH, HAND = 27.0, 100.0, 100.0
+    SEG = 64
+    STEEL = np.array([0.62, 0.64, 0.67])
 
-# --- Link: one flat symmetric plate, the same on both sides ----------------------------------------------
-def build_link():
-    """Link frame: pivot at the origin, pin at (ARM_R, 0), heel pointing back. Printed flat."""
-    tail = sector(TAIL_R, 180 - TAIL_HALF, 180 + TAIL_HALF)
-    body = union([cham(disc(FOOT_R), 0, LINK_T, 0.4), cham(rect(0, ARM_R, -LINK_W / 2, LINK_W / 2), 0, LINK_T, 0.4),
-                  cham(disc(LINK_W / 2, ARM_R), 0, LINK_T, 0.4), cham(tail, 0, LINK_T, EDGE)])
-    for s in (1, -1):                                         # the same chamfer on the heel's upper edges: either face may be up
-        wedge = prism_x([(-EDGE, LINK_T + 0.01), (0.01, LINK_T - EDGE), (0.01, LINK_T + 0.01)], FOOT_R - 1.5, TAIL_R + 1)
-        wedge = wedge if s > 0 else wedge.mirror([0, 1, 0])
-        body -= wedge.rotate([0, 0, 180 + s * TAIL_HALF])
-    return body - cyl(SLEEVE_D / 2 + RUN, 0, 0, -1, LINK_T + 1) - cyl(M3_CLEAR / 2, ARM_R, 0, -1, LINK_T + 1)
-link = build_link()
-
-def build_cup():
-    """Runner: a round cup with a hexagonal pocket. One goes under the pin's head, one traps its nut. Printed floor down."""
-    pocket = union([cyl(NUT_AF / np.sqrt(3), 0, 0, CUP_FLOOR, CUP_H + 1, 6), cyl(WASHER_D / 2, 0, 0, CUP_FLOOR, CUP_FLOOR + 0.9),      # lock washer on the floor,
-                    Manifold.cylinder(0.45, WASHER_D / 2, NUT_AF / 2, SEG).translate([0, 0, CUP_FLOOR + 0.9])])                           # a 45 degree roof over it, the nut above
-    return cham(disc(CUP_D / 2), 0, CUP_H, 0.4) - pocket - cyl(M3_CLEAR / 2, 0, 0, -1, CUP_H)
-cup = build_cup()
-
-def build_leaf(t):
-    """Spring leaf, printed on its side (this profile on the bed, LEAF_W tall): two feet, a ridge, thickness t between."""
-    top = FOOT_r + LEAF_TMAX + (2 * FOOT_r - FOOT_r)          # ridge crest above the feet's undersides: the same for every t
-    half = LEAF_SPAN / 2
-    prof = union2([rect(-half - 1.0, half + 1.0, FOOT_r, FOOT_r + t), disc(FOOT_r, -half, FOOT_r), disc(FOOT_r, half, FOOT_r),
-                   rect(-RIDGE_r, RIDGE_r, FOOT_r + t - 0.01, top - RIDGE_r), disc(RIDGE_r, 0, top - RIDGE_r)])
-    return ext(prof.offset(-0.2, JoinType.Round), 0, 0.21) + ext(prof, 0.2, LEAF_W)      # one inset first layer instead of a chamfer: no elephant foot on the ridge
-LEAF_TOP = 2 * FOOT_r + LEAF_TMAX
-Z_UNDER = ZM + HALF - LINK_T                                  # link underside when its spring holds it against the far shell
-Z_PAD = Z_UNDER + RIDE - LEAF_TOP                             # where the feet stand: the free ridge stands RIDE into the link's way
-def leaf_frame(m):
-    """From the leaf's print frame (along, up, across) to its place under the left link."""
-    c, s = np.cos(np.radians(LEAF_DEG)), np.sin(np.radians(LEAF_DEG))
-    return m.transform(np.array([[c, 0, s, D[0] - s * LEAF_W / 2], [s, 0, -c, D[1] + c * LEAF_W / 2], [0, 1.0, 0, Z_PAD]]))
-leaves = {k: build_leaf(t) for k, t in LEAF_T.items()}
-
-# --- Cassette shell: ONE part, printed twice. The second is the first turned half a turn about y. -------------------
-def cheek_2d():
-    f = lambda y: -(BAR_X + 0.5) - RAKE * (y - SILL)          # left end of the notch
-    return CrossSection([[(-CAS_X + 2, 0), (f(0), 0), (f(BAND), BAND), (-CAS_X, BAND), (-CAS_X, 2)]])
-def link_pocket_2d():
-    sweep = [rect(0, 46, -LINK_W / 2 - RUN, LINK_W / 2 + RUN).rotate(a).translate(list(P)) for a in np.arange(0, SWING + 0.1, 2.5)]
-    heel = sector(TAIL_R + 0.4, 180 - TAIL_HALF - 1.0, 180 + TAIL_HALF + SWING, *P)   # its far end is the HARD STOP at out
-    return union2([disc(FOOT_R + 0.4, *P), heel] + sweep)
-def leaf_pocket():
-    half = LEAF_SPAN / 2 + 1.0 + RUN
-    v = FOOT_r * (np.sqrt(2) - 1)                             # a foot sits this much lower in a 90 degree vee than on a flat
-    cut = union([box(-half + 4.0, half, -1, 12, -RUN, LEAF_W + RUN), box(-half, -half + 4.01, v, 12, -RUN, LEAF_W + RUN),
-                 Manifold.extrude(CrossSection([[(-LEAF_SPAN / 2, -1.0 + v), (-LEAF_SPAN / 2 + 1.0, v + 0.01), (-LEAF_SPAN / 2 - 1.0, v + 0.01)]]), LEAF_W + 2 * RUN).translate([0, 0, -RUN])])
-    return leaf_frame(cut) ^ box(-200, 200, -50, 50, 0, ZM)   # the outboard foot sits in a vee: it locates the leaf, the inboard one slides
-def build_shell():
-    """Shell for z = 0 .. ZM, outside face on the bed. Carries both pivots, both stops, a spring seat and the whole interface."""
-    left, pk = cheek_2d(), link_pocket_2d()
-    sill = CrossSection([[(-CAS_X + 2, 0), (CAS_X - 2, 0), (CAS_X, 2), (CAS_X, SILL), (-CAS_X, SILL), (-CAS_X, 2)]])
-    body = union([cham(left, 0, ZM, 1.2), cham(left.mirror([1, 0]), 0, ZM, 1.2), cham(sill, 0, ZM, 1.2)])
-    body -= ext(pk + pk.mirror([1, 0]), ZM - HALF, ZM + 1) + leaf_pocket()
-    for s in (-1, 1):
-        body += cyl(SLEEVE_D / 2, s * PIVOT_X, PIVOT_Y, ZM - HALF - 0.01, ZM)
-    for x, y in ((PIVOT_X, PIVOT_Y), CLAMP):                  # left: sunk head; right: nut in a side-entry slot
-        body -= cyl(M3_CLEAR / 2, -x, y, CBORE, ZM + 1) + cbore_up(-x, y, CBORE) + cyl(M3_CLEAR / 2, x, y, NUT_IN, ZM + 1)
-    body -= box(PIVOT_X - NUT_AF / 2, PIVOT_X + NUT_AF / 2, PIVOT_Y - NUT_C, BAND + 1, NUT_IN, NUT_IN + NUT_T)       # from the top face
-    body -= box(CLAMP[0] - NUT_C, CAS_X + 1, CLAMP[1] - NUT_AF / 2, CLAMP[1] + NUT_AF / 2, NUT_IN, NUT_IN + NUT_T)   # from the end face
-    for x, z in zip(BOLT_X, BOLT_Z):                          # the interface: bolts through the sill, heads sunk in the notch floor
-        if z < ZM:
-            body -= teardrop_y(M3_CLEAR / 2, x, z, -1, SILL + 1) + teardrop_y(HEAD_D / 2, x, z, SILL - 3.2, SILL + 1)
-    for x in KEY_X:
-        body -= box(x - KEY_W / 2 - RUN, x + KEY_W / 2 + RUN, -1, KEY_H + 0.4, -1, ZM + 1)
-    return body
-shell = build_shell()
-
-# --- Grip: ONE half, printed twice, clamped by four M3x12 through the solid middle ------------------------------------
-BAR_TOP_X = BAR_X + (BAND - BAR_Y0) * RAKE
-def build_grip():
-    """Half for z below the middle plane, in the cassette's frame with the bar stowed. Outside face on the bed."""
-    h = BAR_T / 2
-    plan = CrossSection([[(-BAR_X, BAR_Y0), (BAR_X, BAR_Y0), (BAR_TOP_X, BAND), (-BAR_TOP_X, BAND)]])
-    half = ext(plan, -h, 0) ^ prism_x([(BAR_Y0 + 3.0, -h), (BAND - 1.5, -h), (BAND, -h + 1.5), (BAND, 0), (BAR_Y0, 0), (BAR_Y0, -h + 3.0)], -100, 100)
-    stadium = union2([rect(PIN_STOW, PIN_OUT, PIVOT_Y - GROOVE_W / 2, PIVOT_Y + GROOVE_W / 2), disc(GROOVE_W / 2, PIN_STOW, PIVOT_Y), disc(GROOVE_W / 2, PIN_OUT, PIVOT_Y)])
-    cuts = [ext(stadium + stadium.mirror([1, 0]), -HALF - GROOVE_D, 0)]
-    for s in (1, -1):
-        cuts.append(box(min(s * SOLID_X, s * 100), max(s * SOLID_X, s * 100), 0, PIVOT_Y + LINK_W / 2 + RUN, -HALF, 1))   # the channel
-    for x in GRIP_SCREWS:                                     # +x: sunk head; -x: nut in a slot entered from the underside, under the skin
-        cuts += [cyl(M3_CLEAR / 2, x, GRIP_Y, -h + 6.2, 1), cbore_up(x, GRIP_Y, 6.2).translate([0, 0, -h]), cyl(M3_CLEAR / 2, -x, GRIP_Y, -h + 3.0, 1),
-                 box(-x - NUT_AF / 2, -x + NUT_AF / 2, BAR_Y0 - 1, GRIP_Y + NUT_C, -h + 3.0, -h + 3.0 + NUT_T)]
-    cuts.append(prism_x([(17.2, -h - 0.01), (19.6, -h - 0.01), (18.4, -h + 1.2)], -BAR_X + 0.5, BAR_X - 0.5))             # the skin's lip
-    cuts += [box(-40.2, 40.2, BAR_Y0 - 1, 8.1, -0.7, 1), box(-40.2, 40.2, 7.9, 10.7, -1.6, 1)]                            # the skin's keel and its bead
-    return half - union(cuts)
-grip = build_grip()
-
-def build_skin():
-    """TPU skin: a U under and up both faces, lips in the grip's grooves, and a beaded keel pinched between the two halves."""
-    h, o, k = BAR_T / 2, BAR_T / 2 + SKIN, SKIN * (np.sqrt(2) - 1)
-    prof = [(-h + 3.0 - k, SILL), (h - 3.0 + k, SILL), (o, BAR_Y0 + 3.0 + k), (o, 19.6), (h, 19.6), (h - 1.2, 18.4), (h, 17.2), (h, BAR_Y0 + 3.0),
-            (h - 3.0, BAR_Y0), (-h + 3.0, BAR_Y0), (-h, BAR_Y0 + 3.0), (-h, 17.2), (-h + 1.2, 18.4), (-h, 19.6), (-o, 19.6), (-o, BAR_Y0 + 3.0 + k)]
-    keel = [(-0.7, BAR_Y0 - 0.1), (0.7, BAR_Y0 - 0.1), (0.7, 8.0), (1.5, 8.8), (1.5, 10.4), (-1.5, 10.4), (-1.5, 8.8), (-0.7, 8.0)]
-    along = lambda pts, x0, x1: Manifold.extrude(CrossSection([pts]), x1 - x0).transform(np.array([[0, 0, 1.0, x0], [0, 1.0, 0, 0], [-1.0, 0, 0, 0]]))
-    body = along(prof, -BAR_X + 0.5, BAR_X - 0.5) + along(keel, -40.0, 40.0)
-    slot = box(SOLID_X, 100, SILL - 1, BAR_Y0 + 0.1, -HALF - RUN, HALF + RUN)
-    return body - slot - mirror(slot)
-skin = build_skin()
-
-# --- Dummy host: ONE part, printed twice, butted at a seam under the middle of the cassette --------------------------------
-def build_stub():
-    """A piece of host edge for x > 0 that reproduces the interface: keys, nut slots, and a lug to hang weight from."""
-    body = cham(rect(0.1, CAS_X, -8.0, 0), 0, CASE_T, 0.6) + cham(rect(30, 42, -20.0, -7.9), 0, 17.0, 0.6) - cyl(4.0, 36, -14.0, -1, 18)
-    for x in KEY_X:
-        if x > 0:
-            body += cham(rect(x - KEY_W / 2, x + KEY_W / 2, -0.1, KEY_H), 0, CASE_T, 0.6)
-    for x, z in zip(BOLT_X, BOLT_Z):
-        if x > 0:
-            body -= teardrop_y(M3_CLEAR / 2, x, z, -6.5, 1)
-            body -= box(x - NUT_AF / 2, x + NUT_AF / 2, -4.9, -4.9 + NUT_T, -1 if z < ZM else z - NUT_C, z + NUT_C if z < ZM else CASE_T + 1)
-    return body
-stub = build_stub()
-
-# --- Hardware ----------------------------------------------------------------------------------------
-def screw(length, x, y, seat_z, nut_z=None, flats_x=False):
-    """M3 cap screw pointing -z, head seated at seat_z; nut_z is the nut's lower face; flats_x turns its flats to face +-x."""
-    parts = [cyl(1.5, x, y, seat_z - length, seat_z), cyl(2.75, x, y, seat_z, seat_z + 3.0)]
-    if nut_z is not None:
-        parts.append(Manifold.cylinder(2.4, 3.175, 3.175, 6).rotate([0, 0, 30.0 if flats_x else 0.0]).translate([x, y, nut_z]))
-    return union(parts)
-def pin_set():
-    """Pin in the link's frame: M3x12 through the tip, a cup under the head, a cup over lock washer and nut."""
-    s = screw(12, ARM_R, 0, LINK_T + CUP_FLOOR, -CUP_FLOOR - 0.8 - 2.4) + (cyl(3.1, ARM_R, 0, -CUP_FLOOR - 0.8, -CUP_FLOOR) - cyl(1.6, ARM_R, 0, -3, 0))
-    cups = cup.translate([ARM_R, 0, LINK_T]) + cup.rotate([180, 0, 0]).translate([ARM_R, 0, 0])
-    return s, cups
-_right = screw(30, PIVOT_X, PIVOT_Y, CASE_T - CBORE, NUT_IN + 0.1, True) + screw(30, *CLAMP, CASE_T - CBORE, NUT_IN + 0.1)
-cas_screws = _right + turn(_right)
-_gl = union([screw(12, -x, GRIP_Y, ZM + BAR_T / 2 - 6.2, ZM - BAR_T / 2 + 3.1, True) for x in GRIP_SCREWS])
-grip_screws = _gl + turn(_gl)
-bolt = lambda x, z: screw(8, 0, 0, 0, -6.6, True).rotate([-90, 0, 0]).translate([x, SILL - 3.2, z])     # head in the notch floor, nut in the host
-bolts = union([bolt(x, z) for x, z in zip(BOLT_X, BOLT_Z)])
-
-# --- Poses ---------------------------------------------------------------------------------------------
-def pose(left, right):
-    """Everything that moves, for link angles left/right (deg). The bar rides on the two pins and tilts if they differ."""
-    out = {}
-    place = lambda m, a: m.translate([0, 0, ZM - LINK_T / 2]).rotate([0, 0, a]).translate([P[0], P[1], 0])
-    s, cups = pin_set()
-    out["link-l"], out["pin-l"], out["cups-l"] = place(link, left), place(s, left), place(cups, left)
-    out["link-r"], out["pin-r"], out["cups-r"] = mirror(place(link, right)), mirror(place(s, right)), mirror(place(cups, right))
-    tl, tr = P + ARM_R * u(left), np.array([-P[0], P[1]]) + ARM_R * u(180 - right)
-    tilt, mid = np.degrees(np.arctan2(tr[1] - tl[1], tr[0] - tl[0])), (tl + tr) / 2
-    move = lambda m: m.translate([0, -PIVOT_Y, -ZM]).rotate([0, 0, tilt]).translate([mid[0], mid[1], ZM])
-    g = grip.translate([0, 0, ZM])
-    out.update({"grip-a": move(g), "grip-b": move(turn(g)), "skin": move(skin.translate([0, 0, ZM])), "grip-screws": move(grip_screws)})
-    return out
-def follow(lifted):
-    """Lift one end only: the other link cannot stay flat, it lies along the tilted bar. Returns its angle (deg)."""
-    b = 0.0
-    for _ in range(60):
-        b = float(np.degrees(np.arctan2(ARM_R * (np.sin(np.radians(lifted)) - np.sin(np.radians(b))),
-                                        2 * PIVOT_X - ARM_R * (np.cos(np.radians(lifted)) + np.cos(np.radians(b))))))
-    return b
-FOLLOW = follow(SWING)
-def fixed(spring="standard", host=True):
-    lf = leaf_frame(leaves[spring])
-    out = {"shell-a": shell, "shell-b": turn(shell), "leaf-l": lf, "leaf-r": turn(lf), "cas-screws": cas_screws}
-    if host:
-        out.update({"stub-r": stub, "stub-l": turn(stub), "bolts": bolts})
-    return out
-
-# --- Print orientation and checks ------------------------------------------------------------------------
-PRINT = {  # name: (solid on the bed, material, bed face, count, note on supports and bridges)
-    "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes have teardrop roofs"),
-    "link":          (link, "PETG", "either face (symmetric)", 2, "none"),
-    "leaf-soft":     (leaves["soft"], "PETG", "its side: the profile lies on the bed", 2, "none; first layer inset 0.2; use a brim"),
-    "leaf-standard": (leaves["standard"], "PETG", "its side", 2, "none; first layer inset 0.2; use a brim"),
-    "leaf-firm":     (leaves["firm"], "PETG", "its side", 2, "none; first layer inset 0.2; use a brim"),
-    "cup":           (cup, "PETG", "floor", 4, "none"),
-    "grip":          (on_bed(grip), "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs"),
-    "skin":          (on_bed(skin.transform(np.array([[0, 0, 1.0, 0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))), "TPU", "underside of the grip", 1, "none; 45 degree lips and bead"),
-    "host-stub":     (stub, "PETG", "one outside face (stands 43 tall)", 2, "none; teardrop cross holes"),
-}
-print("Maniglia cassette: %.0f x %.1f x %.0f mm, +%.1f mm on the case; bar rises %.1f, opening %.0f x %.1f; grip %.1f x %.1f" % (
-    2 * CAS_X, BAND, CASE_T, BAND, RISE, OPEN_W, OPEN_H, BAR_T + 2 * SKIN, BAND - SILL))
-facts = {"name": "Maniglia", "variant": "Altalena cassette: a grip bar on two swinging links, as a bolt-on module", "parts": []}
-FLOW = {"PETG": 6.0, "TPU": 3.0}                             # mm3/s caps; 70 % of the cap is taken as the average
-def print_minutes(m, material):
-    shell_v = min(m.volume(), m.surface_area() * 1.2)        # three perimeters, 0.9 mm skins
-    return (shell_v + 0.2 * (m.volume() - shell_v)) / (FLOW[material] * 0.7) / 60.0
-minutes = {}
-for label, (m, material, face, count, supports) in PRINT.items():
-    f = kit.check_part(label, m, material)
-    assert f["fits_bed"] and f["pieces"] == 1 and f["on_bed_z0"], label
-    minutes[label] = print_minutes(m, material)
-    f.update(bed_face=face, count=count, supports=supports, stl="%s-%s.stl" % (NAME, label), estimated_print_min_each=round(minutes[label], 1))
-    facts["parts"].append(f)
-    kit.to_mesh(m).export(os.path.join(HERE, "%s-%s.stl" % (NAME, label)))
-
-# --- Clash: the whole motion, one end up, and screws against everything but their own bores -----------------------
-def clash_report():
-    fx = fixed()
-    printed_fixed = fx["shell-a"] + fx["shell-b"] + fx["stub-l"] + fx["stub-r"]
-    steel_fixed, springs = fx["cas-screws"] + fx["bolts"], fx["leaf-l"] + fx["leaf-r"]
-    w = {k: 0.0 for k in ("links_vs_cassette", "bar_vs_cassette_and_host", "links_vs_bar", "runners_vs_bar", "screws_vs_printed", "skin_vs_links_and_runners")}
-    poses = [(a, a) for a in np.linspace(0, SWING, 12)] + [(a, follow(a)) for a in np.linspace(8, SWING, 6)] + [(follow(a), a) for a in (20.0, SWING)]
-    for left, right in poses:
-        p = pose(left, right)
-        links, pins, cups, bar = p["link-l"] + p["link-r"], p["pin-l"] + p["pin-r"], p["cups-l"] + p["cups-r"], p["grip-a"] + p["grip-b"]
-        for key, v in (("links_vs_cassette", kit.clash(links + cups, printed_fixed)), ("bar_vs_cassette_and_host", kit.clash(bar + p["skin"], printed_fixed + springs)),
-                       ("links_vs_bar", kit.clash(links, bar)), ("runners_vs_bar", kit.clash(cups + pins, bar)),
-                       ("screws_vs_printed", kit.clash(steel_fixed + p["grip-screws"], printed_fixed + links + bar + cups + springs + p["skin"])
-                        + kit.clash(pins, printed_fixed + links + cups + p["skin"])),
-                       ("skin_vs_links_and_runners", kit.clash(p["skin"], links + pins + cups))):
-            w[key] = max(w[key], round(v, 2))
-    w["poses_checked"] = len(poses)
-    w["springs_vs_shells"] = round(kit.clash(springs, fx["shell-a"] + fx["shell-b"]), 2)
-    w["shell_vs_shell"] = round(kit.clash(fx["shell-a"], fx["shell-b"]), 2)
-    w["cassette_vs_host"] = round(kit.clash(fx["shell-a"] + fx["shell-b"], fx["stub-l"] + fx["stub-r"]), 2)
-    w["grip_half_vs_half"] = round(kit.clash(grip.translate([0, 0, ZM]), turn(grip.translate([0, 0, ZM]))), 2)
-    w["intended"] = {"spring_preload_on_heel_stowed_mm3": round(kit.clash(springs, pose(0, 0)["link-l"] + pose(0, 0)["link-r"]), 2),
-                     "spring_preload_on_heel_out_mm3": round(kit.clash(springs, pose(SWING, SWING)["link-l"] + pose(SWING, SWING)["link-r"]), 2),
-                     "skin_squeezed_on_grip_mm3": round(kit.clash(skin, grip + turn(grip.translate([0, 0, ZM])).translate([0, 0, -ZM])), 1)}
-    return w
-clash = clash_report()
-print("clash", clash)
-assert all(clash[n] < 0.05 for n in ("links_vs_cassette", "bar_vs_cassette_and_host", "links_vs_bar", "runners_vs_bar", "screws_vs_printed",
-                                     "skin_vs_links_and_runners", "springs_vs_shells", "shell_vs_shell", "cassette_vs_host", "grip_half_vs_half")), "clash"
-lp = leaf_frame(box(-LEAF_SPAN / 2 - 1.3, LEAF_SPAN / 2 + 1.3, 0, 1, -RUN, LEAF_W + RUN)).bounding_box()
-assert lp[0] > -CAS_X + 1.8 and lp[1] > 1.5 and lp[4] < BAND - 1.2, "spring pocket leaves no wall: %s" % (lp,)
-
-# --- Detent: a leaf on two feet under each link's heel; three leaves to choose the click ---------------------------
-def detent(t):
-    k = 48 * E_PETG * (LEAF_W * t ** 3 / 12) / LEAF_SPAN ** 3          # centre load on two supports
-    n = k * RIDE
-    f_tan = n * (1 + MU) / (1 - MU)                                    # to push a 45 degree edge up over the ridge
-    return {"leaf_thickness_mm": t, "stiffness_N_per_mm": round(k, 1), "click_force_on_bar_N": round(2 * f_tan * RIDGE_AT / ARM_R, 1),
-            "drag_between_clicks_N": round(2 * MU * n * RIDGE_AT / ARM_R, 1), "peak_strain_percent": round(100 * 6 * RIDE * t / LEAF_SPAN ** 2, 2),
-            "strain_left_when_clicked_percent": round(100 * 6 * SEAT * t / LEAF_SPAN ** 2, 2)}
-DETENT = {k: detent(t) for k, t in LEAF_T.items()}
-for k, v in DETENT.items():
-    print("spring %-9s %s" % (k, v)); assert v["peak_strain_percent"] < 2.0
-STOP_AREA = (LINK_T - 2 * EDGE) * (TAIL_R - FOOT_R)
-STOP_SHOVE = S_IN * STOP_AREA * ((TAIL_R + FOOT_R) / 2) / ARM_R       # sideways force at the pin that the heel stop carries
-
-# --- Loads: fingers -> skin -> grip -> two grooves -> cups -> pins -> links in tension -> pivot screws -> shells -> bolts and keys -> host
-def stresses(per_side):
-    t = per_side / np.sin(np.radians(SWING))
-    m_bar = 2 * per_side * (2 * PIN_OUT / 4 - HAND / 8)
-    out = {"link_tension_N": t,
-           "grip_bending_flanges_only_MPa": (m_bar / (2 * FLANGE * (BAND - BAR_Y0) ** 2 / 6), S_IN),
-           "link_net_at_foot_MPa": (t / ((2 * FOOT_R - SLEEVE_D - 2 * RUN) * LINK_T), S_IN),
-           "link_net_at_pin_MPa": (t / ((LINK_W - M3_CLEAR) * LINK_T), S_IN),
-           "link_bearing_on_pin_MPa": (t / (3.0 * LINK_T), S_IN),
-           "cup_bearing_in_groove_MPa": (t / 2 / (CUP_D * CUP_H * 0.5), S_IN),
-           "groove_lip_bending_ACROSS_layers_MPa": (6 * (t / 2) * (GROOVE_D / 2) / (12.0 * LIP ** 2), S_ACROSS),
-           "pivot_screw_bending_steel_MPa": (t * (2 * HALF) / 8 / (np.pi * 2.39 ** 3 / 32), S_STEEL),
-           "pin_screw_bending_steel_MPa": (t / 2 * (CUP_H / 2 + 0.2) / (np.pi * 2.39 ** 3 / 32), S_STEEL),
-           "mount_bolt_head_on_1.8mm_sill_ACROSS_layers_MPa": (2 * per_side / 8 / (np.pi * 2.75 * 2 * 1.8), S_ACROSS),
-           "host_nut_on_2.3mm_wall_MPa": (2 * per_side / 8 / (3 * NUT_AF * 2.3), S_IN)}
-    res = {k: (round(float(v), 1) if not isinstance(v, tuple) else {"stress": round(float(v[0]), 2), "allow": v[1], "safety_factor": round(float(v[1] / v[0]), 1)}) for k, v in out.items()}
-    gov = min((v for v in res.values() if isinstance(v, dict)), key=lambda v: v["safety_factor"])
-    res["governing"] = [k for k, v in res.items() if v is gov][0]; res["governing_safety_factor"] = gov["safety_factor"]
-    return res
-load = {"snatch_100N_shared": stresses(SNATCH / 2), "snatch_100N_all_on_one_link": stresses(SNATCH), "static_27N_shared": stresses(STATIC / 2)}
-for k, v in load.items():
-    print("load %-28s governing: %s, safety factor %.1f" % (k, v["governing"], v["governing_safety_factor"]))
-
-# --- Facts ---------------------------------------------------------------------------------------------------
-mins = lambda names: round(sum(minutes[n] * c for n, c in names))
-FIRST = (("shell", 2), ("link", 2), ("leaf-soft", 2), ("leaf-standard", 2), ("leaf-firm", 2), ("cup", 4))
-SECOND = (("grip", 2), ("host-stub", 2))
-facts.update(
-    interface={
-        "host_edge": {"thickness_mm": CASE_T, "flat_face_length_mm": 2 * CAS_X, "min_solid_PETG_wall_behind_face_mm": HOST_WALL},
-        "frame": "x along the edge from the cassette's middle, y out of the mounting face, z from one outside face",
-        "bolts": {"screw": "M3x8 socket cap, eight", "pitch_mm": 18.0, "x_mm": BOLT_X, "z_mm": BOLT_Z, "driven_from": "the cassette's notch floor; heads sunk 3.2 mm",
-                  "nut": "M3, trapped in the HOST: slot %.1f (x) by %.1f (y) at y = -4.9 .. -2.3, entered from the nearer outside face; %.1f bore from the face to y = -6.5" % (NUT_AF, NUT_T, M3_CLEAR)},
-        "keys_on_host": {"x_mm": list(KEY_X), "width_x_mm": KEY_W, "proud_y_mm": KEY_H, "z": "full thickness", "cassette_groove_mm": [KEY_W + 2 * RUN, KEY_H + 0.4],
-                         "job": "shear along the edge and the splice; the bolts only clamp. Across the thickness the bolts locate (3.4 bores)"},
-        "seam": "a host seam may lie anywhere in |x| < 4 mm: four bolts and two keys each side",
-        "keep_clear": {"above_face_for_abs_x_below_mm": CAS_X + 0.5, "bar_sweeps_to_y_mm": round(BAND + RISE, 1), "cassette_envelope_mm": [2 * CAS_X, BAND, CASE_T]},
-        "symmetry": "left-right and face-face: it cannot be mounted the wrong way round",
-        "reference_host": "maniglia-host-stub.stl, printed twice, is a complete example"},
-    kinematics={"pivot_xy_mm": [round(PIVOT_X, 2), PIVOT_Y], "link_pivot_to_pin_mm": round(ARM_R, 2), "swing_deg": SWING, "rise_mm": RISE,
-                "pin_groove_in_grip_mm": [round(PIN_STOW, 2), round(PIN_OUT, 2)], "one_end_lifted_fully_other_link_follows_deg": round(FOLLOW, 1),
-                "stops": {"out_travel": "both runners at the outer ends of their grooves", "out_rotation": "heel of each link foot against the shell: carries about %.0f N sideways at the pin (assumed 25 MPa bearing)" % STOP_SHOVE,
-                          "stowed": "TPU skin on the notch floor"}},
-    finger_opening_mm=[OPEN_W, OPEN_H], grip_mm={"length_top": round(2 * BAR_TOP_X, 1), "across_with_skin": round(BAR_T + 2 * SKIN, 1), "deep_with_skin": round(BAND - SILL, 1),
-                                                 "under_the_fingers": "3 mm chamfers both sides under a 1.2 mm TPU skin"},
-    added_height_mm={"cassette": BAND, "bar_top_when_out": round(BAND + RISE, 1),
-                     "floor": {"sill: sunk M3 head 3.2 + 1.8 under it": SILL, "TPU skin": SKIN, "grip under the runner groove": LIP,
-                               "runner groove: nut 6.6 across corners + two 1.2 cup walls + 0.6 running clearance": GROOVE_W, "grip over the groove": TOP_WALL}},
-    detent={"type": "PETG leaf on two feet under the heel of each link foot; its ridge clicks past the heel's chamfered edges and holds the link against its stop",
-            "options": DETENT, "assumed": {"E_MPa": E_PETG, "friction": MU}, "ride_mm": RIDE, "seat_mm": SEAT},
-    fits={"link in pocket and in grip channel": "%.1f in %.1f (%.1f per side)" % (LINK_T, 2 * HALF, RUN), "link foot on sleeve": "%.1f bore on %.1f (%.1f per side)" % (SLEEVE_D + 2 * RUN, SLEEVE_D, RUN),
-          "runner cup in groove": "%.1f in %.1f wide; %.1f in %.1f deep" % (CUP_D, GROOVE_W, CUP_H, GROOVE_D), "pin in link": "M3 in %.1f, clamped by its nut" % M3_CLEAR,
-          "nut in cup": "5.5 nut in %.1f hexagon" % NUT_AF, "nut slots": "%.1f across flats, %.1f thick" % (NUT_AF, NUT_T), "screw bores": M3_CLEAR, "head counterbores": HEAD_D,
-          "leaf in its pocket": "%.1f per side; located by one foot in a vee" % RUN, "key in groove": "%.1f in %.1f wide (%.1f per side), 2.0 in 2.4 deep" % (KEY_W, KEY_W + 2 * RUN, RUN),
-          "grip in notch": "0.9 at each raked end, 0 under (the skin rests on the floor)", "skin on grip": "size for size; keel 1.4 in a 1.4 slot",
-          "thinnest printed features": "1.2 (soft leaf, cup wall, cup floor, skin)"},
-    loads={"assumed_allowables_MPa": {"PETG_in_plane": S_IN, "PETG_across_layers": S_ACROSS, "M3_steel": S_STEEL}, **load},
-    hardware={"cassette": {"M3x30 (pivots, cheeks)": 4, "M3x12 (pins)": 2, "M3 nut": 6, "M3 lock washer (pins)": 2},
-              "grip": {"M3x12": 4, "M3 nut": 4}, "mounting": {"M3x8": 8, "M3 nut": 8},
-              "total": {"M3x30": 4, "M3x12": 6, "M3x8": 8, "M3 nut": 18, "M3 lock washer": 2}},
-    print_plan={"first_print_PETG": {"parts": dict(FIRST), "minutes": mins(FIRST), "proves": "pivot fit, heel stops, the click with each of the three leaves"},
-                "second_print_PETG": {"parts": dict(SECOND), "minutes": mins(SECOND)}, "third_print_TPU": {"parts": {"skin": 1}, "minutes": mins((("skin", 1),))},
-                "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"},
-    clash_mm3=clash,
-    history="Round one also weighed a rail slide (band +43 mm) and a bar on M3x30 rods (14 mm travel); both lost, neither is modelled here.")
-json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
-print("print minutes: first %d, second %d, skin %d" % (mins(FIRST), mins(SECOND), mins((("skin", 1),))))
-
-# --- Sheet -------------------------------------------------------------------------------------------------------
-if "--no-render" not in sys.argv:
-    LIGHT = np.clip(render.PETG * 1.45, 0, 1)
-    MAT = {"skin": (render.TPU, 0.15), "stub-l": (render.PETG * 0.72, 0.2), "stub-r": (render.PETG * 0.9, 0.2)}
-    MAT.update({k: (LIGHT, 0.3) for k in ("link-l", "link-r", "cups-l", "cups-r", "leaf-l", "leaf-r")})
-    MAT.update({k: (STEEL, 0.6) for k in ("pin-l", "pin-r", "grip-screws", "cas-screws", "bolts")})
-    def scene(parts, up=None, hide=()):
-        groups = {}
-        for k, m in parts.items():
-            if k in hide:
-                continue
-            colour, gloss = MAT.get(k, (render.PETG, 0.25))
-            groups.setdefault((tuple(colour), gloss), []).append(up(m) if up else m)
-        return [(kit.to_mesh(union(ms)), np.array(c), g) for (c, g), ms in groups.items()]
-    stand = lambda m: m.rotate([90, 0, 0]).translate([0, 0, 20])                                  # on edge, as in the bag
-    hand = box(-44, 44, SILL + 3.0, SILL + 25.0, ZM - 30, ZM + 30)
-    all_in, all_out, half_up = ({**fixed(), **pose(a, b)} for a, b in ((0, 0), (SWING, SWING), (SWING, FOLLOW)))
-    slab = Manifold.cube([400, 400, 100]).translate([-200, -200, ZM])                             # cut everything above the middle plane away
-    cut = lambda parts: scene({k: (m - slab) for k, m in parts.items() if k not in ("skin", "grip-b", "shell-b", "leaf-r", "stub-l", "stub-r", "bolts", "grip-screws", "cas-screws")})
-    face_up = lambda m: m.rotate([-90, 0, 0]).translate([0, 0, BAND])                             # mounting face to the sky
-    alone = {**fixed(host=False), **pose(0, 0), "bolts": bolts}
-    apart = dict(all_in); apart.update({k: all_in[k].translate([0, -26, 0]) for k in ("stub-l", "stub-r")})
-    layout = []
-    for label, x, y in (("shell", 0, 0), ("shell", 0, -30), ("grip", 0, -62), ("grip", 0, -92), ("skin", 222, 5), ("host-stub", 0, -124), ("host-stub", 112, -124),
-                        ("link", 168, -75), ("link", 168, -96), ("cup", 168, -112), ("cup", 180, -112), ("cup", 192, -112), ("cup", 204, -112),
-                        ("leaf-soft", 168, -40), ("leaf-standard", 168, -47), ("leaf-firm", 168, -54), ("leaf-soft", 194, -40), ("leaf-standard", 194, -47), ("leaf-firm", 194, -54)):
-        m, material = PRINT[label][0], PRINT[label][1]
+    rect = lambda x0, x1, y0, y1: CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
+    disc = lambda r, x=0.0, y=0.0: CrossSection.circle(r, SEG).translate([x, y])
+    ext = lambda cs, z0, z1: Manifold.extrude(cs, z1 - z0).translate([0, 0, z0])
+    cyl = lambda r, x, y, z0, z1, n=SEG: Manifold.cylinder(z1 - z0, r, r, n).translate([x, y, z0])
+    box = lambda x0, x1, y0, y1, z0, z1: Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+    union = lambda items: Manifold.batch_boolean(list(items), OpType.Add)
+    union2 = lambda items: CrossSection.batch_boolean(list(items), OpType.Add)
+    mirror = lambda m: m.mirror([1, 0, 0])
+    turn = lambda m: m.rotate([0, 180, 0]).translate([0, 0, CASE_T])       # half a turn about the y axis through the middle
+    u = lambda deg: np.array([np.cos(np.radians(deg)), np.sin(np.radians(deg))])
+    def sector(r, a0, a1, x=0.0, y=0.0):
+        a = np.radians(np.linspace(a0, a1, 40))
+        return CrossSection([[(0.0, 0.0)] + [(r * np.cos(t), r * np.sin(t)) for t in a]]).translate([x, y])
+    def prism_x(yz, x0, x1):
+        """Polygon drawn in (y, z), extruded along x."""
+        return Manifold.extrude(CrossSection([yz]), x1 - x0).transform(np.array([[0, 0, 1.0, x0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))
+    def cham(cs, z0, z1, c):
+        """Convex outline extruded z0..z1 with a 45 degree chamfer round its lower edge (elephant-foot relief, soft edge)."""
+        return Manifold.batch_hull([ext(cs.offset(-c, JoinType.Miter, 2.0), z0, z0 + 0.01), ext(cs, z0 + c, z1)])
+    def teardrop_y(r, x, z, y0, y1):
+        """Hole along y that prints with z up: round with a 45 degree roof."""
+        k = r / np.sqrt(2)
+        cs = disc(r) + CrossSection([[(-k, k), (k, k), (0.0, r * np.sqrt(2))]])
+        return Manifold.extrude(cs, y1 - y0).transform(np.array([[1.0, 0, 0, x], [0, 0, -1.0, y1], [0, 1.0, 0, z]]))
+    def cbore_up(x, y, depth):
+        """Counterbore on the bed face for a cap head, with a two-step roof so nothing bridges round a hole."""
+        return union([cyl(HEAD_D / 2, x, y, -1, depth), box(x - HEAD_D / 2, x + HEAD_D / 2, y - M3_CLEAR / 2, y + M3_CLEAR / 2, depth - 0.01, depth + 0.3),
+                      box(x - M3_CLEAR / 2, x + M3_CLEAR / 2, y - M3_CLEAR / 2, y + M3_CLEAR / 2, depth, depth + 0.6)])
+    def on_bed(m):
         b = m.bounding_box()
-        layout.append(m.translate([x - b[0], y - b[4], 0]))
-    lay = [(kit.to_mesh(union(layout[:4] + layout[5:])), render.PETG, 0.25), (kit.to_mesh(layout[4]), render.TPU, 0.15)]
-    near = box(-CAS_X - 1, -58, -1, BAND + 1, -1, CASE_T + 1)                                   # the left end only
-    seat = {"shell-a": (shell - Manifold.cube([400, 400, 100]).translate([-200, -200, Z_UNDER + 0.02])) ^ near, "leaf-l": leaf_frame(leaves["standard"])}
-    first = {k: v for k, v in {**fixed(host=False), **pose(0, SWING)}.items() if k.split("-")[0] in ("shell", "leaf", "cas", "link", "pin", "cups")}
-    render.sheet(os.path.join(HERE, NAME + ".png"),
-                 "Maniglia cassette - a bolt-on swing handle: +%.1f mm of case, %.0f x %.0f mm for the hand, grip %.0f x %.0f, click %.0f / %.0f / %.0f N by spring" % (
-                     BAND, OPEN_W, OPEN_H, BAR_T + 2 * SKIN, BAND - SILL, *(DETENT[k]["click_force_on_bar_N"] for k in LEAF_T)),
-                 [("Stowed, on its two host stubs (the full test piece): all inside 43 x %.1f" % BAND, scene(all_in, stand), -62, 22),
-                  ("Out: bar risen %.0f mm; block = four fingers, 88 x 22" % RISE, scene(all_out, stand) + [(kit.to_mesh(stand(hand)), render.DEVICE, 0.1)], -115, 12),
-                  ("Cassette alone, mounting face up: 8 x M3x8 on 18 mm, four key grooves", scene(alone, face_up), -65, 40),
-                  ("Cut at the middle plane, stowed: links folded inside the grip", cut(all_in), -90, 89.9),
-                  ("Cut at the middle plane, out: runners at the groove ends, heels on their stops", cut(all_out), -90, 89.9),
-                  ("Left end cut just under the link: the spring leaf in its seat, one foot in a vee", scene(seat), -70, 55),
-                  ("A splice: the cassette lifted off two host parts, seam under its middle", scene(apart, stand), -60, 30),
-                  ("FIRST PRINT assembled: swing the links by hand, swap leaves", scene(first, stand), -70, 28),
-                  ("All printed parts as they lie on the bed (not one plate)", lay, -75, 55)], columns=3, pixel=0.25)
-print("done")
+        return m.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])
+
+    # --- Kinematics -------------------------------------------------------------------------------------
+    P = np.array([-PIVOT_X, PIVOT_Y])                            # left pivot; everything on the right is the mirror
+    TILT = np.degrees(np.arcsin(RIDGE_r * 0 + 0.0))              # (the ridge is radial)
+    # The spring's ridge sits just under each edge of the heel: one edge when stowed, the other when out.
+    _zc = (RIDE - SEAT) - RIDGE_r                                # ridge axis above the link's underside when clicked home
+    RIDGE_IN = EDGE + _zc - RIDGE_r * np.sqrt(2)                 # how far the ridge axis lies under the heel's edge (mm)
+    TAIL_HALF = SWING / 2 + np.degrees(RIDGE_IN / RIDGE_AT)      # heel half-angle about the link's back
+    RIDGE_DEG = 180.0 + SWING / 2                                # where the ridge is, seen from the left pivot
+    D = P + RIDGE_AT * u(RIDGE_DEG)                              # middle of the left spring
+    OPEN_H = RISE
+    assert abs(2 * (PIN_OUT - LINK_W / 2 / np.sin(np.radians(SWING))) - OPEN_W) < 1e-6 and OPEN_H >= 25
+    assert PIVOT_Y + FOOT_R <= BAND and (RIDE - SEAT) - RIDGE_r * (1 - np.sqrt(0.5)) > 0.1, "ridge would miss the heel's flank"
+
+    # --- Link: one flat symmetric plate, the same on both sides ----------------------------------------------
+    def build_link():
+        """Link frame: pivot at the origin, pin at (ARM_R, 0), heel pointing back. Printed flat."""
+        tail = sector(TAIL_R, 180 - TAIL_HALF, 180 + TAIL_HALF)
+        body = union([cham(disc(FOOT_R), 0, LINK_T, 0.4), cham(rect(0, ARM_R, -LINK_W / 2, LINK_W / 2), 0, LINK_T, 0.4),
+                      cham(disc(LINK_W / 2, ARM_R), 0, LINK_T, 0.4), cham(tail, 0, LINK_T, EDGE)])
+        for s in (1, -1):                                         # the same chamfer on the heel's upper edges: either face may be up
+            wedge = prism_x([(-EDGE, LINK_T + 0.01), (0.01, LINK_T - EDGE), (0.01, LINK_T + 0.01)], FOOT_R - 1.5, TAIL_R + 1)
+            wedge = wedge if s > 0 else wedge.mirror([0, 1, 0])
+            body -= wedge.rotate([0, 0, 180 + s * TAIL_HALF])
+        return body - cyl(SLEEVE_D / 2 + RUN, 0, 0, -1, LINK_T + 1) - cyl(M3_CLEAR / 2, ARM_R, 0, -1, LINK_T + 1)
+    link = build_link()
+
+    def build_cup():
+        """Runner: a round cup with a hexagonal pocket. One goes under the pin's head, one traps its nut. Printed floor down."""
+        pocket = union([cyl(NUT_AF / np.sqrt(3), 0, 0, CUP_FLOOR, CUP_H + 1, 6), cyl(WASHER_D / 2, 0, 0, CUP_FLOOR, CUP_FLOOR + 0.9),      # lock washer on the floor,
+                        Manifold.cylinder(0.45, WASHER_D / 2, NUT_AF / 2, SEG).translate([0, 0, CUP_FLOOR + 0.9])])                           # a 45 degree roof over it, the nut above
+        return cham(disc(CUP_D / 2), 0, CUP_H, 0.4) - pocket - cyl(M3_CLEAR / 2, 0, 0, -1, CUP_H)
+    cup = build_cup()
+
+    def build_leaf(t):
+        """Spring leaf, printed on its side (this profile on the bed, LEAF_W tall): two feet, a ridge, thickness t between."""
+        top = FOOT_r + LEAF_TMAX + (2 * FOOT_r - FOOT_r)          # ridge crest above the feet's undersides: the same for every t
+        half = LEAF_SPAN / 2
+        prof = union2([rect(-half - 1.0, half + 1.0, FOOT_r, FOOT_r + t), disc(FOOT_r, -half, FOOT_r), disc(FOOT_r, half, FOOT_r),
+                       rect(-RIDGE_r, RIDGE_r, FOOT_r + t - 0.01, top - RIDGE_r), disc(RIDGE_r, 0, top - RIDGE_r)])
+        return ext(prof.offset(-0.2, JoinType.Round), 0, 0.21) + ext(prof, 0.2, LEAF_W)      # one inset first layer instead of a chamfer: no elephant foot on the ridge
+    LEAF_TOP = 2 * FOOT_r + LEAF_TMAX
+    Z_UNDER = ZM + HALF - LINK_T                                  # link underside when its spring holds it against the far shell
+    Z_PAD = Z_UNDER + RIDE - LEAF_TOP                             # where the feet stand: the free ridge stands RIDE into the link's way
+    def leaf_frame(m):
+        """From the leaf's print frame (along, up, across) to its place under the left link."""
+        c, s = np.cos(np.radians(LEAF_DEG)), np.sin(np.radians(LEAF_DEG))
+        return m.transform(np.array([[c, 0, s, D[0] - s * LEAF_W / 2], [s, 0, -c, D[1] + c * LEAF_W / 2], [0, 1.0, 0, Z_PAD]]))
+    leaves = {k: build_leaf(t) for k, t in LEAF_T.items()}
+
+    # --- Cassette shell: ONE part, printed twice. The second is the first turned half a turn about y. -------------------
+    def cheek_2d():
+        f = lambda y: -(BAR_X + 0.5) - RAKE * (y - SILL)          # left end of the notch
+        return CrossSection([[(-CAS_X + 2, 0), (f(0), 0), (f(BAND), BAND), (-CAS_X, BAND), (-CAS_X, 2)]])
+    def link_pocket_2d():
+        sweep = [rect(0, 46, -LINK_W / 2 - RUN, LINK_W / 2 + RUN).rotate(a).translate(list(P)) for a in np.arange(0, SWING + 0.1, 2.5)]
+        heel = sector(TAIL_R + 0.4, 180 - TAIL_HALF - 1.0, 180 + TAIL_HALF + SWING, *P)   # its far end is the HARD STOP at out
+        return union2([disc(FOOT_R + 0.4, *P), heel] + sweep)
+    def leaf_pocket():
+        half = LEAF_SPAN / 2 + 1.0 + RUN
+        v = FOOT_r * (np.sqrt(2) - 1)                             # a foot sits this much lower in a 90 degree vee than on a flat
+        cut = union([box(-half + 4.0, half, -1, 12, -RUN, LEAF_W + RUN), box(-half, -half + 4.01, v, 12, -RUN, LEAF_W + RUN),
+                     Manifold.extrude(CrossSection([[(-LEAF_SPAN / 2, -1.0 + v), (-LEAF_SPAN / 2 + 1.0, v + 0.01), (-LEAF_SPAN / 2 - 1.0, v + 0.01)]]), LEAF_W + 2 * RUN).translate([0, 0, -RUN])])
+        return leaf_frame(cut) ^ box(-200, 200, -50, 50, 0, ZM)   # the outboard foot sits in a vee: it locates the leaf, the inboard one slides
+    def cone(r0, r1, x, y, z0, z1):
+        return Manifold.cylinder(z1 - z0, r0, r1, 32).translate([x, y, z0])
+    def build_sole(cut=False):
+        """TPU sole of the right cheek, pad face at z = -SOLE_PROUD: a strip with two mushroom stems that snap into chambers in the shell.
+        Pressed in by thumb, pulled out with pliers; no glue. cut=True: the recess and chambers the shell carries for it."""
+        s = SOLE; t = s["top"]
+        if cut:
+            pad = box(s["x0"] - 0.15, s["x1"] + 0.15, s["y"] - s["w"] / 2 - 0.1, s["y"] + s["w"] / 2 + 0.1, -1, s["sink"])
+            return pad + union([cone(s["hole"], s["hole"], x, s["y"], s["sink"] - 0.1, t) + cone(s["hole"], s["room"], x, s["y"], t - 0.01, t + 0.6)
+                                + cone(s["room"], s["room"], x, s["y"], t + 0.59, t + 1.7) + cone(s["room"], 0.3, x, s["y"], t + 1.69, t + 3.6) for x in s["stems"]])
+        pad = box(s["x0"], s["x1"], s["y"] - s["w"] / 2, s["y"] + s["w"] / 2, -SOLE_PROUD, s["sink"])
+        return pad + union([cone(s["r"], s["r"], x, s["y"], s["sink"] - 0.1, t) + cone(s["r"], s["bulb"], x, s["y"], t - 0.01, t + 0.6)
+                            + cone(s["bulb"], s["bulb"], x, s["y"], t + 0.59, t + 1.3) + cone(s["bulb"], 1.0, x, s["y"], t + 1.29, t + 2.5) for x in s["stems"]])
+    def build_shell():
+        """Shell for z = 0 .. ZM, outside face on the bed. Carries both pivots, both stops, a spring seat and the whole interface."""
+        left, pk = cheek_2d(), link_pocket_2d()
+        sill = CrossSection([[(-CAS_X + 2, 0), (CAS_X - 2, 0), (CAS_X, 2), (CAS_X, SILL), (-CAS_X, SILL), (-CAS_X, 2)]])
+        body = union([cham(left, 0, ZM, 1.2), cham(left.mirror([1, 0]), 0, ZM, 1.2), cham(sill, 0, ZM, 1.2)])
+        body -= ext(pk + pk.mirror([1, 0]), ZM - HALF, ZM + 1) + leaf_pocket()
+        for s in (-1, 1):
+            body += cyl(SLEEVE_D / 2, s * PIVOT_X, PIVOT_Y, ZM - HALF - 0.01, ZM)
+        for x, y in ((PIVOT_X, PIVOT_Y), CLAMP):                  # left: sunk head; right: nut in a side-entry slot
+            body -= cyl(M3_CLEAR / 2, -x, y, CBORE, ZM + 1) + cbore_up(-x, y, CBORE) + cyl(M3_CLEAR / 2, x, y, NUT_IN, ZM + 1)
+        body -= box(PIVOT_X - NUT_AF / 2, PIVOT_X + NUT_AF / 2, PIVOT_Y - NUT_C, BAND + 1, NUT_IN, NUT_IN + NUT_T)       # from the top face
+        body -= box(CLAMP[0] - NUT_C, CAS_X + 1, CLAMP[1] - NUT_AF / 2, CLAMP[1] + NUT_AF / 2, NUT_IN, NUT_IN + NUT_T)   # from the end face
+        for x, z in zip(BOLT_X, BOLT_Z):                          # the interface: bolts through the sill, heads sunk in the notch floor
+            if z < ZM:
+                body -= teardrop_y(M3_CLEAR / 2, x, z, -1, SILL + 1) + teardrop_y(HEAD_D / 2, x, z, SILL - 3.2, SILL + 1)
+        for x in KEY_X:
+            body -= box(x - KEY_W / 2 - RUN, x + KEY_W / 2 + RUN, -1, KEY_H + 0.4, -1, ZM + 1)
+        return body - build_sole(True) - mirror(build_sole(True))
+    shell = build_shell()
+    sole = build_sole()
+    soles = union([sole, mirror(sole), turn(sole), turn(mirror(sole))])     # two on each face: the cassette stays face-face symmetric
+
+    # --- Grip: ONE half, printed twice, clamped by four M3x12 through the solid middle ------------------------------------
+    BAR_TOP_X = BAR_X + (BAND - BAR_Y0) * RAKE
+    def build_grip():
+        """Half for z below the middle plane, in the cassette's frame with the bar stowed. Outside face on the bed."""
+        h = BAR_T / 2
+        plan = CrossSection([[(-BAR_X, BAR_Y0), (BAR_X, BAR_Y0), (BAR_TOP_X, BAND), (-BAR_TOP_X, BAND)]])
+        half = ext(plan, -h, 0) ^ prism_x([(BAR_Y0 + 3.0, -h), (BAND - 1.5, -h), (BAND, -h + 1.5), (BAND, 0), (BAR_Y0, 0), (BAR_Y0, -h + 3.0)], -100, 100)
+        stadium = union2([rect(PIN_STOW, PIN_OUT, PIVOT_Y - GROOVE_W / 2, PIVOT_Y + GROOVE_W / 2), disc(GROOVE_W / 2, PIN_STOW, PIVOT_Y), disc(GROOVE_W / 2, PIN_OUT, PIVOT_Y)])
+        cuts = [ext(stadium + stadium.mirror([1, 0]), -HALF - GROOVE_D, 0)]
+        for s in (1, -1):
+            cuts.append(box(min(s * SOLID_X, s * 100), max(s * SOLID_X, s * 100), 0, PIVOT_Y + LINK_W / 2 + RUN, -HALF, 1))   # the channel
+        for x in GRIP_SCREWS:                                     # +x: sunk head; -x: nut in a slot entered from the underside, under the skin
+            cuts += [cyl(M3_CLEAR / 2, x, GRIP_Y, -h + 6.2, 1), cbore_up(x, GRIP_Y, 6.2).translate([0, 0, -h]), cyl(M3_CLEAR / 2, -x, GRIP_Y, -h + 3.0, 1),
+                     box(-x - NUT_AF / 2, -x + NUT_AF / 2, BAR_Y0 - 1, GRIP_Y + NUT_C, -h + 3.0, -h + 3.0 + NUT_T)]
+        cuts.append(prism_x([(17.2, -h - 0.01), (19.6, -h - 0.01), (18.4, -h + 1.2)], -BAR_X + 0.5, BAR_X - 0.5))             # the skin's lip
+        cuts += [box(-40.2, 40.2, BAR_Y0 - 1, 8.1, -0.7, 1), box(-40.2, 40.2, 7.9, 10.7, -1.6, 1)]                            # the skin's keel and its bead
+        return half - union(cuts)
+    grip = build_grip()
+
+    def build_skin():
+        """TPU skin: a U under and up both faces, lips in the grip's grooves, and a beaded keel pinched between the two halves."""
+        h, o, k = BAR_T / 2, BAR_T / 2 + SKIN, SKIN * (np.sqrt(2) - 1)
+        prof = [(-h + 3.0 - k, SILL), (h - 3.0 + k, SILL), (o, BAR_Y0 + 3.0 + k), (o, 19.6), (h, 19.6), (h - 1.2, 18.4), (h, 17.2), (h, BAR_Y0 + 3.0),
+                (h - 3.0, BAR_Y0), (-h + 3.0, BAR_Y0), (-h, BAR_Y0 + 3.0), (-h, 17.2), (-h + 1.2, 18.4), (-h, 19.6), (-o, 19.6), (-o, BAR_Y0 + 3.0 + k)]
+        keel = [(-0.7, BAR_Y0 - 0.1), (0.7, BAR_Y0 - 0.1), (0.7, 8.0), (1.5, 8.8), (1.5, 10.4), (-1.5, 10.4), (-1.5, 8.8), (-0.7, 8.0)]
+        along = lambda pts, x0, x1: Manifold.extrude(CrossSection([pts]), x1 - x0).transform(np.array([[0, 0, 1.0, x0], [0, 1.0, 0, 0], [-1.0, 0, 0, 0]]))
+        body = along(prof, -BAR_X + 0.5, BAR_X - 0.5) + along(keel, -40.0, 40.0)
+        slot = box(SOLID_X, 100, SILL - 1, BAR_Y0 + 0.1, -HALF - RUN, HALF + RUN)
+        return body - slot - mirror(slot)
+    skin = build_skin()
+
+    # --- Dummy host: ONE part, printed twice, butted at a seam under the middle of the cassette --------------------------------
+    def build_stub():
+        """A piece of host edge for x > 0 that reproduces the interface: keys, nut slots, and a lug to hang weight from."""
+        body = cham(rect(0.1, CAS_X, -8.0, 0), 0, CASE_T, 0.6) + cham(rect(30, 42, -20.0, -7.9), 0, 17.0, 0.6) - cyl(4.0, 36, -14.0, -1, 18)
+        for x in KEY_X:
+            if x > 0:
+                body += cham(rect(x - KEY_W / 2, x + KEY_W / 2, -0.1, KEY_H), 0, CASE_T, 0.6)
+        for x, z in zip(BOLT_X, BOLT_Z):
+            if x > 0:
+                body -= teardrop_y(M3_CLEAR / 2, x, z, -6.5, 1)
+                body -= box(x - NUT_AF / 2, x + NUT_AF / 2, -4.9, -4.9 + NUT_T, -1 if z < ZM else z - NUT_C, z + NUT_C if z < ZM else CASE_T + 1)
+        return body
+    stub = build_stub()
+
+    # --- Hardware ----------------------------------------------------------------------------------------
+    def screw(length, x, y, seat_z, nut_z=None, flats_x=False):
+        """M3 cap screw pointing -z, head seated at seat_z; nut_z is the nut's lower face; flats_x turns its flats to face +-x."""
+        parts = [cyl(1.5, x, y, seat_z - length, seat_z), cyl(2.75, x, y, seat_z, seat_z + 3.0)]
+        if nut_z is not None:
+            parts.append(Manifold.cylinder(2.4, 3.175, 3.175, 6).rotate([0, 0, 30.0 if flats_x else 0.0]).translate([x, y, nut_z]))
+        return union(parts)
+    def pin_set():
+        """Pin in the link's frame: M3x12 through the tip, a cup under the head, a cup over lock washer and nut."""
+        s = screw(12, ARM_R, 0, LINK_T + CUP_FLOOR, -CUP_FLOOR - 0.8 - 2.4) + (cyl(3.1, ARM_R, 0, -CUP_FLOOR - 0.8, -CUP_FLOOR) - cyl(1.6, ARM_R, 0, -3, 0))
+        cups = cup.translate([ARM_R, 0, LINK_T]) + cup.rotate([180, 0, 0]).translate([ARM_R, 0, 0])
+        return s, cups
+    _right = screw(30, PIVOT_X, PIVOT_Y, CASE_T - CBORE, NUT_IN + 0.1, True) + screw(30, *CLAMP, CASE_T - CBORE, NUT_IN + 0.1)
+    cas_screws = _right + turn(_right)
+    _gl = union([screw(12, -x, GRIP_Y, ZM + BAR_T / 2 - 6.2, ZM - BAR_T / 2 + 3.1, True) for x in GRIP_SCREWS])
+    grip_screws = _gl + turn(_gl)
+    bolt = lambda x, z: screw(8, 0, 0, 0, -6.6, True).rotate([-90, 0, 0]).translate([x, SILL - 3.2, z])     # head in the notch floor, nut in the host
+    bolts = union([bolt(x, z) for x, z in zip(BOLT_X, BOLT_Z)])
+
+    # --- Poses ---------------------------------------------------------------------------------------------
+    def pose(left, right):
+        """Everything that moves, for link angles left/right (deg). The bar rides on the two pins and tilts if they differ."""
+        out = {}
+        place = lambda m, a: m.translate([0, 0, ZM - LINK_T / 2]).rotate([0, 0, a]).translate([P[0], P[1], 0])
+        s, cups = pin_set()
+        out["link-l"], out["pin-l"], out["cups-l"] = place(link, left), place(s, left), place(cups, left)
+        out["link-r"], out["pin-r"], out["cups-r"] = mirror(place(link, right)), mirror(place(s, right)), mirror(place(cups, right))
+        tl, tr = P + ARM_R * u(left), np.array([-P[0], P[1]]) + ARM_R * u(180 - right)
+        tilt, mid = np.degrees(np.arctan2(tr[1] - tl[1], tr[0] - tl[0])), (tl + tr) / 2
+        move = lambda m: m.translate([0, -PIVOT_Y, -ZM]).rotate([0, 0, tilt]).translate([mid[0], mid[1], ZM])
+        g = grip.translate([0, 0, ZM])
+        out.update({"grip-a": move(g), "grip-b": move(turn(g)), "skin": move(skin.translate([0, 0, ZM])), "grip-screws": move(grip_screws)})
+        return out
+    def follow(lifted):
+        """Lift one end only: the other link cannot stay flat, it lies along the tilted bar. Returns its angle (deg)."""
+        b = 0.0
+        for _ in range(60):
+            b = float(np.degrees(np.arctan2(ARM_R * (np.sin(np.radians(lifted)) - np.sin(np.radians(b))),
+                                            2 * PIVOT_X - ARM_R * (np.cos(np.radians(lifted)) + np.cos(np.radians(b))))))
+        return b
+    FOLLOW = follow(SWING)
+    def fixed(spring="standard", host=True):
+        lf = leaf_frame(leaves[spring])
+        out = {"shell-a": shell, "shell-b": turn(shell), "leaf-l": lf, "leaf-r": turn(lf), "soles": soles, "cas-screws": cas_screws}
+        if host:
+            out.update({"stub-r": stub, "stub-l": turn(stub), "bolts": bolts})
+        return out
+
+    # --- Print orientation and checks ------------------------------------------------------------------------
+    PRINT = {  # name: (solid on the bed, material, bed face, count, note on supports and bridges)
+        "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes have teardrop roofs"),
+        "link":          (link, "PETG", "either face (symmetric)", 2, "none"),
+        "leaf-soft":     (leaves["soft"], "PETG", "its side: the profile lies on the bed", 2, "none; first layer inset 0.2; use a brim"),
+        "leaf-standard": (leaves["standard"], "PETG", "its side", 2, "none; first layer inset 0.2; use a brim"),
+        "leaf-firm":     (leaves["firm"], "PETG", "its side", 2, "none; first layer inset 0.2; use a brim"),
+        "cup":           (cup, "PETG", "floor", 4, "none"),
+        "grip":          (on_bed(grip), "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs"),
+        "sole":          (on_bed(sole), "TPU", "pad face", 4, "none"),
+        "skin":          (on_bed(skin.transform(np.array([[0, 0, 1.0, 0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))), "TPU", "underside of the grip", 1, "none; 45 degree lips and bead"),
+        "host-stub":     (stub, "PETG", "one outside face (stands 43 tall)", 2, "none; teardrop cross holes"),
+    }
+    facts = {"name": "Maniglia", "variant": "Altalena cassette: a grip bar on two swinging links, as a bolt-on module", "parts": []}
+    FLOW = {"PETG": 6.0, "TPU": 3.0}                             # mm3/s caps; 70 % of the cap is taken as the average
+    def print_minutes(m, material):
+        shell_v = min(m.volume(), m.surface_area() * 1.2)        # three perimeters, 0.9 mm skins
+        return (shell_v + 0.2 * (m.volume() - shell_v)) / (FLOW[material] * 0.7) / 60.0
+    minutes = {label: print_minutes(m, material) for label, (m, material, face, count, supports) in PRINT.items()}
+
+    # --- Clash: the whole motion, one end up, and screws against everything but their own bores -----------------------
+    def clash_report():
+        fx = fixed()
+        printed_fixed = fx["shell-a"] + fx["shell-b"] + fx["stub-l"] + fx["stub-r"]
+        steel_fixed, springs = fx["cas-screws"] + fx["bolts"], fx["leaf-l"] + fx["leaf-r"]
+        w = {k: 0.0 for k in ("links_vs_cassette", "bar_vs_cassette_and_host", "links_vs_bar", "runners_vs_bar", "screws_vs_printed", "skin_vs_links_and_runners")}
+        poses = [(a, a) for a in np.linspace(0, SWING, 12)] + [(a, follow(a)) for a in np.linspace(8, SWING, 6)] + [(follow(a), a) for a in (20.0, SWING)]
+        for left, right in poses:
+            p = pose(left, right)
+            links, pins, cups, bar = p["link-l"] + p["link-r"], p["pin-l"] + p["pin-r"], p["cups-l"] + p["cups-r"], p["grip-a"] + p["grip-b"]
+            for key, v in (("links_vs_cassette", kit.clash(links + cups, printed_fixed)), ("bar_vs_cassette_and_host", kit.clash(bar + p["skin"], printed_fixed + springs)),
+                           ("links_vs_bar", kit.clash(links, bar)), ("runners_vs_bar", kit.clash(cups + pins, bar)),
+                           ("screws_vs_printed", kit.clash(steel_fixed + p["grip-screws"], printed_fixed + links + bar + cups + springs + p["skin"])
+                            + kit.clash(pins, printed_fixed + links + cups + p["skin"])),
+                           ("skin_vs_links_and_runners", kit.clash(p["skin"], links + pins + cups))):
+                w[key] = max(w[key], round(v, 2))
+        w["poses_checked"] = len(poses)
+        w["springs_vs_shells"] = round(kit.clash(springs, fx["shell-a"] + fx["shell-b"]), 2)
+        w["shell_vs_shell"] = round(kit.clash(fx["shell-a"], fx["shell-b"]), 2)
+        w["soles_vs_shells_and_screws"] = round(kit.clash(fx["soles"], fx["shell-a"] + fx["shell-b"] + steel_fixed), 2)
+        w["cassette_vs_host"] = round(kit.clash(fx["shell-a"] + fx["shell-b"], fx["stub-l"] + fx["stub-r"]), 2)
+        w["grip_half_vs_half"] = round(kit.clash(grip.translate([0, 0, ZM]), turn(grip.translate([0, 0, ZM]))), 2)
+        w["intended"] = {"spring_preload_on_heel_stowed_mm3": round(kit.clash(springs, pose(0, 0)["link-l"] + pose(0, 0)["link-r"]), 2),
+                         "spring_preload_on_heel_out_mm3": round(kit.clash(springs, pose(SWING, SWING)["link-l"] + pose(SWING, SWING)["link-r"]), 2),
+                         "skin_squeezed_on_grip_mm3": round(kit.clash(skin, grip + turn(grip.translate([0, 0, ZM])).translate([0, 0, -ZM])), 1)}
+        return w
+    clash = clash_report()
+    assert all(clash[n] < 0.05 for n in ("links_vs_cassette", "bar_vs_cassette_and_host", "links_vs_bar", "runners_vs_bar", "screws_vs_printed",
+                                         "skin_vs_links_and_runners", "springs_vs_shells", "shell_vs_shell", "soles_vs_shells_and_screws", "cassette_vs_host", "grip_half_vs_half")), "clash: %s" % clash
+    lp = leaf_frame(box(-LEAF_SPAN / 2 - 1.3, LEAF_SPAN / 2 + 1.3, 0, 1, -RUN, LEAF_W + RUN)).bounding_box()
+    assert lp[0] > -CAS_X + 1.8 and lp[1] > 1.5 and lp[4] < BAND - 1.2, "spring pocket leaves no wall: %s" % (lp,)
+
+    # --- Detent: a leaf on two feet under each link's heel; three leaves to choose the click ---------------------------
+    def detent(t):
+        k = 48 * E_PETG * (LEAF_W * t ** 3 / 12) / LEAF_SPAN ** 3          # centre load on two supports
+        n = k * RIDE
+        f_tan = n * (1 + MU) / (1 - MU)                                    # to push a 45 degree edge up over the ridge
+        return {"leaf_thickness_mm": t, "stiffness_N_per_mm": round(k, 1), "click_force_on_bar_N": round(2 * f_tan * RIDGE_AT / ARM_R, 1),
+                "drag_between_clicks_N": round(2 * MU * n * RIDGE_AT / ARM_R, 1), "peak_strain_percent": round(100 * 6 * RIDE * t / LEAF_SPAN ** 2, 2),
+                "strain_left_when_clicked_percent": round(100 * 6 * SEAT * t / LEAF_SPAN ** 2, 2)}
+    DETENT = {k: detent(t) for k, t in LEAF_T.items()}
+    assert all(v["peak_strain_percent"] < 2.0 for v in DETENT.values())
+    STOP_AREA = (LINK_T - 2 * EDGE) * (TAIL_R - FOOT_R)
+    STOP_SHOVE = S_IN * STOP_AREA * ((TAIL_R + FOOT_R) / 2) / ARM_R       # sideways force at the pin that the heel stop carries
+
+    # --- Loads: fingers -> skin -> grip -> two grooves -> cups -> pins -> links in tension -> pivot screws -> shells -> bolts and keys -> host
+    def stresses(per_side):
+        t = per_side / np.sin(np.radians(SWING))
+        m_bar = 2 * per_side * (2 * PIN_OUT / 4 - HAND / 8)
+        out = {"link_tension_N": t,
+               "grip_bending_flanges_only_MPa": (m_bar / (2 * FLANGE * (BAND - BAR_Y0) ** 2 / 6), S_IN),
+               "link_net_at_foot_MPa": (t / ((2 * FOOT_R - SLEEVE_D - 2 * RUN) * LINK_T), S_IN),
+               "link_net_at_pin_MPa": (t / ((LINK_W - M3_CLEAR) * LINK_T), S_IN),
+               "link_bearing_on_pin_MPa": (t / (3.0 * LINK_T), S_IN),
+               "cup_bearing_in_groove_MPa": (t / 2 / (CUP_D * CUP_H * 0.5), S_IN),
+               "groove_lip_bending_ACROSS_layers_MPa": (6 * (t / 2) * (GROOVE_D / 2) / (12.0 * LIP ** 2), S_ACROSS),
+               "pivot_screw_bending_steel_MPa": (t * (2 * HALF) / 8 / (np.pi * 2.39 ** 3 / 32), S_STEEL),
+               "pin_screw_bending_steel_MPa": (t / 2 * (CUP_H / 2 + 0.2) / (np.pi * 2.39 ** 3 / 32), S_STEEL),
+               "mount_bolt_head_on_1.8mm_sill_ACROSS_layers_MPa": (2 * per_side / 8 / (np.pi * 2.75 * 2 * 1.8), S_ACROSS),
+               "host_nut_on_2.3mm_wall_MPa": (2 * per_side / 8 / (3 * NUT_AF * 2.3), S_IN)}
+        res = {k: (round(float(v), 1) if not isinstance(v, tuple) else {"stress": round(float(v[0]), 2), "allow": v[1], "safety_factor": round(float(v[1] / v[0]), 1)}) for k, v in out.items()}
+        gov = min((v for v in res.values() if isinstance(v, dict)), key=lambda v: v["safety_factor"])
+        res["governing"] = [k for k, v in res.items() if v is gov][0]; res["governing_safety_factor"] = gov["safety_factor"]
+        return res
+    load = {"snatch_100N_shared": stresses(SNATCH / 2), "snatch_100N_all_on_one_link": stresses(SNATCH), "static_27N_shared": stresses(STATIC / 2)}
+
+    # --- Facts ---------------------------------------------------------------------------------------------------
+    mins = lambda names: round(sum(minutes[n] * c for n, c in names))
+    FIRST = (("shell", 2), ("link", 2), ("leaf-soft", 2), ("leaf-standard", 2), ("leaf-firm", 2), ("cup", 4))
+    SECOND = (("grip", 2), ("host-stub", 2))
+    facts.update(
+        interface={
+            "host_edge": {"thickness_mm": CASE_T, "thickness": "the host's PETG thickness, set by the host: cassette(case_t=...); 43 when run alone",
+                          "flat_face_length_mm": 2 * CAS_X, "min_solid_PETG_wall_behind_face_mm": HOST_WALL,
+                          "wall_needed_where": "only where bolts and keys are, |x| <= %g; beyond that the face must be flat but the host's ordinary wall will do" % LAND_X},
+            "frame": "x along the edge from the cassette's middle, y out of the mounting face, z from one outside face",
+            "bolts": {"screw": "M3x8 socket cap, eight", "pitch_mm": 18.0, "x_mm": BOLT_X, "z_mm": BOLT_Z, "driven_from": "the cassette's notch floor; heads sunk 3.2 mm",
+                      "nut": "M3, trapped in the HOST: slot %.1f (x) by %.1f (y) at y = -4.9 .. -2.3, entered from the nearer outside face; %.1f bore from the face to y = -6.5" % (NUT_AF, NUT_T, M3_CLEAR)},
+            "keys_on_host": {"x_mm": list(KEY_X), "width_x_mm": KEY_W, "proud_y_mm": KEY_H, "z": "the host's full PETG thickness", "cassette_groove_mm": [KEY_W + 2 * RUN, KEY_H + 0.4],
+                             "job": "shear along the edge and the splice; the bolts only clamp. Across the thickness the bolts locate (3.4 bores)"},
+            "seam": "a host seam may lie in |x| < 4 mm (four bolts and two keys each side), or between two bolts where no key stands: |x| from %.1f to %.1f (six bolts and three keys one side, two bolts and one key the other; tested on Compasso at +33.8, worst case 20 N a bolt in a 100 N snatch)" % SEAM_WINDOW,
+            "soles": {"what": "four TPU strips, two on each outside face, each on two mushroom stems pressed into the shells; no glue, pulled out with pliers",
+                      "stand_proud_mm": SOLE_PROUD, "set_by": "cassette(sole_proud=...): the height of the host's TPU feet, so the cassette's edge grips the desk in the same plane",
+                      "contact_mm2_per_face": round(2 * (SOLE["x1"] - SOLE["x0"]) * SOLE["w"]), "centre_line_y_mm": SOLE["y"]},
+            "keep_clear": {"above_face_for_abs_x_below_mm": CAS_X + 0.5, "bar_sweeps_to_y_mm": round(BAND + RISE, 1), "cassette_envelope_mm": [2 * CAS_X, BAND, CASE_T + 2 * SOLE_PROUD]},
+            "symmetry": "left-right and face-face: it cannot be mounted the wrong way round",
+            "reference_host": "maniglia-host-stub.stl, printed twice, is a complete example"},
+        kinematics={"pivot_xy_mm": [round(PIVOT_X, 2), PIVOT_Y], "link_pivot_to_pin_mm": round(ARM_R, 2), "swing_deg": SWING, "rise_mm": RISE,
+                    "pin_groove_in_grip_mm": [round(PIN_STOW, 2), round(PIN_OUT, 2)], "one_end_lifted_fully_other_link_follows_deg": round(FOLLOW, 1),
+                    "stops": {"out_travel": "both runners at the outer ends of their grooves", "out_rotation": "heel of each link foot against the shell: carries about %.0f N sideways at the pin (assumed 25 MPa bearing)" % STOP_SHOVE,
+                              "stowed": "TPU skin on the notch floor"}},
+        finger_opening_mm=[OPEN_W, OPEN_H], grip_mm={"length_top": round(2 * BAR_TOP_X, 1), "across_with_skin": round(BAR_T + 2 * SKIN, 1), "deep_with_skin": round(BAND - SILL, 1),
+                                                     "under_the_fingers": "3 mm chamfers both sides under a 1.2 mm TPU skin"},
+        added_height_mm={"cassette": BAND, "bar_top_when_out": round(BAND + RISE, 1),
+                         "floor": {"sill: sunk M3 head 3.2 + 1.8 under it": SILL, "TPU skin": SKIN, "grip under the runner groove": LIP,
+                                   "runner groove: nut 6.6 across corners + two 1.2 cup walls + 0.6 running clearance": GROOVE_W, "grip over the groove": TOP_WALL}},
+        detent={"type": "PETG leaf on two feet under the heel of each link foot; its ridge clicks past the heel's chamfered edges and holds the link against its stop",
+                "options": DETENT, "assumed": {"E_MPa": E_PETG, "friction": MU}, "ride_mm": RIDE, "seat_mm": SEAT},
+        fits={"link in pocket and in grip channel": "%.1f in %.1f (%.1f per side)" % (LINK_T, 2 * HALF, RUN), "link foot on sleeve": "%.1f bore on %.1f (%.1f per side)" % (SLEEVE_D + 2 * RUN, SLEEVE_D, RUN),
+              "runner cup in groove": "%.1f in %.1f wide; %.1f in %.1f deep" % (CUP_D, GROOVE_W, CUP_H, GROOVE_D), "pin in link": "M3 in %.1f, clamped by its nut" % M3_CLEAR,
+              "nut in cup": "5.5 nut in %.1f hexagon" % NUT_AF, "nut slots": "%.1f across flats, %.1f thick" % (NUT_AF, NUT_T), "screw bores": M3_CLEAR, "head counterbores": HEAD_D,
+              "leaf in its pocket": "%.1f per side; located by one foot in a vee" % RUN, "key in groove": "%.1f in %.1f wide (%.1f per side), 2.0 in 2.4 deep" % (KEY_W, KEY_W + 2 * RUN, RUN),
+              "grip in notch": "0.9 at each raked end, 0 under (the skin rests on the floor)", "skin on grip": "size for size; keel 1.4 in a 1.4 slot",
+              "thinnest printed features": "1.2 (soft leaf, cup wall, cup floor, skin)"},
+        loads={"assumed_allowables_MPa": {"PETG_in_plane": S_IN, "PETG_across_layers": S_ACROSS, "M3_steel": S_STEEL}, **load},
+        hardware={"cassette": {"M3x30 (pivots, cheeks)": 4, "M3x12 (pins)": 2, "M3 nut": 6, "M3 lock washer (pins)": 2},
+                  "grip": {"M3x12": 4, "M3 nut": 4}, "mounting": {"M3x8": 8, "M3 nut": 8},
+                  "total": {"M3x30": 4, "M3x12": 6, "M3x8": 8, "M3 nut": 18, "M3 lock washer": 2}},
+        sole={"count": 4, "strip_mm": [SOLE["x1"] - SOLE["x0"], SOLE["w"], SOLE["sink"] + SOLE_PROUD], "stems": 2, "proud_mm": SOLE_PROUD},
+        print_plan={"first_print_PETG": {"parts": dict(FIRST), "minutes": mins(FIRST), "proves": "pivot fit, heel stops, the click with each of the three leaves"},
+                    "second_print_PETG": {"parts": dict(SECOND), "minutes": mins(SECOND)}, "third_print_TPU": {"parts": {"skin": 1, "sole": 4}, "minutes": mins((("skin", 1), ("sole", 4)))},
+                    "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"},
+        clash_mm3=clash,
+        history="Round one also weighed a rail slide (band +43 mm) and a bar on M3x30 rods (14 mm travel); both lost, neither is modelled here.")
+
+    def main():
+        facts["parts"] = []
+        print("Maniglia cassette: %.0f x %.1f x %.0f mm, +%.1f mm on the case; bar rises %.1f, opening %.0f x %.1f; grip %.1f x %.1f" % (
+            2 * CAS_X, BAND, CASE_T, BAND, RISE, OPEN_W, OPEN_H, BAR_T + 2 * SKIN, BAND - SILL))
+        for label, (m, material, face, count, supports) in PRINT.items():
+            f = kit.check_part(label, m, material)
+            assert f["fits_bed"] and f["pieces"] == 1 and f["on_bed_z0"], label
+            f.update(bed_face=face, count=count, supports=supports, stl="%s-%s.stl" % (NAME, label), estimated_print_min_each=round(minutes[label], 1))
+            facts["parts"].append(f)
+            kit.to_mesh(m).export(os.path.join(HERE, "%s-%s.stl" % (NAME, label)))
+        print("clash", clash)
+        for k, v in DETENT.items():
+            print("spring %-9s %s" % (k, v))
+        for k, v in load.items():
+            print("load %-28s governing: %s, safety factor %.1f" % (k, v["governing"], v["governing_safety_factor"]))
+        json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
+        print("print minutes: first %d, second %d, skin and soles %d" % (mins(FIRST), mins(SECOND), mins((("skin", 1), ("sole", 4)))))
+
+        # --- Sheet -------------------------------------------------------------------------------------------------------
+        if "--no-render" not in sys.argv:
+            LIGHT = np.clip(render.PETG * 1.45, 0, 1)
+            MAT = {"skin": (render.TPU, 0.15), "soles": (render.TPU, 0.15), "stub-l": (render.PETG * 0.72, 0.2), "stub-r": (render.PETG * 0.9, 0.2)}
+            MAT.update({k: (LIGHT, 0.3) for k in ("link-l", "link-r", "cups-l", "cups-r", "leaf-l", "leaf-r")})
+            MAT.update({k: (STEEL, 0.6) for k in ("pin-l", "pin-r", "grip-screws", "cas-screws", "bolts")})
+            def scene(parts, up=None, hide=()):
+                groups = {}
+                for k, m in parts.items():
+                    if k in hide:
+                        continue
+                    colour, gloss = MAT.get(k, (render.PETG, 0.25))
+                    groups.setdefault((tuple(colour), gloss), []).append(up(m) if up else m)
+                return [(kit.to_mesh(union(ms)), np.array(c), g) for (c, g), ms in groups.items()]
+            stand = lambda m: m.rotate([90, 0, 0]).translate([0, 0, 20])                                  # on edge, as in the bag
+            hand = box(-44, 44, SILL + 3.0, SILL + 25.0, ZM - 30, ZM + 30)
+            all_in, all_out, half_up = ({**fixed(), **pose(a, b)} for a, b in ((0, 0), (SWING, SWING), (SWING, FOLLOW)))
+            slab = Manifold.cube([400, 400, 100]).translate([-200, -200, ZM])                             # cut everything above the middle plane away
+            cut = lambda parts: scene({k: (m - slab) for k, m in parts.items() if k not in ("skin", "grip-b", "shell-b", "leaf-r", "stub-l", "stub-r", "bolts", "grip-screws", "cas-screws")})
+            face_up = lambda m: m.rotate([-90, 0, 0]).translate([0, 0, BAND])                             # mounting face to the sky
+            alone = {**fixed(host=False), **pose(0, 0), "bolts": bolts}
+            apart = dict(all_in); apart.update({k: all_in[k].translate([0, -26, 0]) for k in ("stub-l", "stub-r")})
+            layout = []
+            for label, x, y in (("shell", 0, 0), ("shell", 0, -30), ("grip", 0, -62), ("grip", 0, -92), ("skin", 222, 5), ("host-stub", 0, -124), ("host-stub", 112, -124),
+                                ("link", 168, -75), ("link", 168, -96), ("cup", 168, -112), ("cup", 180, -112), ("cup", 192, -112), ("cup", 204, -112),
+                                ("leaf-soft", 168, -40), ("leaf-standard", 168, -47), ("leaf-firm", 168, -54), ("leaf-soft", 194, -40), ("leaf-standard", 194, -47), ("leaf-firm", 194, -54),
+                                    ("sole", 222, -70), ("sole", 222, -80), ("sole", 222, -90), ("sole", 222, -100)):
+                m, material = PRINT[label][0], PRINT[label][1]
+                b = m.bounding_box()
+                layout.append(m.translate([x - b[0], y - b[4], 0]))
+            lay = [(kit.to_mesh(union(layout[:4] + layout[5:-4])), render.PETG, 0.25), (kit.to_mesh(union([layout[4]] + layout[-4:])), render.TPU, 0.15)]
+            near = box(-CAS_X - 1, -58, -1, BAND + 1, -1, CASE_T + 1)                                   # the left end only
+            seat = {"shell-a": (shell - Manifold.cube([400, 400, 100]).translate([-200, -200, Z_UNDER + 0.02])) ^ near, "leaf-l": leaf_frame(leaves["standard"])}
+            first = {k: v for k, v in {**fixed(host=False), **pose(0, SWING)}.items() if k.split("-")[0] in ("shell", "leaf", "cas", "link", "pin", "cups")}
+            render.sheet(os.path.join(HERE, NAME + ".png"),
+                         "Maniglia cassette - a bolt-on swing handle: +%.1f mm of case, %.0f x %.0f mm for the hand, grip %.0f x %.0f, click %.0f / %.0f / %.0f N by spring" % (
+                             BAND, OPEN_W, OPEN_H, BAR_T + 2 * SKIN, BAND - SILL, *(DETENT[k]["click_force_on_bar_N"] for k in LEAF_T)),
+                         [("Stowed, on its two host stubs (the full test piece): all inside %g x %.1f" % (CASE_T + 2 * SOLE_PROUD, BAND), scene(all_in, stand), -62, 22),
+                          ("Out: bar risen %.0f mm; block = four fingers, 88 x 22" % RISE, scene(all_out, stand) + [(kit.to_mesh(stand(hand)), render.DEVICE, 0.1)], -115, 12),
+                          ("Cassette alone, mounting face up: 8 x M3x8 on 18 mm, four key grooves; TPU soles on the cheeks", scene(alone, face_up), -65, 40),
+                          ("Cut at the middle plane, stowed: links folded inside the grip", cut(all_in), -90, 89.9),
+                          ("Cut at the middle plane, out: runners at the groove ends, heels on their stops", cut(all_out), -90, 89.9),
+                          ("Left end cut just under the link: the spring leaf in its seat, one foot in a vee", scene(seat), -70, 55),
+                          ("A splice: the cassette lifted off two host parts, seam under its middle", scene(apart, stand), -60, 30),
+                          ("FIRST PRINT assembled: swing the links by hand, swap leaves", scene(first, stand), -70, 28),
+                          ("All printed parts as they lie on the bed (not one plate)", lay, -75, 55)], columns=3, pixel=0.25)
+        print("done")
+
+    return types.SimpleNamespace(**locals())
+
+
+if __name__ == "__main__":
+    cassette().main()

@@ -12,16 +12,16 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 1267,
-   "unsupported_overhang_mm2": 133,
-   "solid_cm3": 36.5,
+   "bed_contact_mm2": 1113,
+   "unsupported_overhang_mm2": 261,
+   "solid_cm3": 36.2,
    "solid_grams": 46,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
    "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes have teardrop roofs",
    "stl": "maniglia-shell.stl",
-   "estimated_print_min_each": 89.8
+   "estimated_print_min_each": 90.8
   },
   {
    "part": "link",
@@ -150,6 +150,27 @@
    "estimated_print_min_each": 49.3
   },
   {
+   "part": "sole",
+   "material": "TPU",
+   "extents": [
+    16.5,
+    4.4,
+    7.1
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 73,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.1,
+   "solid_grams": 0,
+   "pieces": 1,
+   "bed_face": "pad face",
+   "count": 4,
+   "supports": "none",
+   "stl": "maniglia-sole.stl",
+   "estimated_print_min_each": 1.2
+  },
+  {
    "part": "skin",
    "material": "TPU",
    "extents": [
@@ -195,8 +216,10 @@
  "interface": {
   "host_edge": {
    "thickness_mm": 43.0,
+   "thickness": "the host's PETG thickness, set by the host: cassette(case_t=...); 43 when run alone",
    "flat_face_length_mm": 208.0,
-   "min_solid_PETG_wall_behind_face_mm": 7.0
+   "min_solid_PETG_wall_behind_face_mm": 7.0,
+   "wall_needed_where": "only where bolts and keys are, |x| <= 67.85; beyond that the face must be flat but the host's ordinary wall will do"
   },
   "frame": "x along the edge from the cassette's middle, y out of the mounting face, z from one outside face",
   "bolts": {
@@ -234,21 +257,28 @@
    ],
    "width_x_mm": 6.0,
    "proud_y_mm": 2.0,
-   "z": "full thickness",
+   "z": "the host's full PETG thickness",
    "cassette_groove_mm": [
     6.6,
     2.4
    ],
    "job": "shear along the edge and the splice; the bolts only clamp. Across the thickness the bolts locate (3.4 bores)"
   },
-  "seam": "a host seam may lie anywhere in |x| < 4 mm: four bolts and two keys each side",
+  "seam": "a host seam may lie in |x| < 4 mm (four bolts and two keys each side), or between two bolts where no key stands: |x| from 32.2 to 36.5 (six bolts and three keys one side, two bolts and one key the other; tested on Compasso at +33.8, worst case 20 N a bolt in a 100 N snatch)",
+  "soles": {
+   "what": "four TPU strips, two on each outside face, each on two mushroom stems pressed into the shells; no glue, pulled out with pliers",
+   "stand_proud_mm": 0.3,
+   "set_by": "cassette(sole_proud=...): the height of the host's TPU feet, so the cassette's edge grips the desk in the same plane",
+   "contact_mm2_per_face": 145,
+   "centre_line_y_mm": 8.2
+  },
   "keep_clear": {
    "above_face_for_abs_x_below_mm": 104.5,
    "bar_sweeps_to_y_mm": 49.5,
    "cassette_envelope_mm": [
     208.0,
     21.200000000000003,
-    43.0
+    43.6
    ]
   },
   "symmetry": "left-right and face-face: it cannot be mounted the wrong way round",
@@ -539,6 +569,16 @@
    "M3 lock washer": 2
   }
  },
+ "sole": {
+  "count": 4,
+  "strip_mm": [
+   16.5,
+   4.4,
+   0.8
+  ],
+  "stems": 2,
+  "proud_mm": 0.3
+ },
  "print_plan": {
   "first_print_PETG": {
    "parts": {
@@ -549,7 +589,7 @@
     "leaf-firm": 2,
     "cup": 4
    },
-   "minutes": 201,
+   "minutes": 203,
    "proves": "pivot fit, heel stops, the click with each of the three leaves"
   },
   "second_print_PETG": {
@@ -561,9 +601,10 @@
   },
   "third_print_TPU": {
    "parts": {
-    "skin": 1
+    "skin": 1,
+    "sole": 4
    },
-   "minutes": 66
+   "minutes": 70
   },
   "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"
  },
@@ -577,6 +618,7 @@
   "poses_checked": 20,
   "springs_vs_shells": 0.0,
   "shell_vs_shell": 0.0,
+  "soles_vs_shells_and_screws": 0.0,
   "cassette_vs_host": 0.0,
   "grip_half_vs_half": 0.0,
   "intended": {
