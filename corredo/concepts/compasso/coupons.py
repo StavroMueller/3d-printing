@@ -84,7 +84,32 @@ os.makedirs(OUT, exist_ok=True)
 for old in os.listdir(OUT):
     if old.endswith(".stl"):
         os.remove(os.path.join(OUT, old))
-report = []
+def pack(solids, gap=5.0):
+    """Pack bedded solids onto one usable bed: biggest footprint first, each into the lowest-y then lowest-x free spot on a 1 mm grid,
+    in whichever of its two orientations sits lower. Returns one mesh, centred on the bed."""
+    nx, ny = int(kit.USABLE[0]), int(kit.USABLE[1])
+    taken, placed = np.zeros((ny, nx), bool), []
+    def spot(w, d):                                       # first free (y, x) for a w x d footprint, or None
+        w, d = int(np.ceil(w)), int(np.ceil(d))
+        for y in range(ny - d + 1):
+            for x in range(nx - w + 1):
+                if not taken[y:y + d, x:x + w].any():
+                    return y, x, w, d
+    for m in sorted(solids, key=lambda m: -(m.bounding_box()[3] - m.bounding_box()[0]) * (m.bounding_box()[4] - m.bounding_box()[1])):
+        best = None
+        for turn in (0, 90):
+            t = m.rotate([0, 0, turn]); q = t.bounding_box(); s = spot(q[3] - q[0], q[4] - q[1])
+            if s and (best is None or s[:2] < best[0][:2]):
+                best = (s, t.translate([-q[0], -q[1], 0]))
+        assert best, "coupons do not fit one plate"
+        (y, x, w, d), t = best; g = int(gap)
+        taken[max(0, y - g):y + d + g, max(0, x - g):x + w + g] = True
+        placed.append(t.translate([x, y, 0]))
+    mesh = trimesh.util.concatenate([kit.to_mesh(m) for m in placed])
+    mesh.apply_translation(-np.append((mesh.bounds[0][:2] + mesh.bounds[1][:2]) / 2, 0))
+    return mesh
+
+report, everything = [], {"PETG": [], "TPU": []}        # everything: each piece, as many times as it is printed, for the one-plate files
 for c in COUPONS:
     plate, px, files, secs, mats, notes = [], 0.0, [], 0.0, set(), []
     for label, mat, solid, how, face, *count in c["pieces"]:
@@ -95,7 +120,7 @@ for c in COUPONS:
             notes.append("%s is %d bodies" % (label, f["pieces"]))
         fn = "compasso-test-%d-%s-%s-%s.stl" % (c["n"], c["name"], label, mat)
         kit.to_mesh(m).export(os.path.join(OUT, fn)); files.append(fn)
-        secs += count * m.volume() / RATE[mat]; mats.add(mat)
+        secs += count * m.volume() / RATE[mat]; mats.add(mat); everything[mat] += [m] * count
         if mat == "PETG" and c["name"] != "handle":
             plate.append(m.translate([px, 0, 0])); px += m.bounding_box()[3] + 8.0
         if count > 1:
@@ -107,6 +132,10 @@ for c in COUPONS:
                        faces={p[0]: p[4] for p in c["pieces"]}))
     print("coupon %d %-10s about %3d min  %s  %s" % (c["n"], c["name"], secs / 60, c["hardware"], notes or ""))
 json.dump(report, open(os.path.join(OUT, "coupons.json"), "w"), indent=1)
+for mat, solids in everything.items():                   # one plate per filament: every coupon in a single print
+    mesh = pack(solids); e = mesh.extents
+    mesh.export(os.path.join(OUT, "compasso-test-all-%s.stl" % mat))
+    print("all %-4s %d pieces on %.0f x %.0f x %.0f mm, about %.1f h" % (mat, len(solids), e[0], e[1], e[2], sum(m.volume() for m in solids) / RATE[mat] / 3600))
 
 # --- sheet: every coupon as it goes together -------------------------------------------------------------
 if "--no-render" not in sys.argv:

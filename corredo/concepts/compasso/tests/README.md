@@ -48,3 +48,10 @@ python3 -I concepts/compasso/coupons.py
 ```
 
 It imports the built parts from `compasso.py` and slices them with boxes; change a parameter there and the coupons follow.
+
+## Everything in one go
+
+`compasso-test-all-PETG.stl` and `compasso-test-all-TPU.stl` hold every coupon piece, in the quantity needed, packed
+5 mm apart inside the 210 x 210 mm usable bed: one plate per filament. PETG is 31 pieces and about 10.4 h; TPU is
+6 pieces and about 2.2 h (by volume, not sliced). One failed piece can spoil the whole plate, so the per-coupon files
+above remain the safer first print.
