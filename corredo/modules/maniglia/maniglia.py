@@ -123,6 +123,10 @@ def cassette(case_t=None, sole_proud=0.3):
     def prism_x(yz, x0, x1):
         """Polygon drawn in (y, z), extruded along x."""
         return Manifold.extrude(CrossSection([yz]), x1 - x0).transform(np.array([[0, 0, 1.0, x0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))
+    def along_y(xz, y0, y1):
+        """Polygon drawn in (x, -z), extruded along y."""
+        a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(xz, xz[1:] + xz[:1]))
+        return Manifold.extrude(CrossSection([xz if a > 0 else xz[::-1]]), y1 - y0).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, y0], [0, -1.0, 0, 0]]))
     def cham(cs, z0, z1, c):
         """Convex outline extruded z0..z1 with a 45 degree chamfer round its lower edge (elephant-foot relief, soft edge)."""
         return Manifold.batch_hull([ext(cs.offset(-c, JoinType.Miter, 2.0), z0, z0 + 0.01), ext(cs, z0 + c, z1)])
@@ -230,7 +234,7 @@ def cassette(case_t=None, sole_proud=0.3):
         if w < SPRING_H - 0.01:
             m -= ext(spring_2d("thin"), w, SPRING_H + 1)
         zc = SPRING_H / 2                                         # a groove round the spine's back at mid-height for the shells' lip, and a lead-in each side
-        tri = lambda pts: Manifold.extrude(CrossSection([pts]), LIP_LEN + 1.0).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, Y_SP0 - 0.5], [0, -1.0, 0, 0]]))
+        tri = lambda pts: along_y(pts, Y_SP0 - 0.5, Y_SP0 + LIP_LEN + 0.5)
         m -= tri([(XW - 0.1, -(zc - 1.0)), (XW + 0.6, -(zc - 0.3)), (XW + 0.6, -(zc + 0.3)), (XW - 0.1, -(zc + 1.0))])
         m -= tri([(XW - 0.1, 0.1), (XW + 0.5, 0.1), (XW - 0.1, -0.6)]) + tri([(XW - 0.1, -SPRING_H - 0.1), (XW - 0.1, -SPRING_H + 0.6), (XW + 0.5, -SPRING_H - 0.1)])
         return m
@@ -288,8 +292,8 @@ def cassette(case_t=None, sole_proud=0.3):
         sill = CrossSection([[(-CAS_X + 2, 0), (CAS_X - 2, 0), (CAS_X, 2), (CAS_X, SILL), (-CAS_X, SILL), (-CAS_X, 2)]])
         body = union([cham(left, 0, ZM, 1.2), cham(left.mirror([1, 0]), 0, ZM, 1.2), cham(sill, 0, ZM, 1.2)])
         body -= ext(pk + pk.mirror([1, 0]), ZM - HALF, ZM + 1) + ext(sp + sp.mirror([1, 0]), ZM - PK, ZM + 1)
-        lip = Manifold.extrude(CrossSection([[(XW - 0.01, ZM - LIP_OUT), (XW + LIP_OUT, ZM), (XW - 0.01, ZM)]]), LIP_LEN).transform(np.array([[1.0, 0, 0, 0], [0, 0, 1.0, Y_SP0], [0, 1.0, 0, 0]]))
-        body += lip.mirror([0, 1, 0]).translate([0, 2 * Y_SP0 + LIP_LEN, 0]) + mirror(lip.mirror([0, 1, 0]).translate([0, 2 * Y_SP0 + LIP_LEN, 0]))
+        lip = along_y([(XW - 0.01, -(ZM - LIP_OUT)), (XW + LIP_OUT, -ZM), (XW - 0.01, -ZM)], Y_SP0, Y_SP0 + LIP_LEN)     # 45 degrees under: prints without support
+        body += lip + mirror(lip)
         for s in (-1, 1):
             body += cyl(SLEEVE_D / 2, s * PIVOT_X, PIVOT_Y, ZM - HALF - 0.01, ZM)
         for x, y in ((PIVOT_X, PIVOT_Y), CLAMP):                  # left: sunk head; right: nut in a side-entry slot
@@ -394,23 +398,24 @@ def cassette(case_t=None, sole_proud=0.3):
     FOLLOW = follow(SWING)
     def fixed(spring="standard", host=True):
         lf = leaf_frame(leaves[spring])
-        out = {"shell-a": shell, "shell-b": turn(shell), "leaf-l": lf, "leaf-r": turn(lf), "soles": soles, "cas-screws": cas_screws}
+        out = {"shell-a": shell, "shell-b": turn(shell), "spring-l": lf, "spring-r": mirror(lf), "soles": soles, "cas-screws": cas_screws}
         if host:
             out.update({"stub-r": stub, "stub-l": turn(stub), "bolts": bolts})
         return out
 
     # --- Print orientation and checks ------------------------------------------------------------------------
+    HOLES = "cross holes have teardrop roofs" if kit.TEARDROP_HOLES else "cross holes are plain circles, the largest the %.1f mm head counterbore" % HEAD_D
     PRINT = {  # name: (solid on the bed, material, bed face, count, note on supports and bridges)
-        "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes have teardrop roofs"),
-        "link":          (link, "PETG", "either face (symmetric)", 2, "none"),
-        "leaf-soft":     (leaves["soft"], "PETG", "its side: the profile lies on the bed", 2, "none; first layer inset 0.2; use a brim"),
-        "leaf-standard": (leaves["standard"], "PETG", "its side", 2, "none; first layer inset 0.2; use a brim"),
-        "leaf-firm":     (leaves["firm"], "PETG", "its side", 2, "none; first layer inset 0.2; use a brim"),
+        "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; " + HOLES),
+        "link":          (link, "PETG", "either face; the two are the same print, one turned over", 2, "none"),
+        "spring-soft":     (on_bed(leaves["soft"]), "PETG", "flat: the hook's outline on the bed", 2, "none; first layer inset 0.2; the lip groove is a 0.6 mm vee"),
+        "spring-standard": (on_bed(leaves["standard"]), "PETG", "flat", 2, "none; first layer inset 0.2"),
+        "spring-firm":     (on_bed(leaves["firm"]), "PETG", "flat", 2, "none; first layer inset 0.2"),
         "cup":           (cup, "PETG", "floor", 4, "none"),
         "grip":          (on_bed(grip), "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs"),
         "sole":          (on_bed(sole), "TPU", "pad face", 4, "none"),
         "skin":          (on_bed(skin.transform(np.array([[0, 0, 1.0, 0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))), "TPU", "underside of the grip", 1, "none; 45 degree lips and bead"),
-        "host-stub":     (stub, "PETG", "one outside face (stands 43 tall)", 2, "none; teardrop cross holes"),
+        "host-stub":     (stub, "PETG", "one outside face (stands 43 tall)", 2, "none; " + HOLES),
     }
     facts = {"name": "Maniglia", "variant": "Altalena cassette: a grip bar on two swinging links, as a bolt-on module", "parts": []}
     FLOW = {"PETG": 6.0, "TPU": 3.0}                             # mm3/s caps; 70 % of the cap is taken as the average
@@ -423,7 +428,7 @@ def cassette(case_t=None, sole_proud=0.3):
     def clash_report():
         fx = fixed()
         printed_fixed = fx["shell-a"] + fx["shell-b"] + fx["stub-l"] + fx["stub-r"]
-        steel_fixed, springs = fx["cas-screws"] + fx["bolts"], fx["leaf-l"] + fx["leaf-r"]
+        steel_fixed, springs = fx["cas-screws"] + fx["bolts"], fx["spring-l"] + fx["spring-r"]
         w = {k: 0.0 for k in ("links_vs_cassette", "bar_vs_cassette_and_host", "links_vs_bar", "runners_vs_bar", "screws_vs_printed", "skin_vs_links_and_runners")}
         poses = [(a, a) for a in np.linspace(0, SWING, 12)] + [(a, follow(a)) for a in np.linspace(8, SWING, 6)] + [(follow(a), a) for a in (20.0, SWING)]
         for left, right in poses:
@@ -448,20 +453,45 @@ def cassette(case_t=None, sole_proud=0.3):
     clash = clash_report()
     assert all(clash[n] < 0.05 for n in ("links_vs_cassette", "bar_vs_cassette_and_host", "links_vs_bar", "runners_vs_bar", "screws_vs_printed",
                                          "skin_vs_links_and_runners", "springs_vs_shells", "shell_vs_shell", "soles_vs_shells_and_screws", "cassette_vs_host", "grip_half_vs_half")), "clash: %s" % clash
-    lp = leaf_frame(box(-LEAF_SPAN / 2 - 1.3, LEAF_SPAN / 2 + 1.3, 0, 1, -RUN, LEAF_W + RUN)).bounding_box()
-    assert lp[0] > -CAS_X + 1.8 and lp[1] > 1.5 and lp[4] < BAND - 1.2, "spring pocket leaves no wall: %s" % (lp,)
+    # room for the beam at full lift, and the walls round the spring pocket
+    _sp, _lifted = spring_pocket_2d(), ridden(-RIDE_DEG)
+    assert (_lifted - _sp).area() < 0.01, "the lifted beam leaves its pocket"
+    WALLS = {"spring pocket to the mounting face": round(float(min(q[1] for q in _sp.to_polygons()[0])), 2), "to the cheek's end": round(float(XW + CAS_X), 2),
+             "to the top of the band": round(float(BAND - max(q[1] for q in _sp.to_polygons()[0])), 2),
+             "to the clamp screw's bore": round(float(min(np.hypot(q[0] + CLAMP[0], q[1] - CLAMP[1]) for q in _sp.to_polygons()[0]) - M3_CLEAR / 2), 2)}
+    assert min(WALLS.values()) >= 1.2, "spring pocket leaves a wall under 1.2 mm: %s" % WALLS
 
-    # --- Detent: a leaf on two feet under each link's heel; three leaves to choose the click ---------------------------
-    def detent(t):
-        k = 48 * E_PETG * (LEAF_W * t ** 3 / 12) / LEAF_SPAN ** 3          # centre load on two supports
-        n = k * RIDE
-        f_tan = n * (1 + MU) / (1 - MU)                                    # to push a 45 degree edge up over the ridge
-        return {"leaf_thickness_mm": t, "stiffness_N_per_mm": round(k, 1), "click_force_on_bar_N": round(2 * f_tan * RIDGE_AT / ARM_R, 1),
-                "drag_between_clicks_N": round(2 * MU * n * RIDGE_AT / ARM_R, 1), "peak_strain_percent": round(100 * 6 * RIDE * t / LEAF_SPAN ** 2, 2),
-                "strain_left_when_clicked_percent": round(100 * 6 * SEAT * t / LEAF_SPAN ** 2, 2)}
-    DETENT = {k: detent(t) for k, t in LEAF_T.items()}
-    assert all(v["peak_strain_percent"] < 2.0 for v in DETENT.values())
-    STOP_AREA = (LINK_T - 2 * EDGE) * (TAIL_R - FOOT_R)
+    # --- Detent: the hook's nose rides the heel. Unit-load integrals along the tapered beam give its compliance at the contact; the click is the
+    #     force to push a flank up the nose's flank against friction, in each direction; three beam heights give three strengths at one strain.
+    def detent(w, mu=MU, lift=RIDE + SEAT):
+        b = BEAM; mid = (b[1:, :2] + b[:-1, :2]) / 2; tm = (b[1:, 2] + b[:-1, 2]) / 2; ds = np.linalg.norm(np.diff(b[:, :2], axis=0), axis=1)
+        ei = E_PETG * w * tm ** 3 / 12; arm = P + RIDGE_AT * _rh - mid
+        mr, mt = arm[:, 0] * _rh[1] - arm[:, 1] * _rh[0], arm[:, 0] * _th[1] - arm[:, 1] * _th[0]
+        crr, crt = float(np.sum(mr * mr / ei * ds)), float(np.sum(mr * mt / ei * ds))
+        out = {"beam_height_mm": w, "stiffness_N_per_mm": round(1 / crr, 2), "nose_force_at_full_lift_N": round(lift / crr, 1),
+               "bending_strain_at_full_lift_percent": round(float(100 * np.max(np.abs(mr) * lift / crr * tm / 2 / ei)), 2),
+               "strain_left_when_clicked_percent": round(float(100 * np.max(np.abs(mr) * SEAT / crr * tm / 2 / ei)), 2),
+               "drag_between_clicks_N": round(2 * mu * lift / crr * TAIL_R / ARM_R, 1)}
+        for name, sg in (("leaving_stowed", 1), ("leaving_out", -1)):          # the heel pushes the nose toward the beam's root, or away from it
+            a, t = np.cos(_f) - mu * np.sin(_f), sg * (np.sin(_f) + mu * np.cos(_f))
+            n = lift / (crr * a + crt * t)
+            out["click_force_on_bar_%s_N" % name] = round(2 * n * abs(t) * RIDGE_AT / ARM_R, 1)
+            out["peak_strain_%s_percent" % name] = round(float(100 * np.max(np.abs(mr * a + mt * t) * n * tm / 2 / ei)), 2)
+        out["click_force_on_bar_N"] = round((out["click_force_on_bar_leaving_stowed_N"] + out["click_force_on_bar_leaving_out_N"]) / 2, 1)
+        return out
+    DETENT = {k: detent(w) for k, w in SPRING_W.items()}
+    BEAM_LEN = float(np.sum(np.linalg.norm(np.diff(BEAM[:, :2], axis=0), axis=1)))
+    # Tolerance stack, every dimension TOL out the unfavourable way. The spine and the lug seat the spring on two walls 'SEAT_BASE' apart, so an error in
+    # the spring's own span or the pocket's turns it about the spine's foot and the nose moves SEAT_LEVER / SEAT_BASE times as far.
+    SEAT_BASE = float(Y_TOP - LUG_T / 2 - Y_SP0 - 1.0); SEAT_LEVER = float(np.hypot(*(P + R_FREE * _rh - np.array([XW, Y_SP0 + 1.0]))))
+    STACK = {"heel radius (bore to heel top)": TOL, "pivot clearance, sleeve and bore together": TOL, "nose height on the spring": TOL,
+             "spring: lug nose to spine back, x %.2f" % (SEAT_LEVER / SEAT_BASE): round(TOL * SEAT_LEVER / SEAT_BASE, 2),
+             "shell: end wall to lug wall, x %.2f" % (SEAT_LEVER / SEAT_BASE): round(TOL * SEAT_LEVER / SEAT_BASE, 2)}
+    STACK_SUM = round(sum(STACK.values()), 2); WORST = round(RIDE + SEAT - STACK_SUM, 2)
+    TIGHT = {k: detent(w, lift=RIDE + SEAT + STACK_SUM)["bending_strain_at_full_lift_percent"] for k, w in SPRING_W.items()}
+    assert WORST >= 0.3, "the detent does not survive its tolerance stack: %.2f mm left" % WORST
+    assert all(v["bending_strain_at_full_lift_percent"] <= 1.5 for v in DETENT.values()), DETENT
+    STOP_AREA = (LINK_T - 2 * EDGE) * (TAIL_R - FOOT_R - 0.6)             # the flank's radial depth less the sliver trimmed at its foot
     STOP_SHOVE = S_IN * STOP_AREA * ((TAIL_R + FOOT_R) / 2) / ARM_R       # sideways force at the pin that the heel stop carries
 
     # --- Loads: fingers -> skin -> grip -> two grooves -> cups -> pins -> links in tension -> pivot screws -> shells -> bolts and keys -> host
