@@ -119,3 +119,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - bundles/Ender3V2_0.6_nozzle_TPU_bundle.ini: the Overture TPU print and filament presets as one importable bundle, no printer section
 - *Why:* Owner wants to import, not type
 - **Result:** TODO (fill in after the next print)
+
+## 2026-12-11 — Silk PLA presets and bundle for the 0.6 nozzle
+- Filament 'Silk PLA 0.6' (220/215 C, bed 60, fan 100, cap 6) and print '0.30mm Silk PLA 0.6 nozzle @Ender3V2' (3 perimeters, gyroid 20%, outer walls 25 mm/s), plus bundles/Ender3V2_0.6_nozzle_Silk_PLA_bundle.ini
+- *Why:* Owner is out of PETG and has silk PLA; for Corredo test pieces only
+- **Result:** Not printed yet
