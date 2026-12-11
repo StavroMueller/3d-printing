@@ -93,5 +93,5 @@ The first one-plate PETG print ran out of filament above about 21 mm, so pieces 
 | 5 | nest | skipped (owner, 2026-12-10) | not tested |
 | 6 | tooth | pass (owner, 2026-12-10) | hex key access to the M3x20 pivot head is cramped by a small lip in front of it; owner: "not a big deal". To do: open the approach (the lid seam screws use the same 12 mm access) |
 | 7 | runner | FAIL (owner, 2026-12-11) | the mushroom-stem plugs that hold the TPU to the PETG are too small and delicate to work as printed. The same stems hold the pads and the handle's soles |
-| 9 | skid | skipped (owner, 2026-12-10) | not tested |
+| 9 | skid | pass on the dovetail (owner, 2026-12-11) | "dovetail works fine": the TPU skid on its rails. The wall piece was cut short, so the lid shutting it in is not yet tested |
 | 8 | handle | FAIL on the detent (owner, 2026-12-10) | cassette assembles and the links swing, but the spring leaves do not engage the link heels: no click at all. Designed engagement is 0.5 mm, inside this printer's tolerance. Cassette on the land: "works fine" (owner; land pieces were cut short, so the four low bolts and the keys only) |
