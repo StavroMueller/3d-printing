@@ -1,0 +1,169 @@
+[
+ {
+  "file": "compasso-plate-PETG-1.stl",
+  "material": "PETG",
+  "pieces": 9,
+  "parts": {
+   "handle-cup": 4,
+   "handle-shell": 2,
+   "lid-front-l": 1,
+   "tooth": 2
+  },
+  "footprint_mm": [
+   208.0,
+   206.2
+  ],
+  "tallest_mm": 21.2,
+  "estimated_grams": 147
+ },
+ {
+  "file": "compasso-plate-PETG-2.stl",
+  "material": "PETG",
+  "pieces": 11,
+  "parts": {
+   "handle-grip": 2,
+   "handle-link": 2,
+   "handle-spring-firm": 2,
+   "handle-spring-soft": 2,
+   "handle-spring-standard": 2,
+   "tray-fl": 1
+  },
+  "footprint_mm": [
+   210.0,
+   206.8
+  ],
+  "tallest_mm": 42.4,
+  "estimated_grams": 191
+ },
+ {
+  "file": "compasso-plate-PETG-3.stl",
+  "material": "PETG",
+  "pieces": 1,
+  "parts": {
+   "tray-rl": 1
+  },
+  "footprint_mm": [
+   156.0,
+   155.2
+  ],
+  "tallest_mm": 38.2,
+  "estimated_grams": 127
+ },
+ {
+  "file": "compasso-plate-PETG-4.stl",
+  "material": "PETG",
+  "pieces": 1,
+  "parts": {
+   "lid-back-l": 1
+  },
+  "footprint_mm": [
+   156.0,
+   154.6
+  ],
+  "tallest_mm": 8.7,
+  "estimated_grams": 87
+ },
+ {
+  "file": "compasso-plate-PETG-5.stl",
+  "material": "PETG",
+  "pieces": 2,
+  "parts": {
+   "lid-front-r": 1,
+   "tray-fr": 1
+  },
+  "footprint_mm": [
+   204.8,
+   209.3
+  ],
+  "tallest_mm": 42.4,
+  "estimated_grams": 213
+ },
+ {
+  "file": "compasso-plate-PETG-6.stl",
+  "material": "PETG",
+  "pieces": 2,
+  "parts": {
+   "lid-back-r": 1,
+   "tray-rr": 1
+  },
+  "footprint_mm": [
+   156.0,
+   209.3
+  ],
+  "tallest_mm": 42.4,
+  "estimated_grams": 158
+ },
+ {
+  "file": "compasso-plate-TPU-1.stl",
+  "material": "TPU",
+  "pieces": 14,
+  "parts": {
+   "cable": 2,
+   "clip": 1,
+   "handle-skin": 1,
+   "nest-a": 1,
+   "runner-cross-l": 1,
+   "runner-cross-r": 1,
+   "runner-front-l": 1,
+   "runner-front-r": 1,
+   "runner-rear-l": 1,
+   "runner-spine-f": 1,
+   "runner-spine-r": 1,
+   "skid": 2
+  },
+  "footprint_mm": [
+   210.0,
+   209.0
+  ],
+  "tallest_mm": 41.3,
+  "estimated_grams": 51
+ },
+ {
+  "file": "compasso-plate-TPU-2.stl",
+  "material": "TPU",
+  "pieces": 15,
+  "parts": {
+   "clip": 1,
+   "handle-sole": 4,
+   "nest-b": 1,
+   "pad": 6,
+   "runner-rear-r": 1,
+   "shoe": 2
+  },
+  "footprint_mm": [
+   204.4,
+   146.8
+  ],
+  "tallest_mm": 41.3,
+  "estimated_grams": 22
+ },
+ {
+  "file": "compasso-plate-TPU-3.stl",
+  "material": "TPU",
+  "pieces": 1,
+  "parts": {
+   "sheet": 1
+  },
+  "footprint_mm": [
+   138.2,
+   143.2
+  ],
+  "tallest_mm": 0.6,
+  "estimated_grams": 8
+ },
+ {
+  "file": "compasso-plate-TPU-4.stl",
+  "material": "TPU",
+  "pieces": 2,
+  "parts": {
+   "nest-c": 1,
+   "nest-d": 1
+  },
+  "footprint_mm": [
+   193.6,
+   169.2
+  ],
+  "tallest_mm": 33.9,
+  "estimated_grams": 33
+ }
+]
