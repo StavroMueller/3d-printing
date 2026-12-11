@@ -283,15 +283,16 @@ TOOTH_UP, TOOTH_DN = H - BOSS_Z, 3.1           # tooth body above / below its pi
 LIP_U, LIP_T, LIP_REACH, SHOE_T = TOOTH_UP + PAD + BASE_T + 0.3, 2.0, 2.0, 1.2
 CLIP_Y, CLIP_W, CLIP_R = (13.0, WIDTH - 13.0), 10.0, 4.0
 # TPU on the outside: runners pressed into the underside where the stand's reactions land, pads on the laptop panel
-RUN_W, RUN_T, RUN_IN = 4.4, 0.5 + FOOT, 0.5     # runner width, thickness, recess depth
-STEM = dict(r=1.4, hole=1.5, top=4.3, bulb=1.9, room=2.05)
+KEEL, RUN_W = maniglia.KEEL, maniglia.KEEL["w"]  # every runner and pad is a maniglia.keel_strip: a dovetail keel in an undercut channel
+assert abs(KEEL["slope"] - SKID["rail_h"] / ((SKID["crest"] - SKID["root"]) / 2)) < 1e-9, "the keel's flank has the slope of the skid rail's, the one proven in print"
+RUN_SHIFT, RUN_FILLET = 0.2, {"front": 0.5, "cross": 0.4}   # the cross runners sit this far off their flange's middle, toward the bay; PETG added at the wall's foot inside the bays
 RUNNERS = {  # name: (axis, fixed coordinate, from, to)
     "runner-front-l": ("y", 3.5, 6.0, YS - 1.0), "runner-front-r": ("y", 3.5, YS + 1.0, WIDTH - 6.0),
     "runner-spine-f": ("x", YS + SP_N / 2, 10.0, XRS - 1.0), "runner-spine-r": ("x", YS + SP_N / 2, XRS + 1.0, 335.0),
-    "runner-cross-l": ("y", XL + XS_N / 2, 5.0, SP0 - 2.0), "runner-cross-r": ("y", XRS + XS_N / 2, SP1 + 2.0, WIDTH - 5.0),
+    "runner-cross-l": ("y", XL + XS_N / 2 + RUN_SHIFT, 5.0, SP0 - 2.0), "runner-cross-r": ("y", XRS + XS_N / 2 + RUN_SHIFT, SP1 + 2.0, WIDTH - 5.0),
     "runner-rear-l": ("y", 341.6, 23.0, YS - 1.0), "runner-rear-r": ("y", 341.6, YS + 1.0, WIDTH - 23.0)}
 PADS = [(58.0, TOOTH_Y[0]), (58.0, TOOTH_Y[1]), (106.0, 22.0), (106.0, WIDTH - 22.0), (152.0, 22.0), (152.0, WIDTH - 22.0)]
-PAD_R = 4.5
+PAD_L = 14.0                                    # a laptop pad is 14 mm of the same strip, lying across the case: across the way the laptop would slide on the stand
 # The grip: the case rides in the bag on its y = 0 edge (keyboard and charger low); the up edge carries the Maniglia cassette, which stands
 # M.BAND proud of it. At each end a hollow 45 degree ramp on the tray leads the bag's lining over the cassette's square end.
 RAMP = dict(wall=1.8, gap=0.5)
@@ -300,26 +301,54 @@ HEEL = 6.0                                      # the lid's corner beside the sh
 ROOT, ROOT_PLAY = 5.5, 0.1                      # lid relief over the tall coil stack: this far behind the front hinge the skin stays thick
 
 # --- TPU parts that press into the PETG: runners, pads, clips ---------------------------------------
-def stem(x, cut):
-    s = STEM; t = s["top"]
-    if cut:
-        return (tube(s["hole"], x, 0, RUN_IN - 0.1, t) + tube(s["hole"], x, 0, t - 0.01, t + 0.6, s["room"]) + tube(s["room"], x, 0, t + 0.59, t + 1.7)
-                + tube(s["room"], x, 0, t + 1.69, t + 3.6, 0.3))
-    return tube(s["r"], x, 0, RUN_IN - 0.1, t) + tube(s["r"], x, 0, t - 0.01, t + 0.6, s["bulb"]) + tube(s["bulb"], x, 0, t + 0.59, t + 1.3) + tube(s["bulb"], x, 0, t + 1.29, t + 2.5, 1.0)
-
 def runner(length, cut=False):
-    """Strip lying along +x from 0, pad underside at z = -FOOT, mushroom stems standing up into the wall above."""
-    xs = np.linspace(7.0, length - 7.0, max(2, int(round(length / 32.0)) + 1))
-    pad = box(-0.15, length + 0.15, -RUN_W / 2 - 0.1, RUN_W / 2 + 0.1, -1, RUN_IN) if cut else box(0, length, -RUN_W / 2, RUN_W / 2, -FOOT, RUN_IN)
-    return pad + union([stem(x, cut) for x in xs])
+    """Strip lying along +x from 0, foot at z = -FOOT, its dovetail keel up in the wall above (cut=True: the channel)."""
+    return maniglia.keel_strip(length, FOOT, cut)
+
+def runner_fillets():
+    """PETG added at the foot of a wall inside a bay, where a keel channel would leave under 1.2 mm of the wall: 0.5 mm along the front
+    rail, 0.4 mm along the two cross-seam nut flanges. Each stands from the floor to 1.2 mm over the channel's roof and ends at 45 degrees."""
+    out = []; top = KEEL["deep"] + 1.2
+    for n, face, t in (("runner-front-l", RAIL, RUN_FILLET["front"]), ("runner-front-r", RAIL, RUN_FILLET["front"]), ("runner-cross-l", XL1, RUN_FILLET["cross"]), ("runner-cross-r", XRS1, RUN_FILLET["cross"])):
+        _, c, a, b = RUNNERS[n]
+        out.append(xz([(face - 0.1, top + t + 0.1), (face + t, top), (face + t, FLOOR - 0.1), (face - 0.1, FLOOR - 0.1)], a - 1.2, b + 1.2))
+    return union(out)
+
+def keel_facts(weight_N):
+    """How every TPU part is held, and what the keel strips are reckoned to stand. The forces are estimates from assumed figures."""
+    k = KEEL; hold = maniglia.keel_hold(); mu = 0.6; drag = mu * weight_N; lift = drag * (1 - hold["assumed"]["friction"]) / (1 + hold["assumed"]["friction"])
+    end_mm2 = k["crest"] * (k["tall"] - k["shoulder"]) + k["w"] * k["shoulder"] / 2
+    lens = {n: sp[3] - sp[2] for n, sp in RUNNERS.items()}
+    return {"principle": "one strip section for every runner, pad and handle sole: a TPU foot whose back is a dovetail keel, pressed into an undercut channel in the PETG's bed face; undercut on all four sides; no glue",
+            "from_the_skid": {"proven_in_print": "coupon 9: PETG rail root %g, crest %g, height %g, TPU slid over it with no modelled clearance" % (SKID["root"], SKID["crest"], SKID["rail_h"]),
+                              "kept": "the flank's slope (%.2f mm up per mm of undercut)" % k["slope"],
+                              "changed": ["the TPU is the male part: the strips have no open end to slide in from, and a TPU strip wide enough to wrap a PETG rail with 2.4 mm lips would be 8.4 mm wide on flanges of 5.6 to 6",
+                                          "neck %g where the skid's PETG root is %g: nothing in TPU under 2.4" % (k["neck"], SKID["root"]),
+                                          "undercut %g a side where the skid's is %g: a %g mm neck and 1.2 mm of PETG either side leave 1.0 mm of undercut in all in a 6 mm flange" % (k["under"], (SKID["crest"] - SKID["root"]) / 2, k["neck"]),
+                                          "%g mm of play a side: the channel's mouth is on the bed, where the first layer spreads, and a solid keel cannot stretch the way the skid's slab does" % k["play"]]},
+            "keel_mm": {a: (list(v) if isinstance(v, tuple) else round(v, 2)) for a, v in k.items()},
+            "smallest_sections_mm": {"TPU": {"neck": k["neck"], "crest": k["crest"], "foot": k["w"], "strip_height": round(k["tall"] + FOOT, 2)},
+                                     "PETG": {"round_every_channel_from_0.7_mm_above_the_bed": min(min(KEEL_WALL.values()), M.SOLE_WALL), "by_part": dict(KEEL_WALL, **{"handle-sole": M.SOLE_WALL}),
+                                              "channel_roof_bridge": round(k["roof"], 2), "lid_left_over_a_pad_channel": round(H - Z_LID - k["deep"], 2),
+                                              "beside_the_foot_at_the_bed": "the foot's recess flares to the face at 45 degrees, so the PETG beside it starts thin and reaches 1.2 mm within 0.7 mm of height: 0.7 mm at the bed on the spine flange, 0.5 on the cross flanges' seam side, and nothing at the front and rear rails where the recess meets the outside edge chamfer. All as with the old 0.5 mm recess, which was the same width."}},
+            "local_thickening": {"front_rail_mm": RUN_FILLET["front"], "cross_seam_nut_flanges_mm": RUN_FILLET["cross"], "cross_runners_moved_toward_the_bay_mm": RUN_SHIFT,
+                                 "what": "a fillet at the wall's foot inside bays a and c (front rail) and b and d (cross seams), from the floor to z = %.1f with a 45 degree top; the nests stand %g mm off it" % (k["deep"] + 1.2, GAP)},
+            "hold_estimate": dict(hold, whole_part_N={"pad": round(hold["N_per_mm_of_strip"] * (PAD_L - 2 * k["shoulder"])), "shortest_runner_mm": min(lens.values())},
+                                  pressing_in="the same force per mm as pulling out: the lead has the flank's slope. Worked in a few mm at a time."),
+            "dragged_over_a_table_edge": {"assumed": "the whole carried weight on one runner, TPU on the table at mu %g" % mu, "drag_N": round(drag, 1),
+                                          "along_the_strip": "the keel's raked end and the foot's end bear on the channel's end: %.1f MPa on %.1f mm2, and the rake pulls the end in, not out" % (drag / end_mm2, end_mm2),
+                                          "across_the_strip": "the foot's 45 degree shoulder turns the push into at most %.1f N of lift; caught on only 10 mm of strip that is %.1f N/mm against %.1f held" % (lift, lift / 10, hold["N_per_mm_of_strip"])},
+            "fingernail": "the foot stands %g mm proud with its sides and ends sunk in the 45 degree mouth: there is no edge or flap to get under. Removal is with a blade levered under one end, then pliers." % FOOT,
+            "other_TPU_parts": {"skids": "PETG dovetail rails, TPU slid over them: proven in print, unchanged", "cable clips": "a barbed TPU foot (neck 3.0, barbs 4.2, 8 long) pressed into a T slot in the back panel: the same idea at the same scale, unchanged, not yet printed",
+                                "rear clips": "a 10 x 8 mm TPU post pushed up through the rear rail and snapped round the foot bar: no stems, unchanged", "tooth shoes": "a TPU dovetail rib (3.2 at the neck, 4.6 at the crest, 1.9 high) slid sideways into the PETG tooth: no stems, passed in print with coupon 6, unchanged",
+                                "handle skin": "wraps the grip, held by its two lips in grooves: no stems, unchanged"}}
 
 def place_runner(m, spec):
     axis, c, a, b = spec
     return m.translate([a, c, 0]) if axis == "x" else m.rotate([0, 0, 90]).translate([c, a, 0])
 
 def pad(cut=False):
-    disc = tube(PAD_R + 0.15, 0, 0, -1, RUN_IN) if cut else tube(PAD_R, 0, 0, -PAD, RUN_IN)
-    return disc + stem(0, cut)
+    return maniglia.keel_strip(PAD_L, PAD, cut).translate([-PAD_L / 2, 0, 0]).rotate([0, 0, 90])
 
 def on_lid(m, x, y):
     return m.mirror([0, 0, 1]).translate([x, y, H])
@@ -471,6 +500,7 @@ def build_tray():
     for side in LIDBOSS_X:                                                # the lid's seam bosses sit down into the spine
         cuts += [box(x - 5.4, x + 6.4, SP0 - 0.1, SP1 + 0.1, BOSS_LO - 0.4, H + 1) for x in LIDBOSS_X[side]]
     cuts += [place_runner(runner(spec[3] - spec[2], True), spec) for spec in RUNNERS.values()]
+    body += runner_fillets() ^ union([box(x0, x1, y0, y1, 0, H) for x0, x1, y0, y1 in BAYS.values()])
     body -= union(cuts)
     for i, (y0, y1) in enumerate(FRONT_SEGS):                            # front hinge: barrels on the rail, troughs for the lid's
         if i % 2 == 0:
@@ -631,7 +661,7 @@ def build_nest(bay, solid_petg):
         m += box(sx0 - 0.5, sx1 + 0.3, y0 + GAP, sy1 + 0.5, FLOOR, FLOOR + NF) - box(sx0 + 8.0, sx1 - 8.0, sy0 + 8.0, sy1 - 8.0, 0, 9)
         m += union([box(a, a + q, b, b + q, FLOOR, FLOOR + NF) for a, b in ((x0 + GAP, y0 + GAP), (x0 + GAP, y1 - GAP - q), (x1 - GAP - q, y1 - GAP - q))])
         m -= box(sx0, sx1, sy0, sy1, FLOOR + NF, H)                       # the charger's square corner where the keyboard's is round
-    return m ^ box(x0 + GAP, x1 - GAP, y0 + GAP, y1 - GAP, FLOOR, Z_LID - 0.1)
+    return m ^ box(x0 + GAP, x1 - GAP, y0 + GAP, y1 - GAP, FLOOR, Z_LID - 0.1) - (runner_fillets() + runner_fillets().translate([GAP, 0, 0]))     # the nest stands GAP off the wall-foot fillets too
 
 def build_sheet():
     """Interleaf between the keyboard halves, keycaps to keycaps: a perforated TPU sheet, the give for a hand-measured stack."""
@@ -665,6 +695,13 @@ for i, x0 in enumerate(SKID["x"]):
     add("skid-%d" % (i + 1), skid(x0), TPU, "tray", "skid")
 for i, (x, y) in enumerate(CABLE["at"]):
     add("cable-%d" % (i + 1), cable_clip(x, y), TPU, "back", "cable")
+KEEL_WALL = {}                                  # least PETG round every keel channel, measured on the part that carries it
+for n, spec in list(RUNNERS.items()) + [("pad-%d" % (i + 1), xy) for i, xy in enumerate(PADS)]:
+    up = (lambda m: m.mirror([0, 0, 1]).translate([0, 0, H])) if n.startswith("pad") else (lambda m: m)       # the lid's bed face is its top
+    ch = up(on_lid(pad(True), *spec)) if n.startswith("pad") else place_runner(runner(spec[3] - spec[2], True), spec)
+    host = max((k for k in ITEMS if k.startswith("lid-front" if n.startswith("pad") else "tray-")), key=lambda k: (up(ITEMS[k]["m"]) ^ Manifold.hull(ch)).volume())
+    KEEL_WALL[n] = maniglia.channel_wall(ch, up(ITEMS[host]["m"]))[0]
+    assert KEEL_WALL[n] >= 1.2, "%s: %.1f mm of PETG round its channel" % (n, KEEL_WALL[n])
 _petg = union([v["m"] for v in ITEMS.values() if v["mat"] == PETG] + [clip(True).translate([0, y, 0]) for y in CLIP_Y])
 _petg += box(LAND_X0 - GAP, LAND_X1 + GAP, LAND_Y - GAP, FACE_Y, 0, H)       # the nests keep their play off the land
 for bay in BAYS:
@@ -708,9 +745,9 @@ def handle(angle):
         out[k] = dict(m=m, mat=mat, g=g)
     return out
 
-ASSEMBLY = ["1 press the TPU into the four tray quadrants while they are apart: runners, rear clips",
+ASSEMBLY = ["1 press the TPU into the four tray quadrants while they are apart: runners (start one end of the keel in its channel and work along with the back of a spoon; nothing is glued), rear clips",
             "2 drop the spine and cross-seam nuts into their slots, bolt the four quadrants together on a flat table (M3x8 spine, M3x6 cross seams)",
-            "3 bolt the two halves of each lid panel (M3x6); press in the six pads; hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
+            "3 bolt the two halves of each lid panel (M3x6); press in the six pads (each from one end to the other); hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
             "4 assemble the handle cassette on the bench (its own four M3x30 and two pins), press in its soles",
             "5 drop the cassette's four bottom nuts into the land from below and tape over them, turn the tray over, drop in the four top nuts, offer the cassette up on its keys and run in eight M3x8 from outside",
             "6 lay the nests in their bays, the sheet between the keyboard halves",
@@ -731,10 +768,10 @@ def main():
         lo = m.bounding_box()[:3]
         return m.translate([-lo[0], -lo[1], -lo[2]])
 
-    HOW = {"lid": ("flip", "outside face", "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges"),
-           "tray": (None, "floor", "none; runner channels are 3.8 mm bridges; on the two right quadrants the nut-trap roofs bridge %g mm; the ramps are upright tubes" % M.NUT_T),
+    HOW = {"lid": ("flip", "outside face", "none; hinge barrels start tangent to the bed, tooth-window ledges are short bridges and each pad channel closes under a %.1f mm bridge" % KEEL["roof"]),
+           "tray": (None, "floor", "none; runner channels open from the bed at 45 degrees or steeper and close under a %.1f mm bridge; on the two right quadrants the nut-trap roofs bridge %g mm; the ramps are upright tubes" % (KEEL["roof"], M.NUT_T)),
            "tooth": ("side", "side (profile on the bed)", "none"), "shoe": ("side", "side (profile on the bed)", "none"), "nest": (None, "floor", "none; nails are 45 degree"),
-           "sheet": (None, "flat", "none"), "pad": (None, "pad face", "none"), "clip": (None, "foot", "none"), "runner": (None, "pad face", "none"),
+           "sheet": (None, "flat", "none"), "pad": ("flip", "foot", "none"), "clip": (None, "foot", "none"), "runner": (None, "foot", "none"),
            "skid": ("side", "its outer face (dovetail slots open upward)", "none"),
            "cable": ("side", "side (profile on the bed)", "none")}
     PRINT, facts_parts, grams = {}, [], {}
@@ -1107,7 +1144,7 @@ def main():
                            "handle shells: 208 mm on the 210 mm bed with the detent and pivot geometry - de-risked by coupon 8, which is the handle's first print with every spring strength"],
               "rules_checked": {"supports": "none on any part", **({"longest_bridge_mm": 12.0, "longest_bridge_is": "the 12 mm access channel of a lid seam screw, teardrop roofed"} if kit.TEARDROP_HOLES else
                                    {"longest_bridge_mm": round(float(M.BAR_T - M.R_UNDER * np.sqrt(2)), 1),
-                                    "longest_bridge_is": "the web of the handle's TPU skin, which now prints upside down as a long arch; in PETG the longest are the %.1f mm flat roofs over the handle's sunk screw heads (nut-slot roofs %.1f, runner channels 3.8)" % (2 * M3["cbore_r"], M3["slot_w"]),
+                                    "longest_bridge_is": "the web of the handle's TPU skin, which now prints upside down as a long arch; in PETG the longest are the %.1f mm flat roofs over the handle's sunk screw heads (nut-slot roofs %.1f, runner and pad channels %.1f)" % (2 * M3["cbore_r"], M3["slot_w"], KEEL["roof"]),
                                     "horizontal_round_holes": {"shape": "plain circles, no teardrop roofs (kit.TEARDROP_HOLES = False)", "largest_mm": 2 * M3["cbore_r"],
                                                                "largest_is": "the head counterbore of every seam screw, and the same bore run on as the 12 mm access tunnel of the lid seam and tooth pivot screws",
                                                                "others_mm": {"M3 clearance bores": 2 * M3["bore"], "hinge and rack pin bores": "as before, always round"}}}), "thinnest_wall_mm": 1.2, "relief": "0.6 mm deep, strokes 1.2 mm or more (asserted per glyph)",
@@ -1124,6 +1161,7 @@ def main():
                           "height_limit_rests_on": "the owner's statement that a taller case is fine the way the bag closes; the measured compartment is 254 mm tall, so the crest stands %.1f mm above it" % (ACROSS - 254.0),
                           "height_stack_mm": {"skids": SKID["proud"], "lid and tray": WIDTH, "lid edge to cassette face": LID_GAP, "handle band": M.BAND}, "bar_top_when_out_mm": round(ACROSS + M.RISE, 1)},
              "height_stack_mm": {"feet_proud": FOOT, "petg": H, "laptop_pads_proud": PAD},
+             "tpu_attachment": keel_facts(float(w_carry)),
              "parts": facts_parts,
              "weight_g": {"printed_solid_upper_bound": round(w_solid), "printed_estimated": round(w_est), "fill_factors": FILL, "hardware": round(hw_case), "handle_printed": round(w_handle - hw_handle),
                           "handle_hardware": round(hw_handle), "gear": w_gear, "carried_total": round(carried)},

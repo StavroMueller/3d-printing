@@ -14,7 +14,7 @@ Ten small prints cut out of the real Compasso parts (round three: handle on its 
 | 6 | tooth | `plate-PETG` (or `panel-PETG` + `tooth-PETG`), `shoe-TPU` | PETG, TPU | panel outside face; tooth and shoe on their side | off | 1 x M3x20, 1 nut | about 31 min |
 | 3 | hinge | `plate-PETG` (or `tray-leaf-PETG` + `lid-leaf-PETG`) | PETG | cut face; outside face | off | 85 mm of 1.75 mm filament | about 32 min |
 | 9 | skid | `wall-PETG`, `lid-edge-PETG`, `skid-TPU` | PETG, TPU | floor; outside face; skid on its outer face | off | none | about 27 min |
-| 7 | runner | `rail-PETG`, `runner-TPU` | PETG, TPU | floor; pad face | off | none | about 15 min |
+| 7 | runner | `rail-PETG`, `strip-TPU`, `strip-tight-TPU`, `pad-TPU` | PETG, TPU | rail: the face the channels open on; TPU: foot | off | none | about 10 min |
 | 5 | nest | `tray-stub-PETG`, `ball-trackball-TPU`, `fiio-pocket-TPU` | PETG, TPU | floor | off | none | about 149 min |
 
 Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozzle at 0.3 mm layers. They are not sliced; expect more with travel and heat-up. Hardware in total, coupon 8 apart: one each of M3x6, M3x8 and M3x20, three nuts, a filament offcut. Coupon 8 uses the handle's own hardware, which then goes into the case.
@@ -37,7 +37,7 @@ Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozz
 
 **9 skid.** The front skid, its stretch of wall with the recess and two dovetail rails, and the lid edge above it. Slide the skid down the rails, lay the lid edge on top. Pass: the skid slides on by hand and stays on when pulled outward and when dragged along a table edge; it stands 1.8 mm proud; with the lid piece on, it cannot rise. Too tight: `SKID["crest"]` down by 0.2. Falls off: `SKID["crest"]` up, or `SKID["rail_h"]`.
 
-**7 runner.** 60 mm of the real spine runner with two stems, and the flange it presses into. Press the stems home with a thumb. Pass: both bulbs pop into their chambers, the strip sits 0.3 mm proud along its length, and it cannot be picked out with a fingernail but comes out with pliers. Then drag the rail across the table you care about, with and without the runner. Stems will not go in, or fall out: `STEM["bulb"]`, `STEM["hole"]`, `STEM["room"]`. Height: `FOOT` and `RUN_IN`.
+**7 runner.** The attachment that replaces the mushroom stems on every runner, laptop pad and handle sole: a TPU strip whose back is a dovetail keel (2.4 mm at the neck, 3.4 at the crest, the flank slope of the skid's rails), pressed into an undercut channel. The rail is as wide as the spine flange (6 mm, so the PETG either side of the channel is the real 1.2 mm) and as thick as the laptop panel (4.2 mm, the thinnest roof); it carries a 40 mm runner channel and a 14 mm pad channel. Print the rail with the channels' mouths on the bed and the TPU foot down. Start one end of the keel in the channel and work along it a few mm at a time with the back of a spoon; no glue. Pass: the strip goes home by hand along its whole length, sits 0.3 mm proud, cannot be picked out with a fingernail, does not come out when the rail is dragged along and across a table edge under a firm hand, and comes out with a small blade under one end and pliers. Do the same with the pad. `strip-tight` is the same strip with a 3.6 mm crest, as wide as the channel: try it if `strip` comes out too easily, and say which of the two you would keep (the case then needs only its TPU reprinted, not its PETG). Will not go in: `KEEL["under"]` down by 0.1 in `modules/maniglia/maniglia.py` (one dictionary for runners, pads and soles). Comes out: `strip-tight`, or `KEEL["play"]` to 0. Height: `FOOT`.
 
 **5 nest.** The ball socket and one corner of the trackball pocket in TPU, in the stub of tray they sit in (two closing walls added so the nest is held on all four sides), and the FiiO pocket alone. The FiiO's size is a manufacturer figure, so it is the clean test of the squeeze. Pass: the nest drops into the stub with slight play and does not buckle; the ball seats in the floor hole and stays when the stub is turned on edge; the FiiO pushes in with a firm thumb, stays in when the piece is held upside down and shaken, and comes out at the scoop without bending the player. Too tight or loose: `GRIP` in `compasso.py` (it reads `kit.TPU_GRIP`; override it there rather than editing `kit.py`), then `TW`. Nest tight in the tray: `GAP`.
 
@@ -70,7 +70,7 @@ re-arrange the plate or split it into objects, or the map no longer matches.
    each on the map. They can also be told apart by shape: the firm spring's beam is full height, the standard's is cut
    down a little and the soft one's by half. Bag each pair and mark it as it comes off.
 3. Do the same for the TPU plate: 4d to cup 4, 5a and 5c to cup 5, 6c to cup 6, 7b to cup 7, 9c to cup 9.
-4. Clear strings from nut slots, hinge bores and stem holes with a pick. Do not sand or file a mating face: a fit that
+4. Clear strings from nut slots, hinge bores and keel channels with a pick. Do not sand or file a mating face: a fit that
    needs filing is a result to report, not to hide.
 5. Hardware for all nine: 1 x M3x6, 9 x M3x8, 2 x M3x12, 1 x M3x20, 4 x M3x30, 17 nuts, 2 lock washers, 85 mm of
    1.75 mm filament, the M3 hex key.

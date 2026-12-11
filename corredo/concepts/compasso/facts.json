@@ -30,6 +30,106 @@
   "petg": 42.4,
   "laptop_pads_proud": 0.3
  },
+ "tpu_attachment": {
+  "principle": "one strip section for every runner, pad and handle sole: a TPU foot whose back is a dovetail keel, pressed into an undercut channel in the PETG's bed face; undercut on all four sides; no glue",
+  "from_the_skid": {
+   "proven_in_print": "coupon 9: PETG rail root 2, crest 3.6, height 1.2, TPU slid over it with no modelled clearance",
+   "kept": "the flank's slope (1.50 mm up per mm of undercut)",
+   "changed": [
+    "the TPU is the male part: the strips have no open end to slide in from, and a TPU strip wide enough to wrap a PETG rail with 2.4 mm lips would be 8.4 mm wide on flanges of 5.6 to 6",
+    "neck 2.4 where the skid's PETG root is 2: nothing in TPU under 2.4",
+    "undercut 0.5 a side where the skid's is 0.8: a 2.4 mm neck and 1.2 mm of PETG either side leave 1.0 mm of undercut in all in a 6 mm flange",
+    "0.1 mm of play a side: the channel's mouth is on the bed, where the first layer spreads, and a solid keel cannot stretch the way the skid's slab does"
+   ]
+  },
+  "keel_mm": {
+   "w": 4.4,
+   "neck": 2.4,
+   "under": 0.5,
+   "slope": 1.5,
+   "land": 0.2,
+   "lead": [
+    0.3,
+    0.45
+   ],
+   "play": 0.1,
+   "room": 0.2,
+   "crest": 3.4,
+   "shoulder": 1.0,
+   "flank": 0.75,
+   "tall": 2.4,
+   "deep": 2.6,
+   "roof": 3.0
+  },
+  "smallest_sections_mm": {
+   "TPU": {
+    "neck": 2.4,
+    "crest": 3.4,
+    "foot": 4.4,
+    "strip_height": 2.7
+   },
+   "PETG": {
+    "round_every_channel_from_0.7_mm_above_the_bed": 1.2,
+    "by_part": {
+     "runner-front-l": 1.2,
+     "runner-front-r": 1.2,
+     "runner-spine-f": 1.2,
+     "runner-spine-r": 1.2,
+     "runner-cross-l": 1.2,
+     "runner-cross-r": 1.2,
+     "runner-rear-l": 1.3,
+     "runner-rear-r": 1.3,
+     "pad-1": 1.6,
+     "pad-2": 1.6,
+     "pad-3": 1.6,
+     "pad-4": 1.6,
+     "pad-5": 1.6,
+     "pad-6": 1.6,
+     "handle-sole": 3.0
+    },
+    "channel_roof_bridge": 3.0,
+    "lid_left_over_a_pad_channel": 1.6,
+    "beside_the_foot_at_the_bed": "the foot's recess flares to the face at 45 degrees, so the PETG beside it starts thin and reaches 1.2 mm within 0.7 mm of height: 0.7 mm at the bed on the spine flange, 0.5 on the cross flanges' seam side, and nothing at the front and rear rails where the recess meets the outside edge chamfer. All as with the old 0.5 mm recess, which was the same width."
+   }
+  },
+  "local_thickening": {
+   "front_rail_mm": 0.5,
+   "cross_seam_nut_flanges_mm": 0.4,
+   "cross_runners_moved_toward_the_bay_mm": 0.2,
+   "what": "a fillet at the wall's foot inside bays a and c (front rail) and b and d (cross seams), from the floor to z = 3.8 with a 45 degree top; the nests stand 0.2 mm off it"
+  },
+  "hold_estimate": {
+   "crest_mm": 3.4,
+   "mouth_mm": 2.6,
+   "hooked_behind_each_edge_mm": 0.4,
+   "squeeze_pct": 23.5,
+   "N_per_mm_of_strip": 8.9,
+   "assumed": {
+    "TPU_modulus_MPa": 26.0,
+    "friction": 0.4,
+    "bearing_band_mm": 0.5
+   },
+   "whole_part_N": {
+    "pad": 107,
+    "shortest_runner_mm": 66.39999999999998
+   },
+   "pressing_in": "the same force per mm as pulling out: the lead has the flank's slope. Worked in a few mm at a time."
+  },
+  "dragged_over_a_table_edge": {
+   "assumed": "the whole carried weight on one runner, TPU on the table at mu 0.6",
+   "drag_N": 16.7,
+   "along_the_strip": "the keel's raked end and the foot's end bear on the channel's end: 2.4 MPa on 7.0 mm2, and the rake pulls the end in, not out",
+   "across_the_strip": "the foot's 45 degree shoulder turns the push into at most 7.2 N of lift; caught on only 10 mm of strip that is 0.7 N/mm against 8.9 held"
+  },
+  "fingernail": "the foot stands 0.3 mm proud with its sides and ends sunk in the 45 degree mouth: there is no edge or flap to get under. Removal is with a blade levered under one end, then pliers.",
+  "other_TPU_parts": {
+   "skids": "PETG dovetail rails, TPU slid over them: proven in print, unchanged",
+   "cable clips": "a barbed TPU foot (neck 3.0, barbs 4.2, 8 long) pressed into a T slot in the back panel: the same idea at the same scale, unchanged, not yet printed",
+   "rear clips": "a 10 x 8 mm TPU post pushed up through the rear rail and snapped round the foot bar: no stems, unchanged",
+   "tooth shoes": "a TPU dovetail rib (3.2 at the neck, 4.6 at the crest, 1.9 high) slid sideways into the PETG tooth: no stems, passed in print with coupon 6, unchanged",
+   "handle skin": "wraps the grip, held by its two lips in grooves: no stems, unchanged"
+  }
+ },
  "parts": [
   {
    "part": "tray-fl",
@@ -41,15 +141,15 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 28302,
-   "unsupported_overhang_mm2": 927,
-   "solid_cm3": 133.8,
-   "solid_grams": 170,
+   "bed_contact_mm2": 28303,
+   "unsupported_overhang_mm2": 725,
+   "solid_cm3": 133.4,
+   "solid_grams": 169,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
-   "estimated_grams": 144.5,
+   "supports": "none; runner channels open from the bed at 45 degrees or steeper and close under a 3.0 mm bridge; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
+   "estimated_grams": 143.7,
    "stl": "compasso-tray-fl.stl",
    "print_minutes_estimated_each": 524
   },
@@ -63,17 +163,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 22216,
-   "unsupported_overhang_mm2": 1302,
-   "solid_cm3": 118.4,
-   "solid_grams": 150,
+   "bed_contact_mm2": 22217,
+   "unsupported_overhang_mm2": 921,
+   "solid_cm3": 117.4,
+   "solid_grams": 149,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
-   "estimated_grams": 127.5,
+   "supports": "none; runner channels open from the bed at 45 degrees or steeper and close under a 3.0 mm bridge; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
+   "estimated_grams": 126.6,
    "stl": "compasso-tray-rl.stl",
-   "print_minutes_estimated_each": 444
+   "print_minutes_estimated_each": 445
   },
   {
    "part": "tray-fr",
@@ -85,15 +185,15 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 17174,
-   "unsupported_overhang_mm2": 1468,
-   "solid_cm3": 140.3,
-   "solid_grams": 178,
+   "bed_contact_mm2": 17175,
+   "unsupported_overhang_mm2": 1087,
+   "solid_cm3": 139.3,
+   "solid_grams": 177,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
-   "estimated_grams": 151.3,
+   "supports": "none; runner channels open from the bed at 45 degrees or steeper and close under a 3.0 mm bridge; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
+   "estimated_grams": 150.4,
    "stl": "compasso-tray-fr.stl",
    "print_minutes_estimated_each": 454
   },
@@ -107,15 +207,15 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 11113,
-   "unsupported_overhang_mm2": 1283,
-   "solid_cm3": 98.6,
-   "solid_grams": 125,
+   "bed_contact_mm2": 11114,
+   "unsupported_overhang_mm2": 902,
+   "solid_cm3": 97.6,
+   "solid_grams": 124,
    "pieces": 1,
    "bed_face": "floor",
    "count": 1,
-   "supports": "none; runner channels are 3.8 mm bridges; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
-   "estimated_grams": 106.2,
+   "supports": "none; runner channels open from the bed at 45 degrees or steeper and close under a 3.0 mm bridge; on the two right quadrants the nut-trap roofs bridge 2.6 mm; the ramps are upright tubes",
+   "estimated_grams": 105.4,
    "stl": "compasso-tray-rr.stl",
    "print_minutes_estimated_each": 331
   },
@@ -129,17 +229,17 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 28015,
-   "unsupported_overhang_mm2": 562,
-   "solid_cm3": 75.2,
-   "solid_grams": 96,
+   "bed_contact_mm2": 28022,
+   "unsupported_overhang_mm2": 494,
+   "solid_cm3": 75.1,
+   "solid_grams": 95,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
-   "estimated_grams": 67.2,
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges are short bridges and each pad channel closes under a 3.0 mm bridge",
+   "estimated_grams": 66.5,
    "stl": "compasso-lid-front-l.stl",
-   "print_minutes_estimated_each": 299
+   "print_minutes_estimated_each": 298
   },
   {
    "part": "lid-front-r",
@@ -151,14 +251,14 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 16029,
-   "unsupported_overhang_mm2": 414,
-   "solid_cm3": 70.2,
+   "bed_contact_mm2": 16037,
+   "unsupported_overhang_mm2": 346,
+   "solid_cm3": 70.1,
    "solid_grams": 89,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges are short bridges and each pad channel closes under a 3.0 mm bridge",
    "estimated_grams": 62.3,
    "stl": "compasso-lid-front-r.stl",
    "print_minutes_estimated_each": 202
@@ -180,7 +280,7 @@
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges are short bridges and each pad channel closes under a 3.0 mm bridge",
    "estimated_grams": 86.8,
    "stl": "compasso-lid-back-l.stl",
    "print_minutes_estimated_each": 274
@@ -202,7 +302,7 @@
    "pieces": 1,
    "bed_face": "outside face",
    "count": 1,
-   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges and pad recesses are short bridges",
+   "supports": "none; hinge barrels start tangent to the bed, tooth-window ledges are short bridges and each pad channel closes under a 3.0 mm bridge",
    "estimated_grams": 52.5,
    "stl": "compasso-lid-back-r.stl",
    "print_minutes_estimated_each": 165
@@ -255,23 +355,23 @@
    "part": "pad",
    "material": "TPU",
    "extents": [
-    9.0,
-    9.0,
-    7.1
+    4.4,
+    14.0,
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 3,
-   "unsupported_overhang_mm2": 57,
+   "bed_contact_mm2": 62,
+   "unsupported_overhang_mm2": 0,
    "solid_cm3": 0.1,
    "solid_grams": 0,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 6,
    "supports": "none",
    "estimated_grams": 0.0,
    "stl": "compasso-pad.stl",
-   "print_hours_at_1.8mm3s": 0.09
+   "print_hours_at_1.8mm3s": 0.11
   },
   {
    "part": "clip",
@@ -301,21 +401,21 @@
    "extents": [
     4.4,
     147.6,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 649,
-   "unsupported_overhang_mm2": 1,
-   "solid_cm3": 0.8,
-   "solid_grams": 1,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 1.3,
+   "solid_grams": 2,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
-   "estimated_grams": 1.0,
+   "estimated_grams": 2.0,
    "stl": "compasso-runner-front-l.stl",
-   "print_hours_at_1.8mm3s": 0.12
+   "print_hours_at_1.8mm3s": 0.2
   },
   {
    "part": "runner-front-r",
@@ -323,21 +423,21 @@
    "extents": [
     4.4,
     83.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 367,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.5,
+   "solid_cm3": 0.7,
    "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
    "stl": "compasso-runner-front-r.stl",
-   "print_hours_at_1.8mm3s": 0.07
+   "print_hours_at_1.8mm3s": 0.11
   },
   {
    "part": "runner-spine-f",
@@ -345,21 +445,21 @@
    "extents": [
     193.8,
     4.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 853,
-   "unsupported_overhang_mm2": 1,
-   "solid_cm3": 1.0,
-   "solid_grams": 1,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 1.7,
+   "solid_grams": 2,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
-   "estimated_grams": 1.0,
+   "estimated_grams": 2.0,
    "stl": "compasso-runner-spine-f.stl",
-   "print_hours_at_1.8mm3s": 0.15
+   "print_hours_at_1.8mm3s": 0.27
   },
   {
    "part": "runner-spine-r",
@@ -367,21 +467,21 @@
    "extents": [
     129.2,
     4.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 568,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.7,
+   "solid_cm3": 1.2,
    "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
    "stl": "compasso-runner-spine-r.stl",
-   "print_hours_at_1.8mm3s": 0.1
+   "print_hours_at_1.8mm3s": 0.18
   },
   {
    "part": "runner-cross-l",
@@ -389,21 +489,21 @@
    "extents": [
     4.4,
     142.0,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 625,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.7,
-   "solid_grams": 1,
+   "solid_cm3": 1.3,
+   "solid_grams": 2,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
-   "estimated_grams": 1.0,
+   "estimated_grams": 2.0,
    "stl": "compasso-runner-cross-l.stl",
-   "print_hours_at_1.8mm3s": 0.11
+   "print_hours_at_1.8mm3s": 0.2
   },
   {
    "part": "runner-cross-r",
@@ -411,21 +511,21 @@
    "extents": [
     4.4,
     77.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 341,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.4,
-   "solid_grams": 0,
+   "solid_cm3": 0.7,
+   "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
-   "estimated_grams": 0.0,
+   "estimated_grams": 1.0,
    "stl": "compasso-runner-cross-r.stl",
-   "print_hours_at_1.8mm3s": 0.06
+   "print_hours_at_1.8mm3s": 0.11
   },
   {
    "part": "runner-rear-l",
@@ -433,21 +533,21 @@
    "extents": [
     4.4,
     130.6,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 575,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.7,
+   "solid_cm3": 1.2,
    "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
    "estimated_grams": 1.0,
    "stl": "compasso-runner-rear-l.stl",
-   "print_hours_at_1.8mm3s": 0.11
+   "print_hours_at_1.8mm3s": 0.18
   },
   {
    "part": "runner-rear-r",
@@ -455,21 +555,21 @@
    "extents": [
     4.4,
     66.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 292,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.4,
-   "solid_grams": 0,
+   "solid_cm3": 0.6,
+   "solid_grams": 1,
    "pieces": 1,
-   "bed_face": "pad face",
+   "bed_face": "foot",
    "count": 1,
    "supports": "none",
-   "estimated_grams": 0.0,
+   "estimated_grams": 1.0,
    "stl": "compasso-runner-rear-r.stl",
-   "print_hours_at_1.8mm3s": 0.06
+   "print_hours_at_1.8mm3s": 0.09
   },
   {
    "part": "skid",
@@ -525,9 +625,9 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 5188,
+   "bed_contact_mm2": 4996,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 17.3,
+   "solid_cm3": 17.1,
    "solid_grams": 21,
    "pieces": 1,
    "bed_face": "floor",
@@ -535,7 +635,7 @@
    "supports": "none; nails are 45 degree",
    "estimated_grams": 21.0,
    "stl": "compasso-nest-a.stl",
-   "print_hours_at_1.8mm3s": 2.67
+   "print_hours_at_1.8mm3s": 2.64
   },
   {
    "part": "nest-b",
@@ -547,9 +647,9 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 3103,
+   "bed_contact_mm2": 3045,
    "unsupported_overhang_mm2": 14,
-   "solid_cm3": 14.4,
+   "solid_cm3": 14.2,
    "solid_grams": 17,
    "pieces": 1,
    "bed_face": "floor",
@@ -557,7 +657,7 @@
    "supports": "none; nails are 45 degree",
    "estimated_grams": 17.0,
    "stl": "compasso-nest-b.stl",
-   "print_hours_at_1.8mm3s": 2.22
+   "print_hours_at_1.8mm3s": 2.2
   },
   {
    "part": "nest-c",
@@ -569,7 +669,7 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 7021,
+   "bed_contact_mm2": 6998,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 17.0,
    "solid_grams": 21,
@@ -591,7 +691,7 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 4151,
+   "bed_contact_mm2": 4133,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 9.8,
    "solid_grams": 12,
@@ -601,7 +701,7 @@
    "supports": "none; nails are 45 degree",
    "estimated_grams": 12.0,
    "stl": "compasso-nest-d.stl",
-   "print_hours_at_1.8mm3s": 1.52
+   "print_hours_at_1.8mm3s": 1.51
   },
   {
    "part": "sheet",
@@ -635,8 +735,8 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 1113,
-   "unsupported_overhang_mm2": 327,
+   "bed_contact_mm2": 1119,
+   "unsupported_overhang_mm2": 287,
    "solid_cm3": 35.0,
    "solid_grams": 44,
    "pieces": 1,
@@ -783,13 +883,13 @@
    "part": "handle-sole",
    "material": "TPU",
    "extents": [
-    16.5,
+    16.0,
     4.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 73,
+   "bed_contact_mm2": 70,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 0.1,
    "solid_grams": 0,
@@ -799,7 +899,7 @@
    "supports": "none",
    "estimated_grams": 0.0,
    "stl": "compasso-handle-sole.stl",
-   "print_hours_at_1.8mm3s": 0.09
+   "print_hours_at_1.8mm3s": 0.08
   },
   {
    "part": "handle-skin",
@@ -826,7 +926,7 @@
  ],
  "weight_g": {
   "printed_solid_upper_bound": 1112,
-  "printed_estimated": 903,
+  "printed_estimated": 904,
   "fill_factors": {
    "tray": 0.85,
    "lid": 0.7,
@@ -837,11 +937,11 @@
   "handle_printed": 130,
   "handle_hardware": 29,
   "gear": 1754,
-  "carried_total": 2843
+  "carried_total": 2844
  },
  "print_time": {
   "petg_hours": 50.2,
-  "tpu_hours": 14.1,
+  "tpu_hours": 14.6,
   "method": "not sliced. PETG: shell volume (1.2 mm of every surface) plus 20 % infill, at 70 % of 6 mm3/s; TPU: volume at 1.8 mm3/s"
  },
  "hardware": {
@@ -920,8 +1020,8 @@
   "structural_minimum": "8 PETG shells: 345 x 245 does not fit 210 x 210, so tray and each lid panel are split once each way or once across"
  },
  "tpu": {
-  "volume_cm3": 91.1,
-  "print_hours_at_1.8mm3s": 14.1,
+  "volume_cm3": 94.3,
+  "print_hours_at_1.8mm3s": 14.6,
   "budget_hours": 12
  },
  "stand": {
@@ -1276,7 +1376,7 @@
       "cable_held_in_the_rear_clip_at_40_mm": 11.4
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.9,
+      "tpu_mu_0.6": 21.0,
       "tpu_mu_0.7": 24.4,
       "tpu_mu_0.8": 27.9,
       "bare_petg_mu_0.25": 8.7
@@ -1286,7 +1386,7 @@
      "total_weight_N": 34.9,
      "push_height_mm": 418.7,
      "backward_push_N": 15.2,
-     "forward_pull_N": 13.3,
+     "forward_pull_N": 13.4,
      "sideways_N": 9.6,
      "sideways_over_far_edge_N": 9.6,
      "sideways_over_handle_edge_N": 11.3,
@@ -1295,7 +1395,7 @@
       "cable_held_in_the_rear_clip_at_40_mm": 11.1
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.9,
+      "tpu_mu_0.6": 21.0,
       "tpu_mu_0.7": 24.4,
       "tpu_mu_0.8": 27.9,
       "bare_petg_mu_0.25": 8.7
@@ -1314,7 +1414,7 @@
       "cable_held_in_the_rear_clip_at_40_mm": 10.8
      },
      "slides_at_N": {
-      "tpu_mu_0.6": 20.9,
+      "tpu_mu_0.6": 21.0,
       "tpu_mu_0.7": 24.4,
       "tpu_mu_0.8": 27.9,
       "bare_petg_mu_0.25": 8.7
@@ -1349,16 +1449,16 @@
   "carried_N": 27.9,
   "static_design_load_N": 27.0,
   "loaded_com_xyz_mm": [
-   172.2,
-   129.9,
+   172.3,
+   130.0,
    20.1
   ],
   "grip_xy_mm": [
    171.0,
    278.6
   ],
-  "hang_angle_deg": 0.47,
-  "com_from_grip_centre_mm": 1.2,
+  "hang_angle_deg": 0.48,
+  "com_from_grip_centre_mm": 1.3,
   "hang_angle_if_on_the_seam_deg": -11.7,
   "lean_across_thickness_deg": -0.43,
   "sign": "+ means the rear end (x = LENGTH) hangs low",
@@ -1553,7 +1653,7 @@
      "through_thickness": 36.8,
      "along_length": 304.0
     },
-    "com_above_floor_mm": 131.7
+    "com_above_floor_mm": 131.8
    },
    "thumb_notch": "there is no thumb notch on the y = 0 wall in this build; the skids stand clear of the fold and rack cuts (x 187 to 258), asserted",
    "costs": "1.8 mm of height; the wall behind each skid is 1.2 mm; the rails stand 0.6 mm proud of the wall under the skid"
@@ -1641,7 +1741,7 @@
      "tray-rl": 1
     },
     "hours": 7.4,
-    "grams": 128,
+    "grams": 127,
     "risk": "medium",
     "why": "as above; carries the rear skid rails on its outer wall"
    },
@@ -1652,7 +1752,7 @@
      "tray-fr": 1
     },
     "hours": 7.6,
-    "grams": 151,
+    "grams": 150,
     "risk": "high",
     "why": "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the land, nut traps and a ramp: lay it square, brim on the y sides only, check the first layer at both ends"
    },
@@ -1663,7 +1763,7 @@
      "tray-rr": 1
     },
     "hours": 5.5,
-    "grams": 106,
+    "grams": 105,
     "risk": "medium",
     "why": "nut-trap roofs bridge 2.6 mm; the ramp is an upright tube with 1.8 mm walls"
    },
@@ -1674,7 +1774,7 @@
      "lid-front-l": 1
     },
     "hours": 5.0,
-    "grams": 67,
+    "grams": 66,
     "risk": "medium",
     "why": "flat plate, outside face down: a large first layer that shows - level bed, glue stick; thin 1 mm skin over the charger"
    },
@@ -1745,7 +1845,7 @@
     "parts": {
      "nest-a": 1
     },
-    "hours": 2.7,
+    "hours": 2.6,
     "grams": 21,
     "risk": "high",
     "why": "Bowden TPU, 179 x 147, walls 1.2 mm up to 33 mm tall (held by tie bars and corners): no retraction, 20 mm/s, dry filament"
@@ -1814,8 +1914,8 @@
      "handle-sole": 4,
      "handle-skin": 1
     },
-    "hours": 4.0,
-    "grams": 30,
+    "hours": 4.5,
+    "grams": 35,
     "risk": "medium",
     "why": "many islands: print in two or three sittings by kind to keep travel short; the 194 mm runner lies along x; the skin is a long thin shell"
    }
@@ -1837,11 +1937,11 @@
   "totals": {
    "PETG": {
     "hours": 50.4,
-    "grams": 926
+    "grams": 922
    },
    "TPU": {
-    "hours": 14.0,
-    "grams": 109
+    "hours": 14.4,
+    "grams": 114
    }
   },
   "ceiling_hours": {
@@ -1861,7 +1961,7 @@
   "rules_checked": {
    "supports": "none on any part",
    "longest_bridge_mm": 11.6,
-   "longest_bridge_is": "the web of the handle's TPU skin, which now prints upside down as a long arch; in PETG the longest are the 6.2 mm flat roofs over the handle's sunk screw heads (nut-slot roofs 5.7, runner channels 3.8)",
+   "longest_bridge_is": "the web of the handle's TPU skin, which now prints upside down as a long arch; in PETG the longest are the 6.2 mm flat roofs over the handle's sunk screw heads (nut-slot roofs 5.7, runner and pad channels 3.0)",
    "horizontal_round_holes": {
     "shape": "plain circles, no teardrop roofs (kit.TEARDROP_HOLES = False)",
     "largest_mm": 6.2,
@@ -1878,9 +1978,9 @@
   }
  },
  "assembly_order": [
-  "1 press the TPU into the four tray quadrants while they are apart: runners, rear clips",
+  "1 press the TPU into the four tray quadrants while they are apart: runners (start one end of the keel in its channel and work along with the back of a spoon; nothing is glued), rear clips",
   "2 drop the spine and cross-seam nuts into their slots, bolt the four quadrants together on a flat table (M3x8 spine, M3x6 cross seams)",
-  "3 bolt the two halves of each lid panel (M3x6); press in the six pads; hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
+  "3 bolt the two halves of each lid panel (M3x6); press in the six pads (each from one end to the other); hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
   "4 assemble the handle cassette on the bench (its own four M3x30 and two pins), press in its soles",
   "5 drop the cassette's four bottom nuts into the land from below and tape over them, turn the tray over, drop in the four top nuts, offer the cassette up on its keys and run in eight M3x8 from outside",
   "6 lay the nests in their bays, the sheet between the keyboard halves",

@@ -31,6 +31,8 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
   its click did not engage. The detent is redrawn as a hook spring acting in the link's plane (coupon 10 tests it alone),
   the grip has a rounded section on two parameters, and horizontal holes are round (`kit.TEARDROP_HOLES`). Results are
   logged in `concepts/compasso/tests/README.md`.
+- The mushroom-stem plugs for TPU failed in print (too small for a 0.6 nozzle); the skid's dovetail passed. Runners,
+  pads and soles are now one TPU keel strip (2.4 neck, 3.4 crest) pressed into an undercut channel; coupon 7 tests it.
 - Open problems: the lid's hinge root is 2.1 mm over one coil stack; no phone slot fits; the handle is
   exposed on the up edge. A honeycomb laptop panel was tried and dropped: it sagged more than the solid
   one (0.97 against 0.55 mm, a beam estimate).

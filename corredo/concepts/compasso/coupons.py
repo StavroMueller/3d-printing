@@ -60,9 +60,14 @@ coupon(5, "nest", [("ball-trackball", "TPU", part("nest-d") ^ b, None, "floor"),
 ty = C.TOOTH_Y[0]; b = box(C.FRONT_X + C.PLATE_GAP + 0.1, 52, ty - 25, ty + 25, 0, H + 1)
 coupon(6, "tooth", [("panel", "PETG", part("lid-front-l") ^ b, "flip", "outside face"), ("tooth", "PETG", part("tooth-1"), "side", "side"), ("shoe", "TPU", part("shoe-1"), "side", "side")],
        "1 x M3x20, 1 nut (a split lock washer under the head if you like)", hw_in(b))
-# 7  runner: 60 mm of the real spine runner (two stems) and the flange it presses into, cut at z = 12
-b = box(32, 92, YS, SP1 + 3, -1, 12)
-coupon(7, "runner", [("rail", "PETG", part("tray-fr") ^ b, None, "floor"), ("runner", "TPU", part("runner-spine-f") ^ box(32, 92, -1, WIDTH, -1, 12), None, "pad face")])
+# 7  runner: the keel strip and its channel, short. A rail as wide as the spine flange (so the PETG either side is the real 1.2 mm) and as
+#    thick as the laptop panel (the thinnest roof), with a 40 mm runner channel and a pad channel; a 40 mm strip, the same strip with a
+#    crest as wide as the channel (no play, as the skid was modelled), and one pad
+_k = C.KEEL; _w = C.SP_N; _t = H - C.Z_LID; _strip = lambda crest=None: C.maniglia.keel_strip(40.0, C.FOOT, False, crest).translate([2.0, _w / 2, 0])
+_rail = box(0, 62.0, 0, _w, 0, _t) - C.maniglia.keel_strip(40.0, C.FOOT, True).translate([2.0, _w / 2, 0]) - C.pad(True).rotate([0, 0, -90]).translate([46.0 + C.PAD_L / 2, _w / 2, 0])
+assert C.maniglia.channel_wall(C.maniglia.keel_strip(40.0, C.FOOT, True).translate([2.0, _w / 2, 0]), _rail)[0] >= 1.2
+coupon(7, "runner", [("rail", "PETG", _rail, None, "the face the channels open on"), ("strip", "TPU", _strip(), None, "foot"),
+                     ("strip-tight", "TPU", _strip(_k["crest"] + 2 * _k["play"]).translate([0, 8.0, 0]), None, "foot"), ("pad", "TPU", C.pad().rotate([0, 0, -90]).translate([46.0 + C.PAD_L / 2, _w / 2, 0]), None, "foot")])
 # 8  the handle's first print: shells, links, every leaf, the cups - and, as a second plate, the crest's land cut from the two right
 #    quadrants (seam, keys, bores and all eight nut traps; the end ramps are left off), so the cassette is bolted to the real thing before the trays are printed
 M = C.M; hp = lambda label: M.PRINT[label][0]

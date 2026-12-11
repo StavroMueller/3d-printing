@@ -28,7 +28,7 @@ z through the thickness (0 and CASE_T = the host's two PETG faces).
  * Keep clear: nothing of the host above y = 0 for |x| < 104.5; the bar sweeps up to y = 49.5 when out.
    The host may carry its own band of the same 21.2 mm height beyond |x| = 104.5.
  * Four TPU soles, two on each outside face, stand SOLE_PROUD (the host's foot height, 0.3 by default) out of the cassette, so its
-   edge meets a desk in the plane of the host's TPU feet and never on bare PETG. They press in on mushroom stems: no glue, replaceable.
+   edge meets a desk in the plane of the host's TPU feet and never on bare PETG. Each is a keel_strip: a dovetail keel pressed into an undercut channel, the attachment proven on Compasso's skids. No glue, replaceable.
  * Left-right and face-face symmetric: the cassette cannot be mounted the wrong way round.
 """
 import os, sys, json, types
@@ -39,6 +39,68 @@ import kit, render
 from manifold3d import Manifold, CrossSection, OpType, JoinType
 
 NAME = "maniglia"
+
+# --- TPU on PETG: one attachment, used by the cassette's soles and by any host's runners and pads -------------------------------------
+# A TPU strip whose back is a dovetail keel, pressed into an undercut channel in the PETG's bed face. It is the dovetail proven in print
+# on Compasso's skids, turned inside out: there a PETG rail (2.0 root, 3.6 crest, 1.2 high) carries a TPU slab; here the TPU is the male
+# part and has to pass through its own mouth, in flanges 5.6 to 6 mm wide. So the neck is 2.4 mm (four beads of a 0.6 nozzle, where the
+# skid's PETG root is 2.0), the undercut is 0.5 a side (the skid's is 0.8: 1.2 mm of PETG has to stay either side of the channel), and the
+# flank keeps the skid's slope. The ends are raked the same way: the keel is undercut on all four sides.
+KEEL = dict(w=4.4,            # the foot: what stands proud and touches the table
+            neck=2.4,         # the keel at the mouth
+            under=0.5,        # undercut per side
+            slope=1.2 / 0.8,  # flank height per mm of undercut: the skid rail's
+            land=0.2,         # straight crest above the flank
+            lead=(0.3, 0.45), # lead chamfer on the crest, in and up (the flank's own slope), to start the keel into the mouth
+            play=0.1,         # channel bigger than keel, per side (the mouth is on the bed, where the first layer spreads)
+            room=0.2)         # channel deeper than keel
+KEEL["crest"] = KEEL["neck"] + 2 * KEEL["under"]
+KEEL["shoulder"] = (KEEL["w"] - KEEL["neck"]) / 2                                            # 45 degrees from the foot's edge to the neck
+KEEL["flank"] = KEEL["under"] * KEEL["slope"]
+KEEL["tall"] = KEEL["shoulder"] + KEEL["flank"] + KEEL["land"] + KEEL["lead"][1]            # keel height above the PETG face
+KEEL["deep"] = KEEL["tall"] + KEEL["room"]                                                  # channel depth into the PETG
+KEEL["roof"] = KEEL["crest"] + 2 * KEEL["play"] - 2 * KEEL["lead"][0]                        # the bridge that closes the channel
+
+
+def keel_strip(length, proud, cut=False, crest=None):
+    """TPU strip lying along +x from 0 to length, centred on y = 0. The PETG face is z = 0 and the strip stands `proud` below it.
+    Going into the PETG: 45 degree shoulders close the foot to the neck, the flank opens to the crest, a short land, a lead chamfer.
+    Printed foot down nothing overhangs more than 45 degrees; the channel (cut=True), printed mouth down, the same, under a KEEL['roof']
+    bridge. crest: another crest width for a strip that goes into the same channel tighter or easier (its length is not changed)."""
+    k = KEEL; p = k["play"] if cut else 0.0; sh = k["shoulder"]
+    def half(a, c):
+        n = a - sh; z1 = sh + k["slope"] * (c - n); z2 = sh + k["flank"] + k["land"]; z3 = z2 + k["lead"][1] + (k["room"] if cut else 0.0)
+        assert z1 <= z2 + 1e-9 and n > 0, "crest too wide for the channel, or strip too short"
+        r = [(a + p, -1.0 if cut else -proud), (a + p, 0.0), (n + p, sh), (c + p, z1), (c + p, z2), (c + p - k["lead"][0], z3)]
+        return CrossSection([r + [(-x, z) for x, z in reversed(r)]])
+    across = Manifold.extrude(half(k["w"] / 2, k["crest"] / 2 if crest is None or cut else crest / 2), length + 2).transform([[0, 0, 1, -1], [1, 0, 0, 0], [0, 1, 0, 0]])
+    along = Manifold.extrude(half(length / 2, length / 2 - sh + k["under"]), k["w"] + 2).rotate([90, 0, 0]).translate([length / 2, k["w"] / 2 + 1, 0])
+    return across ^ along
+
+
+def channel_wall(channel, solid, above=0.7, limit=3.0):
+    """Least PETG round a keel channel cut in `solid` (mouth on z = 0), found by growing the channel sideways and upward until it breaks
+    out. Returns (mm to the nearest 0.1, bounds of where it broke out). The first `above` mm are left out: there the foot's own recess
+    flares to the face like a chamfer, and the PETG beside it starts as thin as the foot is close to the wall's face."""
+    ch = channel ^ Manifold.cube([4000, 4000, 100]).translate([-2000, -2000, above]); whole = solid + ch
+    for t in np.arange(0.1, limit + 0.01, 0.1):
+        grown = Manifold.batch_boolean([ch.translate([np.cos(w) * (t - 0.01), np.sin(w) * (t - 0.01), 0]) for w in np.radians(np.arange(0, 360, 30))] + [ch.translate([0, 0, t - 0.01])], OpType.Add)
+        out = grown - whole
+        if out.volume() > 0.01:
+            return round(float(t - 0.1), 1), [round(float(v), 1) for v in out.bounding_box()]
+    return limit, None
+
+
+def keel_hold(crest=None, modulus=26.0, friction=0.4, band=0.5):
+    """What it takes to press a keel in or pull it out, per mm of strip: an ESTIMATE from assumed figures, not a measurement. The crest is
+    squeezed to the mouth's width; TPU 95A is taken as linear at `modulus` MPa, bearing on the mouth's edge over `band` mm of height, and
+    the edge rides the flank (or the lead, which has the same slope) as a wedge with `friction`. Solid rubber is stiffer than this in
+    plane strain and a printed keel is softer than solid, so read the result as good to a factor of two or three either way."""
+    k = KEEL; c = k["crest"] if crest is None else crest; mouth = k["neck"] + 2 * k["play"]; a = np.arctan2(1.0, k["slope"])
+    strain = (c - mouth) / c; side = modulus * strain * band
+    per_mm = 2 * side * (np.sin(a) + friction * np.cos(a)) / (np.cos(a) - friction * np.sin(a))
+    return {"crest_mm": c, "mouth_mm": round(mouth, 2), "hooked_behind_each_edge_mm": round((c - mouth) / 2, 2), "squeeze_pct": round(100 * strain, 1),
+            "N_per_mm_of_strip": round(float(per_mm), 1), "assumed": {"TPU_modulus_MPa": modulus, "friction": friction, "bearing_band_mm": band}}
 
 
 def cassette(case_t=None, sole_proud=0.3):
@@ -51,8 +113,8 @@ def cassette(case_t=None, sole_proud=0.3):
     M3_CLEAR, NUT_AF, NUT_T, HEAD_D = 3.4, 5.7, 2.6, 6.2   # clearance bore, nut slot across flats and thickness, head counterbore
     SILL = 5.0                                     # cassette under the notch: 3.2 for a sunk cap head + 1.8 under it
     SKIN = 1.2                                     # TPU grip skin, two 0.6 perimeters
-    # TPU sole on each cheek's outside face: a strip sunk 0.5 mm with two mushroom stems (the proportions of Compasso's runners)
-    SOLE = dict(x0=77.5, x1=94.0, y=8.2, w=4.4, stems=(81.0, 90.5), sink=0.5, r=1.4, hole=1.5, top=4.3, bulb=1.9, room=2.05)
+    # TPU sole on each cheek's outside face: a keel_strip in its channel
+    SOLE = dict(x0=78.0, x1=94.0, y=8.2, w=KEEL["w"])
     GRIP_ACROSS, GRIP_TALL = 23.8, 16.2            # THE GRIP'S SECTION with its skin: across the case's thickness, and tall. One line to change when the
                                                    # Toughbook CF-33's caliper figures arrive (scan: 22 to 25 across); the rounding below follows from these two
     LIP = 3.6                                      # grip material under the runner groove
@@ -283,16 +345,9 @@ def cassette(case_t=None, sole_proud=0.3):
     def cone(r0, r1, x, y, z0, z1):
         return Manifold.cylinder(z1 - z0, r0, r1, 32).translate([x, y, z0])
     def build_sole(cut=False):
-        """TPU sole of the right cheek, pad face at z = -SOLE_PROUD: a strip with two mushroom stems that snap into chambers in the shell.
-        Pressed in by thumb, pulled out with pliers; no glue. cut=True: the recess and chambers the shell carries for it."""
-        s = SOLE; t = s["top"]
-        if cut:
-            pad = box(s["x0"] - 0.15, s["x1"] + 0.15, s["y"] - s["w"] / 2 - 0.1, s["y"] + s["w"] / 2 + 0.1, -1, s["sink"])
-            return pad + union([cone(s["hole"], s["hole"], x, s["y"], s["sink"] - 0.1, t) + cone(s["hole"], s["room"], x, s["y"], t - 0.01, t + 0.6)
-                                + cone(s["room"], s["room"], x, s["y"], t + 0.59, t + 1.7) + cone(s["room"], 0.3, x, s["y"], t + 1.69, t + 3.6) for x in s["stems"]])
-        pad = box(s["x0"], s["x1"], s["y"] - s["w"] / 2, s["y"] + s["w"] / 2, -SOLE_PROUD, s["sink"])
-        return pad + union([cone(s["r"], s["r"], x, s["y"], s["sink"] - 0.1, t) + cone(s["r"], s["bulb"], x, s["y"], t - 0.01, t + 0.6)
-                            + cone(s["bulb"], s["bulb"], x, s["y"], t + 0.59, t + 1.3) + cone(s["bulb"], 1.0, x, s["y"], t + 1.29, t + 2.5) for x in s["stems"]])
+        """TPU sole of the right cheek, foot at z = -SOLE_PROUD: a keel_strip pressed into its dovetail channel in the shell's bed face.
+        Pressed in from one end to the other, levered out with a small blade and pulled with pliers; no glue. cut=True: the channel."""
+        return keel_strip(SOLE["x1"] - SOLE["x0"], SOLE_PROUD, cut).translate([SOLE["x0"], SOLE["y"], 0])
     def build_shell():
         """Shell for z = 0 .. ZM, outside face on the bed. Carries both pivots, both stops, a spring seat and the whole interface."""
         left, (pk, sp) = cheek_2d(), mid_cuts()
@@ -314,6 +369,8 @@ def cassette(case_t=None, sole_proud=0.3):
             body -= box(x - KEY_W / 2 - RUN, x + KEY_W / 2 + RUN, -1, KEY_H + 0.4, -1, ZM + 1)
         return body - build_sole(True) - mirror(build_sole(True))
     shell = build_shell()
+    SOLE_WALL = channel_wall(build_sole(True), shell)[0]
+    assert SOLE_WALL >= 1.2, "PETG round the sole channel is %.1f mm" % SOLE_WALL
     sole = build_sole()
     soles = union([sole, mirror(sole), turn(sole), turn(mirror(sole))])     # two on each face: the cassette stays face-face symmetric
 
@@ -567,7 +624,9 @@ def cassette(case_t=None, sole_proud=0.3):
             "keys_on_host": {"x_mm": list(KEY_X), "width_x_mm": KEY_W, "proud_y_mm": KEY_H, "z": "the host's full PETG thickness", "cassette_groove_mm": [KEY_W + 2 * RUN, KEY_H + 0.4],
                              "job": "shear along the edge and the splice; the bolts only clamp. Across the thickness the bolts locate (3.4 bores)"},
             "seam": "a host seam may lie in |x| < 4 mm (four bolts and two keys each side), or between two bolts where no key stands: |x| from %.1f to %.1f (six bolts and three keys one side, two bolts and one key the other; tested on Compasso at +33.8, worst case 20 N a bolt in a 100 N snatch)" % SEAM_WINDOW,
-            "soles": {"what": "four TPU strips, two on each outside face, each on two mushroom stems pressed into the shells; no glue, pulled out with pliers",
+            "soles": {"what": "four TPU strips, two on each outside face, each a dovetail keel pressed into an undercut channel in the shell (KEEL: neck %g, crest %g, %g hooked behind each edge of the mouth, ends raked the same); no glue, levered out with a blade and pulled with pliers" % (KEEL["neck"], KEEL["crest"], keel_hold()["hooked_behind_each_edge_mm"]),
+                      "attachment": {"keel_mm": {k: (list(v) if isinstance(v, tuple) else round(v, 2)) for k, v in KEEL.items()}, "hold_estimate": keel_hold(), "one_sole_N": round(keel_hold()["N_per_mm_of_strip"] * (SOLE["x1"] - SOLE["x0"] - 2 * KEEL["under"])),
+                                     "petg_behind_channel_mm": SOLE_WALL},
                       "stand_proud_mm": SOLE_PROUD, "set_by": "cassette(sole_proud=...): the height of the host's TPU feet, so the cassette's edge grips the desk in the same plane",
                       "contact_mm2_per_face": round(2 * (SOLE["x1"] - SOLE["x0"]) * SOLE["w"]), "centre_line_y_mm": SOLE["y"]},
             "keep_clear": {"above_face_for_abs_x_below_mm": CAS_X + 0.5, "bar_sweeps_to_y_mm": round(BAND + RISE, 1), "cassette_envelope_mm": [2 * CAS_X, BAND, CASE_T + 2 * SOLE_PROUD]},
@@ -616,7 +675,7 @@ def cassette(case_t=None, sole_proud=0.3):
         hardware={"cassette": {"M3x30 (pivots, cheeks)": 4, "M3x12 (pins)": 2, "M3 nut": 6, "M3 lock washer (pins)": 2},
                   "grip": {"M3x12": 4, "M3 nut": 4}, "mounting": {"M3x8": 8, "M3 nut": 8},
                   "total": {"M3x30": 4, "M3x12": 6, "M3x8": 8, "M3 nut": 18, "M3 lock washer": 2}},
-        sole={"count": 4, "strip_mm": [SOLE["x1"] - SOLE["x0"], SOLE["w"], SOLE["sink"] + SOLE_PROUD], "stems": 2, "proud_mm": SOLE_PROUD},
+        sole={"count": 4, "strip_mm": [SOLE["x1"] - SOLE["x0"], SOLE["w"], round(KEEL["tall"] + SOLE_PROUD, 2)], "keel": "dovetail, neck %g" % KEEL["neck"], "proud_mm": SOLE_PROUD},
         print_plan={"first_print_PETG": {"parts": dict(FIRST), "minutes": mins(FIRST), "proves": "pivot fit, heel stops, the click with each of the three springs"},
                     "second_print_PETG": {"parts": dict(SECOND), "minutes": mins(SECOND)}, "third_print_TPU": {"parts": {"skin": 1, "sole": 4}, "minutes": mins((("skin", 1), ("sole", 4)))},
                     "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"},

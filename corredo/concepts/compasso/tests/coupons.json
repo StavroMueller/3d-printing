@@ -10,7 +10,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 37,
+  "minutes": 36,
   "hardware": "1 x M3x8, 1 nut",
   "notes": [],
   "faces": {
@@ -92,7 +92,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 149,
+  "minutes": 147,
   "hardware": "none",
   "notes": [],
   "faces": {
@@ -128,18 +128,22 @@
   "name": "runner",
   "files": [
    "compasso-test-7-runner-rail-PETG.stl",
-   "compasso-test-7-runner-runner-TPU.stl"
+   "compasso-test-7-runner-strip-TPU.stl",
+   "compasso-test-7-runner-strip-tight-TPU.stl",
+   "compasso-test-7-runner-pad-TPU.stl"
   ],
   "materials": [
    "PETG",
    "TPU"
   ],
-  "minutes": 15,
+  "minutes": 11,
   "hardware": "none",
   "notes": [],
   "faces": {
-   "rail": "floor",
-   "runner": "pad face"
+   "rail": "the face the channels open on",
+   "strip": "foot",
+   "strip-tight": "foot",
+   "pad": "foot"
   }
  },
  {

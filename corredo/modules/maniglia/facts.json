@@ -12,8 +12,8 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 1113,
-   "unsupported_overhang_mm2": 327,
+   "bed_contact_mm2": 1119,
+   "unsupported_overhang_mm2": 287,
    "solid_cm3": 35.5,
    "solid_grams": 45,
    "pieces": 1,
@@ -21,7 +21,7 @@
    "count": 2,
    "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes are plain circles, the largest the 6.2 mm head counterbore",
    "stl": "maniglia-shell.stl",
-   "estimated_print_min_each": 91.2
+   "estimated_print_min_each": 90.7
   },
   {
    "part": "link",
@@ -153,13 +153,13 @@
    "part": "sole",
    "material": "TPU",
    "extents": [
-    16.5,
+    16.0,
     4.4,
-    7.1
+    2.7
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 73,
+   "bed_contact_mm2": 70,
    "unsupported_overhang_mm2": 0,
    "solid_cm3": 0.1,
    "solid_grams": 0,
@@ -168,7 +168,7 @@
    "count": 4,
    "supports": "none",
    "stl": "maniglia-sole.stl",
-   "estimated_print_min_each": 1.2
+   "estimated_print_min_each": 1.1
   },
   {
    "part": "skin",
@@ -266,10 +266,45 @@
   },
   "seam": "a host seam may lie in |x| < 4 mm (four bolts and two keys each side), or between two bolts where no key stands: |x| from 32.2 to 36.5 (six bolts and three keys one side, two bolts and one key the other; tested on Compasso at +33.8, worst case 20 N a bolt in a 100 N snatch)",
   "soles": {
-   "what": "four TPU strips, two on each outside face, each on two mushroom stems pressed into the shells; no glue, pulled out with pliers",
+   "what": "four TPU strips, two on each outside face, each a dovetail keel pressed into an undercut channel in the shell (KEEL: neck 2.4, crest 3.4, 0.4 hooked behind each edge of the mouth, ends raked the same); no glue, levered out with a blade and pulled with pliers",
+   "attachment": {
+    "keel_mm": {
+     "w": 4.4,
+     "neck": 2.4,
+     "under": 0.5,
+     "slope": 1.5,
+     "land": 0.2,
+     "lead": [
+      0.3,
+      0.45
+     ],
+     "play": 0.1,
+     "room": 0.2,
+     "crest": 3.4,
+     "shoulder": 1.0,
+     "flank": 0.75,
+     "tall": 2.4,
+     "deep": 2.6,
+     "roof": 3.0
+    },
+    "hold_estimate": {
+     "crest_mm": 3.4,
+     "mouth_mm": 2.6,
+     "hooked_behind_each_edge_mm": 0.4,
+     "squeeze_pct": 23.5,
+     "N_per_mm_of_strip": 8.9,
+     "assumed": {
+      "TPU_modulus_MPa": 26.0,
+      "friction": 0.4,
+      "bearing_band_mm": 0.5
+     }
+    },
+    "one_sole_N": 134,
+    "petg_behind_channel_mm": 3.0
+   },
    "stand_proud_mm": 0.3,
    "set_by": "cassette(sole_proud=...): the height of the host's TPU feet, so the cassette's edge grips the desk in the same plane",
-   "contact_mm2_per_face": 145,
+   "contact_mm2_per_face": 141,
    "centre_line_y_mm": 8.2
   },
   "keep_clear": {
@@ -680,11 +715,11 @@
  "sole": {
   "count": 4,
   "strip_mm": [
-   16.5,
+   16.0,
    4.4,
-   0.8
+   2.7
   ],
-  "stems": 2,
+  "keel": "dovetail, neck 2.4",
   "proud_mm": 0.3
  },
  "print_plan": {
@@ -697,7 +732,7 @@
     "spring-firm": 2,
     "cup": 4
    },
-   "minutes": 216,
+   "minutes": 215,
    "proves": "pivot fit, heel stops, the click with each of the three springs"
   },
   "second_print_PETG": {
