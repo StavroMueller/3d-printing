@@ -5,7 +5,7 @@ from common4 import *
 FORMS = {
     "trifoglio": dict(apothem=8.0, radius=26.0, waist=26.5, tuck_radius=30.0, tuck_blend=6.0, deck=12.0, edge=5.0, lean_deg=14.0, flare=0.97, plinth=0.0, feet=[(33.0, 0.0), (-2.0, 27.0), (-2.0, -27.0), (-21.0, 25.0), (-21.0, -25.0), (-28.5, 0.0)]),
     "corona": dict(apothem=9.0, radius=25.0, waist=30.0, tuck_radius=45.0, tuck_blend=6.0, deck=3.6, edge=3.0, lean_deg=14.0, flare=0.98, plinth=0.0, feet=[(34.0, 0.0), (-2.0, 28.0), (-2.0, -28.0), (-21.0, 26.0), (-21.0, -26.0), (-28.5, 0.0)]),
-    "ripido": dict(apothem=8.0, radius=26.0, waist=26.5, tuck_radius=30.0, tuck_blend=6.0, deck=12.0, edge=5.0, lean_deg=14.0, flare=0.97, plinth=0.0, feet=[(33.0, 0.0), (-2.0, 27.0), (-2.0, -27.0), (-21.0, 25.0), (-21.0, -25.0), (-28.5, 0.0)], bearings=[(0.0, 30.0), (-114.0, 36.0), (114.0, 36.0)]),
+    "ripido": dict(apothem=8.0, radius=26.0, waist=26.5, tuck_radius=30.0, tuck_blend=6.0, deck=12.0, edge=5.0, lean_deg=14.0, flare=0.97, plinth=0.0, feet=[(33.0, 0.0), (-2.0, 27.0), (-2.0, -27.0), (-21.0, 25.0), (-21.0, -25.0), (-28.5, 0.0)], bearings=[(0.0, 30.0), (-114.0, 36.0), (114.0, 36.0)], collar_skin=1.3, collar_radius=27.0, collar_lean_deg=30.0, collar_rim=2.5, collar_blend=4.0),
     "sospeso": dict(apothem=8.0, radius=26.0, waist=29.0, tuck_radius=40.0, tuck_blend=6.0, deck=12.0, edge=8.0, lean_deg=14.0, flare=1.06, plinth=3.5, feet=[(29.0, 0.0), (-3.0, 24.0), (-3.0, -24.0), (-18.0, 22.0), (-18.0, -22.0), (-23.0, 0.0)]),
 }
 NAME = sys.argv[1]
@@ -21,6 +21,7 @@ CHORD_X, NOSE_X, NOSE_HALF, GAP = -19.9, -17.3, 8.6, 1.0
 LIP_Z = 5.5
 SCOOP_RADIUS, SCOOP_DEPTH, SCOOP_Z = 30.0, 1.6, 6.0
 RELIEF = 1.0
+NOTCH_RISE = 8.0
 KEY_BLOCK_HALF, KEY_BLOCK_BACK = 20.5, -15.0
 FOOT_RADIUS, FOOT_RECESS = 4.3, 1.0
 KEY_HALF, CHORD_GAP, PIVOT_X = V["key_half"], V["chord_gap"], V["pivot_x"]
@@ -39,6 +40,25 @@ def triangle_field(px, py, apothem, radius):
     return np.where(inside_value < 0, inside_value, edge_distance) - radius
 
 
+def cradle_pole(bearings):
+    toward_bearing = np.array([[np.cos(np.radians(e)) * np.cos(np.radians(a)), np.cos(np.radians(e)) * np.sin(np.radians(a)), -np.sin(np.radians(e))] for a, e in bearings])
+    pole = np.cross(toward_bearing[1] - toward_bearing[0], toward_bearing[2] - toward_bearing[0])
+    pole *= np.sign(pole[2]) / np.linalg.norm(pole)
+    return pole, float(np.arcsin(-toward_bearing[0] @ pole))
+
+
+def collar_field(gx, gy, gz, bearings, skin, radius, lean_deg, rim):
+    pole, elevation = cradle_pole(bearings)
+    pocket_top = -(SEAT_DISTANCE - FLANGE_BORE_DEPTH) * np.sin(elevation) + FLANGE_BORE_RADIUS * np.cos(elevation)
+    rz = gz - BALL_CENTRE_Z
+    up_pole = gx * pole[0] + gy * pole[1] + rz * pole[2]
+    from_pole = np.sqrt(np.maximum(gx**2 + gy**2 + rz**2 - up_pole**2, 0.0))
+    below_rim = pocket_top + skin - up_pole
+    lean = np.radians(lean_deg)
+    flank = (from_pole - radius - below_rim * np.tan(lean)) * np.cos(lean)
+    return smooth_max(flank, -below_rim, rim)
+
+
 out_dir = OUT + "/" + NAME
 os.makedirs(out_dir, exist_ok=True)
 low, gx, gy, gz = grid(50.0, 46.0, centre=(4.0, 0.0))
@@ -53,9 +73,14 @@ for azimuth in (60.0, -60.0):
     centre = unit(azimuth) * (FORM["waist"] + FORM["tuck_radius"])
     plan = smooth_max(plan, FORM["tuck_radius"] - np.hypot(px - centre[0], py - centre[1]), FORM["tuck_blend"])
 plan = plan[:, :, None]
-form = smooth_max(plan + (gz - PARTING_Z) * np.tan(np.radians(FORM["lean_deg"])), gz - FORM["deck"], FORM["edge"])
-for azimuth, elevation in BEARINGS:
-    form = smooth_min(form, bud_field(gx, gy, gz, azimuth, swept=False, elevation_deg=elevation), BUD_BLEND)
+leaning_side = plan + (gz - PARTING_Z) * np.tan(np.radians(FORM["lean_deg"]))
+if "collar_radius" in FORM:
+    collar = collar_field(gx, gy, gz, BEARINGS, FORM["collar_skin"], FORM["collar_radius"], FORM["collar_lean_deg"], FORM["collar_rim"])
+    form = smooth_max(leaning_side, smooth_min(gz - FORM["deck"], collar, FORM["collar_blend"]), FORM["edge"])
+else:
+    form = smooth_max(leaning_side, gz - FORM["deck"], FORM["edge"])
+    for azimuth, elevation in BEARINGS:
+        form = smooth_min(form, bud_field(gx, gy, gz, azimuth, swept=False, elevation_deg=elevation), BUD_BLEND)
 key_block = np.maximum(base_body, np.maximum(np.abs(gy) - KEY_BLOCK_HALF, gx - KEY_BLOCK_BACK))
 body = smooth_min(form, key_block, 3.0)
 
@@ -79,6 +104,10 @@ voids, old_room = board_voids(SWITCH_AZIMUTH)
 pocket = switch_pocket(SWITCH_AZIMUTH, V["pad"])
 lip_notch = box(-60.0, NOSE_X + CHORD_GAP + 1.5, -(NOSE_HALF + GAP), NOSE_HALF + GAP, LIP_Z, 40.0)
 fixed = fixed - open_air - voids - lip_notch
+if "collar_radius" in FORM:
+    for azimuth, elevation in BEARINGS:
+        way_in = along_bearing_axis(axis_cylinder(CLEARANCE_BORE_RADIUS, 2.0, SEAT_DISTANCE - FLANGE_BORE_DEPTH), azimuth, elevation)
+        fixed -= Manifold.batch_hull([way_in, way_in.translate([0, 0, NOTCH_RISE])])
 key = key - open_air - pocket
 print("   board voids inside the key: %.2f mm3" % (key ^ voids).volume())
 fixed = screw_pilots(fixed, SWITCH_AZIMUTH)

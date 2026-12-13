@@ -78,7 +78,12 @@
     114.0,
     36.0
    ]
-  ]
+  ],
+  "collar_skin": 1.3,
+  "collar_radius": 27.0,
+  "collar_lean_deg": 30.0,
+  "collar_rim": 2.5,
+  "collar_blend": 4.0
  },
  "bearings": [
   [
@@ -94,7 +99,7 @@
    36.0
   ]
  ],
- "total_mass": 133.19463796032318,
- "top_cm3": 44.11832917284694,
+ "total_mass": 134.101602377628,
+ "top_cm3": 45.268128191146126,
  "bottom_cm3": 35.99631623350248
 }

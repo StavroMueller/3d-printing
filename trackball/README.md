@@ -49,7 +49,11 @@ python3 -I tripalm.py 28
 
 Build the Vite base first: `forma.py` cuts the Trifoglio key from it, and `tripalm.py` reads the Trifoglio body. The argument to `tripalm.py` is the height of the palm dome in millimetres.
 
-`check3.py` and `check4.py` scan a build for hanging surfaces, the gap round the key, and the key swept through its travel.
+`check3.py` and `check4.py` scan a build for hanging surfaces, the gap round the key, and the key swept through its travel. `cradle4.py` checks the bearing pockets against the board, screws and key, and with `scan` lists the steepest bearing angle that fits at each position.
+
+## Ripido (not printed)
+
+`variants/concepts4/ripido/ripido-top.stl` is a top with the 7 and 11 o'clock bearings at 36 degrees below the ball's equator instead of 30, to lower the load on the bearings by a calculated 11 %. It fits the Trifoglio bottom. The board under the ball stops these bearings going steeper than about 37 degrees. Build it with `STEP=0.4 python3 -I forma.py ripido`.
 
 ## Layout
 
