@@ -27,6 +27,7 @@ PETG_DENSITY = 1.27
 PRINT_FILL = 0.45
 BIG = 300.0
 STEP = float(os.environ.get("STEP", "0.5"))
+BEARING_ELEVATION_DEG = 30.0
 
 
 def clock(hour):
@@ -59,8 +60,12 @@ def grid(half_x, half_y, z_low=-6.0, z_high=24.0, centre=(0.0, 0.0)):
     return low, gx, gy, gz
 
 
-def bud_field(gx, gy, gz, azimuth, grow=0.0, swept=True):
-    elevation = np.radians(30.0)
+def bearing(entry):
+    return (float(entry[0]), float(entry[1])) if np.ndim(entry) else (float(entry), BEARING_ELEVATION_DEG)
+
+
+def bud_field(gx, gy, gz, azimuth, grow=0.0, swept=True, elevation_deg=None):
+    elevation = np.radians(BEARING_ELEVATION_DEG if elevation_deg is None else elevation_deg)
     direction = unit(azimuth)
     outward = np.array([direction[0] * np.cos(elevation), direction[1] * np.cos(elevation), -np.sin(elevation)])
     sideways = np.array([-direction[1], direction[0], 0.0])
@@ -123,20 +128,20 @@ def save(solid, path):
     print("saved %s | watertight %s | bodies %d | volume %.1f cm3 | box %s" % (os.path.basename(path), check.is_watertight, len(solid.decompose()), solid.volume() / 1000, np.round(solid.bounding_box(), 1).tolist()))
 
 
-def along_bearing_axis(solid, azimuth):
-    return solid.rotate([0, 120.0, 0]).rotate([0, 0, float(azimuth)]).translate([0, 0, BALL_CENTRE_Z])
+def along_bearing_axis(solid, azimuth, elevation_deg=None):
+    return solid.rotate([0, 90.0 + (BEARING_ELEVATION_DEG if elevation_deg is None else elevation_deg), 0]).rotate([0, 0, float(azimuth)]).translate([0, 0, BALL_CENTRE_Z])
 
 
 def axis_cylinder(radius, near, far):
     return Manifold.cylinder(far - near, radius, radius, 96).translate([0, 0, near])
 
 
-def ball_and_bearings(bud_azimuths):
+def ball_and_bearings(bearings):
     open_air = Manifold.sphere(BALL_RADIUS + BOWL_CLEARANCE, 192).translate([0, 0, BALL_CENTRE_Z])
     walls = []
-    for azimuth in bud_azimuths:
-        walls.append(along_bearing_axis((axis_cylinder(FLANGE_BORE_RADIUS + 1.2, SEAT_DISTANCE - FLANGE_BORE_DEPTH, SEAT_DISTANCE) - axis_cylinder(FLANGE_BORE_RADIUS, 0, 60)) + (axis_cylinder(BODY_HOLE_RADIUS + 1.5, SEAT_DISTANCE, SEAT_DISTANCE + BODY_HOLE_DEPTH + BOSS_FLOOR) - axis_cylinder(BODY_HOLE_RADIUS, 0, SEAT_DISTANCE + BODY_HOLE_DEPTH)), azimuth))
-        open_air += along_bearing_axis(axis_cylinder(BODY_HOLE_RADIUS, SEAT_DISTANCE - 0.01, SEAT_DISTANCE + BODY_HOLE_DEPTH) + axis_cylinder(FLANGE_BORE_RADIUS, SEAT_DISTANCE - FLANGE_BORE_DEPTH - 0.01, SEAT_DISTANCE) + axis_cylinder(CLEARANCE_BORE_RADIUS, 2.0, SEAT_DISTANCE - FLANGE_BORE_DEPTH), azimuth)
+    for azimuth, elevation in map(bearing, bearings):
+        walls.append(along_bearing_axis((axis_cylinder(FLANGE_BORE_RADIUS + 1.2, SEAT_DISTANCE - FLANGE_BORE_DEPTH, SEAT_DISTANCE) - axis_cylinder(FLANGE_BORE_RADIUS, 0, 60)) + (axis_cylinder(BODY_HOLE_RADIUS + 1.5, SEAT_DISTANCE, SEAT_DISTANCE + BODY_HOLE_DEPTH + BOSS_FLOOR) - axis_cylinder(BODY_HOLE_RADIUS, 0, SEAT_DISTANCE + BODY_HOLE_DEPTH)), azimuth, elevation))
+        open_air += along_bearing_axis(axis_cylinder(BODY_HOLE_RADIUS, SEAT_DISTANCE - 0.01, SEAT_DISTANCE + BODY_HOLE_DEPTH) + axis_cylinder(FLANGE_BORE_RADIUS, SEAT_DISTANCE - FLANGE_BORE_DEPTH - 0.01, SEAT_DISTANCE) + axis_cylinder(CLEARANCE_BORE_RADIUS, 2.0, SEAT_DISTANCE - FLANGE_BORE_DEPTH), azimuth, elevation)
     return open_air, walls
 
 

@@ -5,12 +5,14 @@ from common4 import *
 FORMS = {
     "trifoglio": dict(apothem=8.0, radius=26.0, waist=26.5, tuck_radius=30.0, tuck_blend=6.0, deck=12.0, edge=5.0, lean_deg=14.0, flare=0.97, plinth=0.0, feet=[(33.0, 0.0), (-2.0, 27.0), (-2.0, -27.0), (-21.0, 25.0), (-21.0, -25.0), (-28.5, 0.0)]),
     "corona": dict(apothem=9.0, radius=25.0, waist=30.0, tuck_radius=45.0, tuck_blend=6.0, deck=3.6, edge=3.0, lean_deg=14.0, flare=0.98, plinth=0.0, feet=[(34.0, 0.0), (-2.0, 28.0), (-2.0, -28.0), (-21.0, 26.0), (-21.0, -26.0), (-28.5, 0.0)]),
+    "ripido": dict(apothem=8.0, radius=26.0, waist=26.5, tuck_radius=30.0, tuck_blend=6.0, deck=12.0, edge=5.0, lean_deg=14.0, flare=0.97, plinth=0.0, feet=[(33.0, 0.0), (-2.0, 27.0), (-2.0, -27.0), (-21.0, 25.0), (-21.0, -25.0), (-28.5, 0.0)], bearings=[(0.0, 30.0), (-114.0, 36.0), (114.0, 36.0)]),
     "sospeso": dict(apothem=8.0, radius=26.0, waist=29.0, tuck_radius=40.0, tuck_blend=6.0, deck=12.0, edge=8.0, lean_deg=14.0, flare=1.06, plinth=3.5, feet=[(29.0, 0.0), (-3.0, 24.0), (-3.0, -24.0), (-18.0, 22.0), (-18.0, -22.0), (-23.0, 0.0)]),
 }
 NAME = sys.argv[1]
 FORM = FORMS[NAME]
 V = dict(key_half=12.0, chord_gap=1.1, key_top=None, pivot_x=-29.7, hinge="torsion", width=6 * LINE, thickness=0.6, free=4.0, pad=2.2, screw=True, pilot_radius=1.25, well_radius=3.3)
 BUDS = [clock(3), clock(7), clock(11)]
+BEARINGS = [bearing(entry) for entry in FORM.get("bearings", BUDS)]
 SWITCH_AZIMUTH = clock(9)
 INNER_APOTHEM, CORNER_RADIUS = 11.0, 23.0
 LEAN = np.tan(np.radians(14.0))
@@ -52,8 +54,8 @@ for azimuth in (60.0, -60.0):
     plan = smooth_max(plan, FORM["tuck_radius"] - np.hypot(px - centre[0], py - centre[1]), FORM["tuck_blend"])
 plan = plan[:, :, None]
 form = smooth_max(plan + (gz - PARTING_Z) * np.tan(np.radians(FORM["lean_deg"])), gz - FORM["deck"], FORM["edge"])
-for azimuth in BUDS:
-    form = smooth_min(form, bud_field(gx, gy, gz, azimuth, swept=False), BUD_BLEND)
+for azimuth, elevation in BEARINGS:
+    form = smooth_min(form, bud_field(gx, gy, gz, azimuth, swept=False, elevation_deg=elevation), BUD_BLEND)
 key_block = np.maximum(base_body, np.maximum(np.abs(gy) - KEY_BLOCK_HALF, gx - KEY_BLOCK_BACK))
 body = smooth_min(form, key_block, 3.0)
 
@@ -72,7 +74,7 @@ print(NAME, "| step", STEP)
 whole_body = above_parting(solid_from_field(body, low))
 fixed = above_parting(solid_from_field(fixed_field, low))
 key = above_parting(solid_from_field(key_field, low))
-open_air, walls = ball_and_bearings(BUDS)
+open_air, walls = ball_and_bearings(BEARINGS)
 voids, old_room = board_voids(SWITCH_AZIMUTH)
 pocket = switch_pocket(SWITCH_AZIMUTH, V["pad"])
 lip_notch = box(-60.0, NOSE_X + CHORD_GAP + 1.5, -(NOSE_HALF + GAP), NOSE_HALF + GAP, LIP_Z, 40.0)
@@ -181,5 +183,5 @@ for label, spot in (("hand pressing straight down 3 mm inside the body edge at 6
         if margin(point) < 0:
             tipping = trial; break
     print("   %s at (%.0f, %.0f): %s" % (label, spot[0], spot[1], ("tips at %.1f N" % tipping) if tipping else "never tips (the point is inside the feet)"))
-facts = dict(V, name=NAME, pivot_x=PIVOT_X, pivot_z=pivot_z, switch_arm=switch_arm, hinge_boxes=hinge_boxes, form=FORM, total_mass=total, top_cm3=top.volume() / 1000, bottom_cm3=bottom.volume() / 1000)
+facts = dict(V, name=NAME, pivot_x=PIVOT_X, pivot_z=pivot_z, switch_arm=switch_arm, hinge_boxes=hinge_boxes, form=FORM, bearings=BEARINGS, total_mass=total, top_cm3=top.volume() / 1000, bottom_cm3=bottom.volume() / 1000)
 json.dump(facts, open(out_dir + "/facts.json", "w"), indent=1)

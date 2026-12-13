@@ -10,6 +10,7 @@ SAMPLES = 3000000
 CONCEPTS = {
     "base": "Base: Pinza Vite as printed",
     "trifoglio": "Trifoglio: three lobes round the bearings, two waists for the hand",
+    "ripido": "Ripido: Trifoglio with the 7 and 11 o'clock bearings at 36 degrees (engineering pass, form not styled)",
     "corona": "Corona: a low deck, three knuckles and the key standing up from it",
     "sospeso": "Sospeso: the body floats on a smaller raked plinth",
 }
