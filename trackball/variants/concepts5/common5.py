@@ -45,7 +45,9 @@ PIVOT_X, KEY_HALF, KEY_GAP = -29.7, 12.0, 1.1               # from concepts3/vit
 WEB = dict(free=4.0, width=6 * LINE, thickness=0.6)
 KEY_PAD = 2.2
 USB_PLUG_HALF, USB_PLUG_X = 8.0, 34.0                       # beyond the board-part voids (13 mm channel) nothing of the top reaches past this x over the plug
-FEET = [(31.0, 25.0), (31.0, -25.0), (-27.0, 27.0), (-27.0, -27.0)]
+VARIANT = os.environ.get("VARIANT", "")                       # derive5.py only: "" reproduces the engineer's derivation, "zampe" derives the resolved stance
+FEET_RAW = [(31.0, 25.0), (31.0, -25.0), (-27.0, 27.0), (-27.0, -27.0)]     # feet of the raw derivation (derive5-result.npz)
+FEET = [(32.0, 34.0), (32.0, -34.0), (-27.0, 35.0), (-27.0, -35.0)]         # resolved stance: splayed 9 mm further out across the hand's swipe (derive5-zampe.npz)
 FOOT_RADIUS, FOOT_RECESS, FOOT_PAD_RADIUS = 4.3, 1.0, 6.0
 POCKET_WALL = 5.6                                           # tray wall plus skin kept solid round the board pocket
 PALM_DOCKS = [(-12.0, -31.0), (12.0, -31.0)]                # where a palm rest would bear on the base
@@ -62,8 +64,9 @@ BALL_MASS, BOARD_MASS, HARDWARE_MASS = 50.0, 12.0, 8.0      # grams
 
 # ---- voxel grid for the derivation: the joint plane is a layer boundary ----
 VOXEL = (PARTING_Z - DESK_Z) / 8.0                          # 1.204 mm
-GRID_X0, GRID_Y0 = -40.0, -36.0 - VOXEL * 0.0
-NX, NY, NZ_BOTTOM, NZ_TOP = 68, 60, 8, 18
+GRID_MARGIN_Y = 6 if VARIANT else 0                            # extra voxel rows each side so the splayed feet are inside the grid
+GRID_X0, GRID_Y0 = -40.0, -36.0 - VOXEL * GRID_MARGIN_Y
+NX, NY, NZ_BOTTOM, NZ_TOP = 68, 60 + 2 * GRID_MARGIN_Y, 8, 18
 NZ = NZ_BOTTOM + NZ_TOP
 FLOOR_LAYERS = 5                                            # base layers that stay solid under the board
 LIMB_TOP_LAYERS = 12                                        # limbs may rise this many layers above the joint (14.4 mm)
@@ -268,10 +271,12 @@ CLICK_PINCH = 5.0           # N, hard thumb pinch on the key (the click itself i
 HOOD_HANDLING = 2.0         # N, lens fitting and cleaning
 PALM_DOWN, PALM_FORWARD = 10.0, 3.0     # N, heel of the hand on a docked palm rest
 ABUSE_PRESS = 30.0          # N, leaning on the ball; used for the stress check only
+GRIP_POINT = (31.5, 0.0, 2.0)           # back of the 3 o'clock root, level with the key: where the fingers react the thumb's pinch
 
 
-def load_cases():
-    """Each case: list of (point, force vector, spread radius, part) with part 'top' or 'bottom'."""
+def load_cases(with_grip=False):
+    """Each case: list of (point, force vector, spread radius, part) with part 'top' or 'bottom'.
+    with_grip adds the pinch as the hand really makes it: thumb on the key, fingers on the back of the 3 o'clock root."""
     weight = BALL_MASS / 1000 * 9.81
     cases = {}
 
@@ -289,6 +294,8 @@ def load_cases():
         cases["push toward %s: %.1f N down, %.1f N sideways" % (label, PUSH_WEIGHT, PUSH_SIDE)] = ball_case([PUSH_SIDE * np.cos(h), PUSH_SIDE * np.sin(h), -PUSH_WEIGHT])
     anchor_z = PARTING_Z + 1.0
     cases["click: %.0f N thumb pinch into the web anchors" % CLICK_PINCH] = [((PIVOT_X, side * 18.5, anchor_z), np.array([CLICK_PINCH / 2, 0.0, -0.5]), 3.5, "top") for side in (-1, 1)]
+    if with_grip:
+        cases["pinch: %.0f N thumb on the key against the fingers on the 3 o'clock root" % CLICK_PINCH] = cases["click: %.0f N thumb pinch into the web anchors" % CLICK_PINCH] + [(GRIP_POINT, np.array([-CLICK_PINCH, 0.0, 0.0]), 5.0, "top")]
     cases["hood handled along x"] = [((0.0, 0.0, PARTING_Z + 3.0), np.array([HOOD_HANDLING, 0.0, 0.0]), 9.0, "top")]
     cases["hood handled along y"] = [((0.0, 0.0, PARTING_Z + 3.0), np.array([0.0, HOOD_HANDLING, 0.0]), 9.0, "top")]
     cases["palm rest: %.0f N down, %.0f N forward" % (PALM_DOWN, PALM_FORWARD)] = [((x, y, PARTING_Z - 2.0), np.array([0.0, PALM_FORWARD / 2, -PALM_DOWN / 2]), 4.0, "bottom") for x, y in PALM_DOCKS]

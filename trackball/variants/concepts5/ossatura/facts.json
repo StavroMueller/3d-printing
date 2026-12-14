@@ -33,43 +33,120 @@
  ],
  "feet": [
   [
-   31.0,
-   25.0
+   32.0,
+   34.0
   ],
   [
-   31.0,
-   -25.0
-  ],
-  [
-   -27.0,
-   27.0
+   32.0,
+   -34.0
   ],
   [
    -27.0,
-   -27.0
+   35.0
+  ],
+  [
+   -27.0,
+   -35.0
   ]
  ],
- "top_cm3": 19.218171452263796,
- "bottom_cm3": 30.780594093063325,
+ "top_cm3": 25.04593643055882,
+ "bottom_cm3": 32.03672059345998,
  "mass": {
   "as sliced before, 45 % of solid": {
-   "total_g": 98.57429450915446,
+   "total_g": 102.62273848922675,
    "centre": [
-    -0.028534528988432818,
-    -0.3814242706164141,
-    7.30916397526784
+    -0.068753687898597,
+    -0.31222660995144147,
+    6.920848936709275
    ]
   },
   "printed solid": {
-   "total_g": 133.49843224256546,
+   "total_g": 142.49497442050387,
    "centre": [
-    -0.9623545567459965,
-    -0.6258688294533753,
-    4.0099627350104825
+    -0.9677642158688152,
+    -0.4996909130418358,
+    3.596796955172277
    ]
   }
  },
  "step": 0.4,
  "volume_fraction": 0.08,
- "filter_radius_voxels": 2.0
+ "filter_radius_voxels": 2.0,
+ "members": [
+  [
+   "pelle (skin over the board)",
+   "functional",
+   "cover: fingers, dust and stray light off the board; 1.6 mm thick"
+  ],
+  [
+   "bolle (blisters in the skin)",
+   "functional",
+   "cover over each board part taller than the skin, 1.2 mm roof"
+  ],
+  [
+   "cratere (lens dish)",
+   "load path",
+   "required lens hood, 1.0 mm off the ball"
+  ],
+  [
+   "collare (ring round the dish)",
+   "load path",
+   "derive5 limb 9: ties the three roots and the two screw bosses"
+  ],
+  [
+   "radici (three bearing roots)",
+   "load path",
+   "required nodes carried straight down to the joint; skin 0.7 mm, flare 2.2 mm at the foot (formal)"
+  ],
+  [
+   "tirante (tie behind the key)",
+   "load path",
+   "derive5 limb 9, its tallest part: joins the two hand-side roots across the key gap"
+  ],
+  [
+   "raggi (collar to bosses and roots)",
+   "load path",
+   "derive5 limb 9: each root to both screw bosses"
+  ],
+  [
+   "briglie (key-anchor ties)",
+   "load path",
+   "derive5 limbs 6 and 7: each key anchor to its nearest root"
+  ],
+  [
+   "speroni (root spurs over the legs)",
+   "load path",
+   "derive5-zampe top limbs 6 and 8: each hand-side root bears on the leg under it (the derivation lets the top lean on the bottom everywhere on the joint, so trust these less than the rest)"
+  ],
+  [
+   "nocche (screw-boss knuckles)",
+   "load path",
+   "required bosses, domed"
+  ],
+  [
+   "ancore (key anchors)",
+   "load path",
+   "required anchor blocks, edges rounded"
+  ],
+  [
+   "presa (counter-grip)",
+   "functional",
+   "crown on the back of the 3 o'clock root for the fingers that answer the thumb; cable leaves under it"
+  ],
+  [
+   "zampe (four legs)",
+   "load path",
+   "derive5-zampe bottom limbs 1, 2, 4, 5: tray wall to each splayed foot; the fall from joint to foot is formal (the derivation extrudes one plan)"
+  ],
+  [
+   "puntoni (palm-rest dock struts)",
+   "load path",
+   "derive5-zampe bottom limbs 1, 3, 4: each dock to the nearest foot, the 5 o'clock dock also to the tray"
+  ],
+  [
+   "appoggi (palm-rest docks)",
+   "functional",
+   "required pads a palm rest bears on, flat at joint height"
+  ]
+ ]
 }

@@ -5,10 +5,14 @@
 
 Everything here is measured on the STL files. Loads, deflections, mass and tipping are
 calculations and are printed by derive5.py and build5.py, not here.
+Sections 7b and 7c are for the resolved parts: the section of each bone and leg, the counter-grip,
+and how much of the derivations (derive5-zampe.npz, which the parts follow, and the engineer's
+derive5-result.npz) lies inside the plastic.
 """
 import os, sys, json, subprocess, numpy as np, trimesh, scipy.ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common5 import *
+import build5
 
 FOLDER = OUT5 + "/" + NAME
 TOUCH = 0.02                    # mm3 below which an overlap is meshing noise
@@ -17,7 +21,7 @@ FAILS = []
 
 def row(label, text, ok=None):
     mark = "      " if ok is None else ("PASS  " if ok else "FAIL  ")
-    if ok is False:
+    if ok is not None and not ok:                 # numpy booleans too
         FAILS.append(label)
     print(" %s%-46s %s" % (mark, label, text))
 
@@ -43,6 +47,9 @@ def main():
     for name, zone in zones.items():
         overlap = (zone ^ fixed).volume()
         row(name, "%.3f" % overlap, overlap < TOUCH)
+    dish_zone = Manifold.cylinder(60.0, HOOD_RADIUS + build5.DISH_LIP, HOOD_RADIUS + build5.DISH_LIP, 96).translate([0, 0, PARTING_Z - 1.0])
+    near_ball = (Manifold.sphere(BALL_RADIUS + LIMB_BALL_CLEARANCE - 0.03, 192).translate([0, 0, BALL_CENTRE_Z]) - dish_zone) ^ fixed
+    row("limbs %.1f mm off the ball" % LIMB_BALL_CLEARANCE, "plastic nearer than that outside the dish and its %.1f mm lip: %.3f mm3" % (build5.DISH_LIP, near_ball.volume()), near_ball.volume() < TOUCH)
     row("bottom in the bearing pockets and ways in", "%.3f" % ((zones["bearing pockets"] + zones["bearing way in"]) ^ bottom).volume(), ((zones["bearing pockets"] + zones["bearing way in"]) ^ bottom).volume() < TOUCH)
 
     print("3. bearings")
@@ -128,16 +135,62 @@ def main():
     known = "the lens pocket wall, pocket rims and the dish edge are thin by function; a thin LIMB would be a fault"
     row("", known)
 
+    walls = ndi.binary_opening(padded, ball_shape[:, :, reach:reach + 1])[reach + 1:-reach - 1, reach + 1:-reach - 1, reach + 1:-reach - 1]       # the same, layer by layer: what the nozzle sees
+    narrow = solid & ~walls
+    labels, count = ndi.label(narrow)
+    sizes = ndi.sum(narrow, labels, range(1, count + 1)) * cell**3
+    spots = [(sizes[i], np.array(ndi.center_of_mass(narrow, labels, i + 1)) * cell + [xs[0], ys[0], zs[0]]) for i in np.argsort(-sizes)[:8] if sizes[i] > 4.0]
+    row("walls narrower than %.1f mm in a layer" % MIN_SECTION, "%.1f %% of the fixed top's volume | pieces over 4 mm3: %s" % (100 * narrow.sum() / max(solid.sum(), 1), "; ".join("%.0f mm3 at (%.0f, %.0f, %.0f)" % (size, *where) for size, where in spots) or "none"))
+    row("", "the skin over the board is %.1f mm thick by design (a cover, flat on the bed, %d layers): it shows in the first figure, not in the second" % (build5.DECK, round(build5.DECK / LAYER)))
+
+    print("7b. resolved members")
+    for name, kind, note, pieces in build5.bones_of_the_top():
+        widths = [2 * (waist if waist is not None else min(r0, r1)) for _, _, r0, r1, waist in pieces]
+        crests = [min(a[2] + r0, b[2] + r1, (a[2] + b[2]) / 2 + (waist if waist is not None else min(r0, r1))) - PARTING_Z for a, b, r0, r1, waist in pieces]
+        probes = []
+        for a, b, r0, r1, waist in pieces:                    # the STL at mid-span: height of plastic on the bone's centre line
+            mid = (np.asarray(a) + np.asarray(b)) / 2
+            column = box(mid[0] - 0.15, mid[0] + 0.15, mid[1] - 0.15, mid[1] + 0.15, PARTING_Z, 30.0) ^ fixed
+            probes.append(column.volume() / 0.09)
+        row(name.split(" (")[0], "%s | drawn %.1f mm wide, %.1f mm tall at the waist | plastic on the centre line at mid-span: %s mm" % (kind, min(widths), min(crests), ", ".join("%.1f" % p for p in probes)), min(widths) >= MIN_SECTION and min(probes) >= MIN_SECTION)
+    for index, (root, foot) in enumerate(zip(build5.LEG_ROOTS, FEET)):
+        root, foot = np.asarray(root), np.asarray(foot)
+        mid, along = root + 0.6 * (foot - root), (foot - root) / np.linalg.norm(foot - root)          # the waist, clear of the fillet at the tray
+        strip = CrossSection.square([0.3, 40.0]).translate([-0.15, -20.0]).rotate(float(np.degrees(np.arctan2(along[1], along[0])))).translate([mid[0], mid[1]])
+        across = sorted((bottom.slice(DESK_Z + 2.0) ^ strip).decompose(), key=lambda piece: np.hypot((piece.bounds()[0] + piece.bounds()[2]) / 2 - mid[0], (piece.bounds()[1] + piece.bounds()[3]) / 2 - mid[1]))
+        width = across[0].area() / 0.3 if across else 0.0
+        column = box(mid[0] - 0.15, mid[0] + 0.15, mid[1] - 0.15, mid[1] + 0.15, DESK_Z - 1.0, 30.0) ^ bottom
+        over_foot = box(foot[0] - 0.15, foot[0] + 0.15, foot[1] - 0.15, foot[1] + 0.15, DESK_Z - 1.0, 30.0) ^ bottom
+        row("leg %d to the foot at (%.0f, %.0f)" % (index, *foot), "load path | waist %.1f mm wide, %.1f mm tall | %.1f mm of plastic over the foot recess | foot %.0f and %.0f mm from the centre lines" % (width, column.volume() / 0.09, over_foot.volume() / 0.09, abs(foot[0]), abs(foot[1])), width >= MIN_SECTION and column.volume() / 0.09 >= MIN_SECTION and min(abs(foot[0]), abs(foot[1])) >= 25.0)
+    pad = box(33.0, 34.2, -4.0, 4.0, 6.0, 10.0)
+    plug = zones["USB plug"]
+    row("counter-grip on the 3 o'clock root", "functional | pad zone %.0f %% solid | reaches x = %.1f mm, %.1f mm above the joint at its middle (the key's face spans 0..%.1f) | into the USB plug's room %.3f mm3" % (share(pad, fixed), fixed.bounding_box()[3], build5.GRIP_DIMPLE_Z - PARTING_Z, key.bounding_box()[5] - PARTING_Z, (plug ^ fixed).volume()), share(pad, fixed) > 90)
+
+    print("7c. how much of the derivation the parts cover (voxel centres of derived material that lie in plastic)")
+    for label, name in (("derive5-zampe (the stance built)", "zampe"), ("derive5-result (the engineer's)", "result")):
+        derived = np.load(OUT5 + "/derive5-%s.npz" % name)
+        nzb = int(derived["nz_bottom"])
+        kept = derived["design"] & (derived["density"] > 0.5)
+        in_top = occupancy(fixed, derived["xs"], derived["ys"], derived["zs"][nzb:])
+        in_bottom = occupancy(bottom, derived["xs"], derived["ys"], derived["zs"][:nzb])
+        top_cells, bottom_cells = kept[:, :, nzb:], kept[:, :, :nzb]
+        missed = top_cells & ~in_top
+        where = np.array(ndi.center_of_mass(missed)) * float(derived["voxel"]) + [derived["xs"][0], derived["ys"][0], derived["zs"][nzb]] if missed.any() else np.zeros(3)
+        covered_top, covered_bottom = 100 * (top_cells & in_top).sum() / max(top_cells.sum(), 1), 100 * (bottom_cells & in_bottom).sum() / max(bottom_cells.sum(), 1)
+        plan_top = 100 * (top_cells.any(axis=2) & in_top.any(axis=2)).sum() / max(top_cells.any(axis=2).sum(), 1)          # is there a member where the derivation drew one, whatever its height
+        plan_bottom = 100 * (bottom_cells.any(axis=2) & in_bottom[:, :, 1]).sum() / max(bottom_cells.any(axis=2).sum(), 1)
+        row(label, "top limbs: %.0f %% of their plan has a member on it, %.0f %% of their volume is plastic (%.2f of %.2f cm3; what is missed centres on (%.0f, %.0f, %.0f)) | bottom limbs: plan %.0f %%, volume %.0f %% (the legs and struts fall below joint height)" % (plan_top, covered_top, (top_cells & in_top).sum() * float(derived["voxel"]) ** 3 / 1000, top_cells.sum() * float(derived["voxel"]) ** 3 / 1000, *where, plan_bottom, covered_bottom), (plan_top > 90 and plan_bottom > 90 and covered_top > 80) if name == "zampe" else None)
+
     print("8. calculated, not measured (from build5.py)")
     facts = json.load(open(FOLDER + "/facts.json"))
     for label, entry in facts["mass"].items():
         row(label, "total %.0f g, centre of mass (%.1f, %.1f, %.1f)" % (entry["total_g"], *entry["centre"]))
 
-    result = np.load(OUT5 + "/derive5-result.npz")
+    result = np.load(OUT5 + "/derive5-zampe.npz")                # the derivation these parts follow
     solid_cells = result["binary"]
     stress = np.sqrt(E_PRINTED * result["strain_energy"][solid_cells] / float(result["voxel"]) ** 3)        # sqrt(2 E w), all load cases added together
     scale = (ABUSE_PRESS + BALL_MASS / 1000 * 9.81) / (FINGER_PRESS + BALL_MASS / 1000 * 9.81)
-    row("stress in the voxel model", "all nine load cases added: 99.9th percentile %.2f MPa, peak cell %.2f MPa | scaled to a %.0f N lean on the ball: under %.1f MPa (printed PETG carries about 20 MPa across layers)" % (np.percentile(stress, 99.9), stress.max(), ABUSE_PRESS, stress.max() * scale))
+    row("stress in the voxel model", "all %d load cases of derive5-zampe added: 99.9th percentile %.2f MPa, peak cell %.2f MPa | scaled to a %.0f N lean on the ball: under %.1f MPa (printed PETG carries about 20 MPa across layers)" % (len(result["case_names"]), np.percentile(stress, 99.9), stress.max(), ABUSE_PRESS, stress.max() * scale))
     row("summed compliance by load case, N.mm", "; ".join("%s %.4f" % (str(name).split(":")[0], value) for name, value in zip(result["case_names"], result["compliance"])))
 
     if not quick:

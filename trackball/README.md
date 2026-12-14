@@ -27,6 +27,19 @@ The owner printed the key test piece and the Vite bottom and confirmed the click
 
 Calculated and not measured: click force at the thumb, hinge stress under a hard pinch, the friction the feet need, and the body's weight. The switch figures (Panasonic EVQ-Q2D02W, 0.5 N, 0.2 mm travel) come from distributor summaries of the part named on Ploopy's schematic.
 
+## Ossatura (not printed)
+
+`variants/concepts5/` is a from-scratch body built for low ball friction, with its structure taken from a topology optimisation over the load cases. It keeps the Trifoglio cradle and key. `friction5.py` prints the comparison of ball supports; all its coefficients are textbook ranges, not measurements. `ossatura/ossatura-roller-cartridge.stl` (print three) carries an MR63ZZ bearing on a 3 x 12 mm pin and drops into a bearing seat in place of a ball-transfer unit.
+
+```bash
+cd variants/concepts5
+python3 -I friction5.py
+STEP=0.4 python3 -I build5.py
+python3 -I check5.py
+```
+
+`derive5.py` reruns the optimisation and needs `pypardiso`.
+
 ## Rebuilding the parts
 
 Python 3 with `numpy`, `scipy`, `scikit-image`, `trimesh`, `manifold3d` and `matplotlib`. Each build takes several minutes.

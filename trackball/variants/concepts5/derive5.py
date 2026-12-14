@@ -17,6 +17,8 @@ voxel grid that covers both printed parts.
 
 Writes derive5-result.npz (density field + grid + masks) and prints the load cases,
 the convergence and the deflections.   Run: python3 -I derive5.py   (VF and RMIN in the environment override the volume fraction and filter radius)
+VARIANT=zampe python3 -I derive5.py derives the resolved stance instead (feet splayed to common5.FEET, the pinch reacted
+by the fingers on the 3 o'clock root) and writes derive5-zampe.npz; without VARIANT the engineer's result is reproduced.
 Needs pypardiso (pip install pypardiso) besides the packages the other scripts use; about 10 minutes.
 """
 import os, sys, time, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla, scipy.ndimage as ndi
@@ -29,7 +31,9 @@ FILTER_RADIUS = float(os.environ.get("RMIN", "2.0"))        # voxels of 1.2 mm; 
 PENALTY, E_VOID = 3.0, 1e-4
 MOVE = 0.15
 ITERATIONS = int(sys.argv[1]) if len(sys.argv) > 1 else 70
-PLAN_HALF_X, PLAN_HALF_Y, PLAN_CENTRE_X, PLAN_CORNER = 38.0, 34.5, 0.0, 14.0
+PLAN_HALF_X, PLAN_HALF_Y, PLAN_CENTRE_X, PLAN_CORNER = 38.0, 34.5 + VOXEL * GRID_MARGIN_Y, 0.0, 14.0
+FEET_HERE = FEET if VARIANT else FEET_RAW                    # VARIANT=zampe: splayed feet, the pinch reacted at the counter-grip, result in derive5-zampe.npz
+RESULT = OUT5 + "/derive5-%s.npz" % (VARIANT or "result")
 SCREW_GRIP_RADIUS = 4.2                                      # the parts move together sideways within this radius of a screw
 AM_P, AM_EPS = 40.0, 1e-4
 
@@ -62,7 +66,7 @@ def build_domain():
     in_wall = plan_mask(pocket_plan.offset(POCKET_WALL, JoinType.Round, 2.0, 32), xs, ys) & ~plan_mask(pocket_plan, xs, ys) & ~usb
     in_pocket = plan_mask(pocket_plan, xs, ys) | usb
     pads = np.zeros((NX, NY), bool)
-    for fx, fy in FEET:
+    for fx, fy in FEET_HERE:
         pads |= np.hypot(gx - fx, gy - fy) < FOOT_PAD_RADIUS
     docks = np.zeros((NX, NY), bool)
     for dx, dy in PALM_DOCKS:
@@ -139,7 +143,7 @@ class Model:
         # supports: desk-level nodes under the foot pads
         fixed = np.zeros(3 * total, bool)
         pad_nodes = np.zeros((NX + 1, NY + 1), bool)
-        for fx, fy in FEET:
+        for fx, fy in FEET_HERE:
             pad_nodes |= np.hypot(px - fx, py - fy) < FOOT_RADIUS
         fixed[dof[base(ii[pad_nodes], jj[pad_nodes], 0)].ravel()] = True
         edof = dof[nodes].reshape(len(i), 24)
@@ -343,7 +347,7 @@ def main():
     print("grid %d x %d x %d voxels of %.3f mm | active %d | design %d (%.1f cm3) | forced solid %d (%.1f cm3)" % (NX, NY, NZ, VOXEL, (~domain["blocked"]).sum(), design.sum(), design.sum() * VOXEL**3 / 1000, domain["forced"].sum(), domain["forced"].sum() * VOXEL**3 / 1000))
     model = Model(domain)
     model.mark_solid_nodes(domain["forced"])
-    cases = load_cases()
+    cases = load_cases(with_grip=bool(VARIANT))
     names = list(cases)
     F = np.column_stack([model.force_vector(cases[name]) for name in names])
     print("unknowns %d | load cases:" % model.n)
@@ -388,8 +392,8 @@ def main():
     by_case = model.element_energy(Ub, by_case=True)
     energy = np.zeros(density.shape); energy[model.active] = by_case.sum(axis=1)
     limb_labels = report_limbs(domain, model, binary, by_case, names)
-    np.savez_compressed(OUT5 + "/derive5-result.npz", density=density.astype(np.float32), binary=binary.astype(bool), design=design, forced=domain["forced"], blocked=domain["blocked"], strain_energy=(E_PRINTED * binary * energy).astype(np.float32), limb_labels=limb_labels.astype(np.int16), xs=domain["xs"], ys=domain["ys"], zs=domain["zs"], voxel=VOXEL, nz_bottom=NZ_BOTTOM, compliance=np.einsum("ic,ic->c", F, Ub), case_names=np.array(names), history=np.array(history), volume_fraction=VOLUME_FRACTION, filter_radius=FILTER_RADIUS, **{"label_" + key.replace(" ", "_"): value for key, value in domain["labels"].items()})
-    print("wrote derive5-result.npz | %.0f s" % (time.time() - start))
+    np.savez_compressed(RESULT, density=density.astype(np.float32), binary=binary.astype(bool), design=design, forced=domain["forced"], blocked=domain["blocked"], strain_energy=(E_PRINTED * binary * energy).astype(np.float32), limb_labels=limb_labels.astype(np.int16), xs=domain["xs"], ys=domain["ys"], zs=domain["zs"], voxel=VOXEL, nz_bottom=NZ_BOTTOM, compliance=np.einsum("ic,ic->c", F, Ub), case_names=np.array(names), history=np.array(history), volume_fraction=VOLUME_FRACTION, filter_radius=FILTER_RADIUS, **{"label_" + key.replace(" ", "_"): value for key, value in domain["labels"].items()})
+    print("wrote %s | %.0f s" % (os.path.basename(RESULT), time.time() - start))
 
 
 if __name__ == "__main__":

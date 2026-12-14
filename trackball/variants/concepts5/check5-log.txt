@@ -1,34 +1,35 @@
 == ossatura ==
 1. files
- PASS  top                                            watertight True | bodies 1 | 19.2 cm3 | box [-34.0, -31.4, -4.6, 33.4, 31.4, 16.9]
- PASS  fixed-only                                     watertight True | bodies 1 | 14.8 cm3 | box [-33.3, -31.4, -4.6, 33.4, 31.4, 16.9]
+ PASS  top                                            watertight True | bodies 1 | 25.0 cm3 | box [-34.0, -35.7, -4.6, 34.9, 35.7, 16.9]
+ PASS  fixed-only                                     watertight True | bodies 1 | 20.6 cm3 | box [-33.8, -35.7, -4.6, 34.9, 35.7, 16.9]
  PASS  key-only                                       watertight True | bodies 1 | 4.5 cm3 | box [-34.0, -17.6, -4.6, -17.3, 17.6, 12.1]
- PASS  bottom                                         watertight True | bodies 1 | 30.8 cm3 | box [-34.8, -35.2, -14.2, 37.0, 33.0, -3.4]
+ PASS  bottom                                         watertight True | bodies 1 | 32.0 cm3 | box [-34.8, -40.7, -14.2, 37.7, 40.7, -4.6]
  PASS  roller-cartridge                               watertight True | bodies 1 | 1.5 cm3 | box [-8.4, -10.0, 0.0, 8.4, 8.4, 10.3]
- PASS  node-test-piece                                watertight True | bodies 1 | 4.0 cm3 | box [-22.9, -31.2, -4.6, 0.4, -8.1, 16.9]
+ PASS  node-test-piece                                watertight True | bodies 1 | 4.6 cm3 | box [-22.9, -31.2, -4.6, 0.4, -7.9, 16.9]
 2. fixed top against every keep-out (overlap, mm3)
  PASS  ball with 1.0 mm air                           0.000
  PASS  bearing pockets                                0.000
- PASS  bearing way in                                 0.000
- PASS  cartridge key slots                            -0.000
+ PASS  bearing way in                                 -0.000
+ PASS  cartridge key slots                            0.000
  PASS  board parts above the joint                    0.000
  PASS  sensor column                                  0.000
  PASS  key and its gap                                0.000
  PASS  web flex room                                  -0.000
  PASS  screw pilots                                   0.000
  PASS  USB plug                                       0.000
+ PASS  limbs 1.5 mm off the ball                      plastic nearer than that outside the dish and its 2.5 mm lip: 0.000 mm3
  PASS  bottom in the bearing pockets and ways in      0.000
 3. bearings
  PASS  bearing 0 at 0 deg, 30 deg down                plastic in the pocket -0.000 mm3 | in the way in (axis, lifted 8 mm) 0.000 mm3 | other pockets 0.000 mm3
- PASS     flange seat, floor, 1.3 mm wall             seat ring 100 % solid | floor 100 % | wall 100 % (missing 2.6 mm3, of it 2.1 open to board parts, 0.0 below the joint)
+ PASS     flange seat, floor, 1.3 mm wall             seat ring 100 % solid | floor 100 % | wall 100 % (missing 2.3 mm3, of it 2.1 open to board parts, 0.0 below the joint)
  PASS     pocket lowest point                         2.97 mm above the joint
  PASS     roller cartridge in this pocket             into plastic 0.000 mm3 | plug to ball 1.14 mm | roller to ball 0.000 mm (0 = touching) | roller into ball 0.0000 mm3
  PASS  bearing 1 at -120 deg, 30 deg down             plastic in the pocket 0.000 mm3 | in the way in (axis, lifted 8 mm) 0.000 mm3 | other pockets 0.000 mm3
- PASS     flange seat, floor, 1.3 mm wall             seat ring 100 % solid | floor 100 % | wall 100 % (missing 0.5 mm3, of it 0.0 open to board parts, 0.0 below the joint)
+ PASS     flange seat, floor, 1.3 mm wall             seat ring 100 % solid | floor 100 % | wall 100 % (missing 0.1 mm3, of it 0.0 open to board parts, 0.0 below the joint)
  PASS     pocket lowest point                         2.97 mm above the joint
  PASS     roller cartridge in this pocket             into plastic 0.000 mm3 | plug to ball 1.14 mm | roller to ball 0.001 mm (0 = touching) | roller into ball 0.0000 mm3
  PASS  bearing 2 at 120 deg, 30 deg down              plastic in the pocket 0.000 mm3 | in the way in (axis, lifted 8 mm) 0.000 mm3 | other pockets 0.000 mm3
- PASS     flange seat, floor, 1.3 mm wall             seat ring 100 % solid | floor 100 % | wall 100 % (missing 0.5 mm3, of it 0.0 open to board parts, 0.0 below the joint)
+ PASS     flange seat, floor, 1.3 mm wall             seat ring 100 % solid | floor 100 % | wall 100 % (missing 0.1 mm3, of it 0.0 open to board parts, 0.0 below the joint)
  PASS     pocket lowest point                         2.97 mm above the joint
  PASS     roller cartridge in this pocket             into plastic 0.000 mm3 | plug to ball 1.14 mm | roller to ball 0.001 mm (0 = touching) | roller into ball 0.0000 mm3
        cartridge as printed                           pin axis 2.00 mm above the flange seat, groove 2.95 mm wide for a 3.0 mm pin, slit 3.7 mm for the 2.5 mm roller | flat-bottomed, all walls vertical
@@ -43,66 +44,81 @@
  PASS  wall round the lens pocket, 1.2 mm             100 % solid | ball surface 4.83 mm above the joint, set by the bearing seats
        light gap under the ball                       hood dish is 1.0 mm clear of the ball out to radius 9.5 mm; plastic nearer than 0.6 mm: 0.000 mm3
 6. joint
- PASS  top into bottom                                fixed 0.000 mm3 | key 0.000 mm3
- PASS  top's footprint on the joint                   1360 mm2: 807 on the bottom, 495 over the board pocket (rests on the board if the board is flush), 0.1 over air ['0.0 mm2 near (-27, -18)', '0.0 mm2 near (-27, 18)', '0.0 mm2 near (-28, -19)', '0.0 mm2 near (-28, 19)']
+ PASS  top into bottom                                fixed -0.000 mm3 | key 0.000 mm3
+ PASS  top's footprint on the joint                   2395 mm2: 1453 on the bottom, 868 over the board pocket (rests on the board if the board is flush), 0.1 over air ['0.0 mm2 near (-30, 19)', '0.0 mm2 near (-30, -19)', '0.0 mm2 near (-27, -18)', '0.0 mm2 near (-27, 18)']
  PASS  screw 0 at (5, 18)                             wall round the pilot 100 % solid | plastic in the screw's path 0.000 mm3
  PASS  screw 1 at (5, -16)                            wall round the pilot 100 % solid | plastic in the screw's path 0.000 mm3
- PASS  key web anchor 0                               web end buried in the top: 100 % | anchor block 96 % solid | part of the one-body top: True
- PASS  key web anchor 1                               web end buried in the top: 100 % | anchor block 97 % solid | part of the one-body top: True
+ PASS  key web anchor 0                               web end buried in the top: 100 % | anchor block 100 % solid | part of the one-body top: True
+ PASS  key web anchor 1                               web end buried in the top: 100 % | anchor block 100 % solid | part of the one-body top: True
 7. smallest sections of the fixed top (rule: 2.4 mm = four 0.6 mm lines)
-       material thinner than 2.4 mm                   6.9 % of the fixed top's volume (edges and fillets included) | pieces over 4 mm3: 807 mm3 at (-2, 1, 2); 42 mm3 at (-1, -0, -1); 22 mm3 at (-12, -0, 2); 17 mm3 at (23, -0, -2); 12 mm3 at (22, -0, 8); 11 mm3 at (-12, 17, 6); 11 mm3 at (-12, -17, 6); 10 mm3 at (-16, 9, 5)
+       material thinner than 2.4 mm                   5.3 % of the fixed top's volume (edges and fillets included) | pieces over 4 mm3: 790 mm3 at (1, 0, -1); 73 mm3 at (22, -0, 12); 49 mm3 at (2, 4, -4); 25 mm3 at (-3, -0, -1); 19 mm3 at (3, 1, -1); 17 mm3 at (23, 0, -2); 13 mm3 at (5, 18, 3); 11 mm3 at (5, -16, 3)
                                                       the lens pocket wall, pocket rims and the dish edge are thin by function; a thin LIMB would be a fault
+       walls narrower than 2.4 mm in a layer          1.7 % of the fixed top's volume | pieces over 4 mm3: 38 mm3 at (18, -4, 6); 29 mm3 at (-17, -12, 6); 21 mm3 at (-13, 8, -4); 21 mm3 at (-13, -8, -4); 21 mm3 at (-2, 20, 7); 20 mm3 at (19, -0, 4); 17 mm3 at (-16, 11, 4); 14 mm3 at (-9, -17, 3)
+                                                      the skin over the board is 1.6 mm thick by design (a cover, flat on the bed, 8 layers): it shows in the first figure, not in the second
+7b. resolved members
+ PASS  tirante                                        load path | drawn 5.6 mm wide, 7.2 mm tall at the waist | plastic on the centre line at mid-span: 8.6, 8.6 mm
+ PASS  raggi                                          load path | drawn 4.8 mm wide, 6.8 mm tall at the waist | plastic on the centre line at mid-span: 6.8, 7.2, 6.8, 7.1 mm
+ PASS  briglie                                        load path | drawn 4.6 mm wide, 4.4 mm tall at the waist | plastic on the centre line at mid-span: 4.8, 4.8 mm
+ PASS  speroni                                        load path | drawn 6.4 mm wide, 4.4 mm tall at the waist | plastic on the centre line at mid-span: 7.0, 6.9 mm
+ PASS  leg 0 to the foot at (32, 34)                  load path | waist 7.1 mm wide, 4.9 mm tall | 3.8 mm of plastic over the foot recess | foot 32 and 34 mm from the centre lines
+ PASS  leg 1 to the foot at (32, -34)                 load path | waist 7.2 mm wide, 4.9 mm tall | 4.9 mm of plastic over the foot recess | foot 32 and 34 mm from the centre lines
+ PASS  leg 2 to the foot at (-27, 35)                 load path | waist 20.4 mm wide, 5.0 mm tall | 3.8 mm of plastic over the foot recess | foot 27 and 35 mm from the centre lines
+ PASS  leg 3 to the foot at (-27, -35)                load path | waist 21.1 mm wide, 5.0 mm tall | 4.9 mm of plastic over the foot recess | foot 27 and 35 mm from the centre lines
+ PASS  counter-grip on the 3 o'clock root             functional | pad zone 99 % solid | reaches x = 34.9 mm, 12.4 mm above the joint at its middle (the key's face spans 0..16.7) | into the USB plug's room 0.000 mm3
+7c. how much of the derivation the parts cover (voxel centres of derived material that lie in plastic)
+ PASS  derive5-zampe (the stance built)               top limbs: 97 % of their plan has a member on it, 92 % of their volume is plastic (2.59 of 2.83 cm3; what is missed centres on (-8, -7, 2)) | bottom limbs: plan 98 %, volume 79 % (the legs and struts fall below joint height)
+       derive5-result (the engineer's)                top limbs: 99 % of their plan has a member on it, 88 % of their volume is plastic (1.88 of 2.13 cm3; what is missed centres on (-7, 0, 4)) | bottom limbs: plan 84 %, volume 73 % (the legs and struts fall below joint height)
 8. calculated, not measured (from build5.py)
-       as sliced before, 45 % of solid                total 99 g, centre of mass (-0.0, -0.4, 7.3)
-       printed solid                                  total 133 g, centre of mass (-1.0, -0.6, 4.0)
-       stress in the voxel model                      all nine load cases added: 99.9th percentile 0.39 MPa, peak cell 0.78 MPa | scaled to a 30 N lean on the ball: under 4.3 MPa (printed PETG carries about 20 MPa across layers)
-       summed compliance by load case, N.mm           press 0.0215; push toward 3 o'clock 0.0105; push toward 12 o'clock 0.0107; push toward 9 o'clock 0.0071; push toward 6 o'clock 0.0078; click 0.0148; hood handled along x 0.0021; hood handled along y 0.0024; palm rest 0.0779
+       as sliced before, 45 % of solid                total 103 g, centre of mass (-0.1, -0.3, 6.9)
+       printed solid                                  total 142 g, centre of mass (-1.0, -0.5, 3.6)
+       stress in the voxel model                      all 10 load cases of derive5-zampe added: 99.9th percentile 0.44 MPa, peak cell 0.87 MPa | scaled to a 30 N lean on the ball: under 4.8 MPa (printed PETG carries about 20 MPa across layers)
+       summed compliance by load case, N.mm           press 0.0244; push toward 3 o'clock 0.0142; push toward 12 o'clock 0.0107; push toward 9 o'clock 0.0071; push toward 6 o'clock 0.0089; click 0.0202; pinch 0.0192; hood handled along x 0.0026; hood handled along y 0.0024; palm rest 0.0913
 9. overhangs, bridges, key gap and key travel: concepts4/check4.py on these files
 == ossatura ==
 top bodies: 1 | key-only bodies: 1 | fixed-only bodies: 1 | bottom bodies: 1
-TOP | bed z -4.60 | hanging area in regions over 4 mm2: 584 mm2 in 15 regions
+TOP | bed z -4.60 | hanging area in regions over 4 mm2: 630 mm2 in 16 regions
     93 mm2 | x  -25.4.. -18.6 y   -7.2..   7.2 | 2.2..2.2 above bed | shortest bridge across each point: longest 7.0 mm, mean 7.0 mm, 100 % of it spans along x | longest open run along x 7.0, along y 14.6
-    74 mm2 | x   27.0..  33.2 y   -6.5..   6.5 | 3.0..3.0 above bed | shortest bridge across each point: longest 26.2 mm, mean 15.7 mm,  20 % of it spans along x | longest open run along x 26.2, along y 53.0
-    57 mm2 | x  -21.0..   3.5 y   18.7..  29.8 | 1.6..1.6 above bed | shortest bridge across each point: longest 4.2 mm, mean 2.4 mm,  35 % of it spans along x | longest open run along x 9.9, along y 4.3
+    89 mm2 | x   27.0..  34.0 y   -6.5..   6.5 | 3.0..3.0 above bed | shortest bridge across each point: longest 27.0 mm, mean 13.2 mm,   0 % of it spans along x | longest open run along x 27.0, along y 53.0
     51 mm2 | x   21.0..  27.0 y   -4.2..   4.2 | 1.5..1.9 above bed | shortest bridge across each point: longest 8.8 mm, mean 8.8 mm,   0 % of it spans along x | longest open run along x 26.1, along y 8.8
-    50 mm2 | x  -17.7..  -8.7 y  -27.1.. -18.6 | 13.2..17.4 above bed | shortest bridge across each point: longest 27.6 mm, mean 13.4 mm,  70 % of it spans along x | longest open run along x 29.3, along y 28.7
-    50 mm2 | x   23.5..  29.8 y   -3.6..   3.6 | 13.2..17.4 above bed | shortest bridge across each point: longest 11.9 mm, mean 10.2 mm,   0 % of it spans along x | longest open run along x 25.8, along y 11.9
-    50 mm2 | x  -17.7..  -8.7 y   18.6..  27.1 | 13.2..17.4 above bed | shortest bridge across each point: longest 27.4 mm, mean 12.6 mm,  77 % of it spans along x | longest open run along x 29.3, along y 28.7
-    40 mm2 | x  -11.5..   4.7 y  -30.4.. -17.8 | 1.6..1.6 above bed | shortest bridge across each point: longest 3.9 mm, mean 2.4 mm,  49 % of it spans along x | longest open run along x 7.6, along y 4.2
+    50 mm2 | x  -17.7..  -8.7 y  -27.1.. -18.6 | 13.2..17.4 above bed | shortest bridge across each point: longest 27.1 mm, mean 12.8 mm,  78 % of it spans along x | longest open run along x 29.3, along y 28.6
+    50 mm2 | x  -17.7..  -8.7 y   18.6..  27.1 | 13.2..17.4 above bed | shortest bridge across each point: longest 26.3 mm, mean 11.5 mm,  89 % of it spans along x | longest open run along x 29.2, along y 28.7
+    50 mm2 | x   23.5..  29.8 y   -3.6..   3.6 | 13.2..17.4 above bed | shortest bridge across each point: longest 11.2 mm, mean 10.2 mm,   0 % of it spans along x | longest open run along x 25.8, along y 11.2
+    47 mm2 | x    0.5..   7.8 y    5.8..  12.3 | 1.9..1.9 above bed | shortest bridge across each point: longest 6.7 mm, mean 6.7 mm,   0 % of it spans along x | longest open run along x 7.6, along y 6.7
+    40 mm2 | x  -15.5..  -5.8 y  -10.8..  -6.6 | 3.3..3.3 above bed | shortest bridge across each point: longest 4.4 mm, mean 4.4 mm,   0 % of it spans along x | longest open run along x 9.9, along y 4.4
+    40 mm2 | x  -15.5..  -5.8 y    6.6..  10.8 | 3.3..3.3 above bed | shortest bridge across each point: longest 4.4 mm, mean 4.3 mm,   0 % of it spans along x | longest open run along x 9.9, along y 4.4
     39 mm2 | x   -4.9..   4.9 y   -4.2..   4.2 | 2.4..2.4 above bed | shortest bridge across each point: longest 8.6 mm, mean 8.6 mm,   0 % of it spans along x | longest open run along x 10.1, along y 8.6
-    21 mm2 | x    0.5..   7.7 y    5.8..  12.3 | 1.9..2.0 above bed | shortest bridge across each point: longest 10.1 mm, mean 6.7 mm,   0 % of it spans along x | longest open run along x 27.4, along y 10.1
-    16 mm2 | x  -16.3..  -7.4 y   17.5..  23.5 | 18.0..20.1 above bed | shortest bridge across each point: longest 24.2 mm, mean 18.6 mm,  42 % of it spans along x | longest open run along x 29.2, along y 26.1
-    16 mm2 | x  -16.3..  -7.4 y  -23.5.. -17.5 | 18.0..20.1 above bed | shortest bridge across each point: longest 24.0 mm, mean 18.6 mm,  42 % of it spans along x | longest open run along x 29.2, along y 26.1
-    16 mm2 | x   23.0..  25.1 y   -4.8..   4.8 | 18.0..20.1 above bed | shortest bridge across each point: longest 11.2 mm, mean 10.5 mm,   0 % of it spans along x | longest open run along x 21.5, along y 11.2
-     5 mm2 | x   16.3..  19.6 y    7.9..  10.2 | 1.9..1.9 above bed | shortest bridge across each point: longest 22.2 mm, mean 19.3 mm, 100 % of it spans along x | longest open run along x 39.2, along y 22.3
-  faces between 45.0 and 46.1 degrees from vertical (not counted above): 1 mm2
+    24 mm2 | x   13.6..  19.6 y    7.9..  11.9 | 1.9..1.9 above bed | shortest bridge across each point: longest 4.1 mm, mean 4.1 mm,   0 % of it spans along x | longest open run along x 6.2, along y 4.1
+    16 mm2 | x  -16.3..  -7.4 y  -23.5.. -17.5 | 18.0..20.1 above bed | shortest bridge across each point: longest 24.0 mm, mean 18.5 mm,  42 % of it spans along x | longest open run along x 29.2, along y 26.1
+    16 mm2 | x  -16.3..  -7.4 y   17.5..  23.5 | 18.0..20.1 above bed | shortest bridge across each point: longest 24.2 mm, mean 18.4 mm,  44 % of it spans along x | longest open run along x 29.2, along y 26.1
+    16 mm2 | x   23.0..  25.1 y   -4.8..   4.8 | 18.0..20.1 above bed | shortest bridge across each point: longest 11.2 mm, mean 10.6 mm,   0 % of it spans along x | longest open run along x 21.5, along y 11.2
+  faces between 45.0 and 46.1 degrees from vertical (not counted above): 0 mm2
 KEY ALONE | bed z -4.60 | hanging area in regions over 4 mm2: 93 mm2 in 1 regions
     93 mm2 | x  -25.4.. -18.6 y   -7.2..   7.2 | 2.2..2.2 above bed | shortest bridge across each point: longest 7.0 mm, mean 7.0 mm, 100 % of it spans along x | longest open run along x 7.0, along y 14.6
   faces between 45.0 and 46.1 degrees from vertical (not counted above): 0 mm2
-BOTTOM (printed desk face down) | bed z -14.23 | hanging area in regions over 4 mm2: 508 mm2 in 34 regions
-    58 mm2 | x   26.7..  35.3 y  -29.3.. -20.7 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
-    58 mm2 | x   26.7..  35.3 y   20.7..  29.3 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
-    58 mm2 | x  -31.3.. -22.7 y  -31.3.. -22.7 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
-    58 mm2 | x  -31.3.. -22.7 y   22.7..  31.3 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
-    16 mm2 | x  -29.4..  33.5 y   18.7..  33.0 | 1.0..1.0 above bed | shortest bridge across each point: longest 28.2 mm, mean 14.9 mm,  65 % of it spans along x | longest open run along x 103.0, along y 34.4
-    16 mm2 | x  -29.3..  33.4 y   18.5..  32.8 | 0.8..0.8 above bed | shortest bridge across each point: longest 28.3 mm, mean 15.0 mm,  64 % of it spans along x | longest open run along x 102.8, along y 34.4
-    15 mm2 | x  -29.2..  33.3 y   18.3..  32.6 | 0.6..0.6 above bed | shortest bridge across each point: longest 29.2 mm, mean 15.1 mm,  64 % of it spans along x | longest open run along x 102.5, along y 34.4
-    14 mm2 | x  -29.1..  33.2 y   18.1..  32.4 | 0.4..0.4 above bed | shortest bridge across each point: longest 29.5 mm, mean 14.9 mm,  64 % of it spans along x | longest open run along x 102.3, along y 34.4
-    12 mm2 | x   28.2..  37.0 y  -26.3..  26.3 | 1.0..1.0 above bed | shortest bridge across each point: longest 22.8 mm, mean 12.7 mm,  29 % of it spans along x | longest open run along x 28.9, along y 92.7
-    12 mm2 | x  -34.8.. -30.7 y  -29.4..  29.4 | 1.0..1.0 above bed | shortest bridge across each point: longest 23.0 mm, mean 12.7 mm,  48 % of it spans along x | longest open run along x 24.2, along y 98.9
-    12 mm2 | x  -29.4..  22.5 y  -35.2.. -21.9 | 1.0..1.0 above bed | shortest bridge across each point: longest 22.7 mm, mean 11.8 mm,  73 % of it spans along x | longest open run along x 91.9, along y 33.4
-    11 mm2 | x    6.5..  24.4 y  -30.5.. -18.0 | 0.2..0.2 above bed | shortest bridge across each point: longest 11.8 mm, mean 6.5 mm,  38 % of it spans along x | longest open run along x 17.6, along y 12.7
-    11 mm2 | x  -29.3..  22.4 y  -35.0.. -21.7 | 0.8..0.8 above bed | shortest bridge across each point: longest 22.7 mm, mean 11.6 mm,  75 % of it spans along x | longest open run along x 91.7, along y 33.4
-    11 mm2 | x  -34.6.. -30.5 y  -29.3..  29.3 | 0.8..0.8 above bed | shortest bridge across each point: longest 23.4 mm, mean 12.4 mm,  46 % of it spans along x | longest open run along x 24.2, along y 98.7
-  faces between 45.0 and 46.1 degrees from vertical (not counted above): 15 mm2
+BOTTOM (printed desk face down) | bed z -14.23 | hanging area in regions over 4 mm2: 356 mm2 in 18 regions
+    58 mm2 | x   27.7..  36.3 y  -38.3.. -29.7 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
+    58 mm2 | x   27.7..  36.3 y   29.7..  38.3 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
+    58 mm2 | x  -31.3.. -22.7 y  -39.3.. -30.7 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
+    58 mm2 | x  -31.3.. -22.7 y   30.7..  39.3 | 1.0..1.0 above bed | shortest bridge across each point: longest 8.7 mm, mean 7.3 mm,  76 % of it spans along x | longest open run along x 8.7, along y 8.7
+    21 mm2 | x  -21.0..  34.3 y  -35.9..  35.9 | 0.4..0.4 above bed | shortest bridge across each point: longest 28.0 mm, mean 10.8 mm,  48 % of it spans along x | longest open run along x 48.7, along y 59.2
+    12 mm2 | x  -20.9..  34.1 y  -35.7..  35.7 | 0.2..0.2 above bed | shortest bridge across each point: longest 28.0 mm, mean 11.2 mm,  46 % of it spans along x | longest open run along x 49.5, along y 59.2
+    10 mm2 | x  -34.4.. -26.1 y  -22.4..  22.4 | 0.2..0.8 above bed | shortest bridge across each point: longest 23.5 mm, mean 11.9 mm,  24 % of it spans along x | longest open run along x 29.1, along y 84.8
+    10 mm2 | x  -34.8.. -30.4 y  -22.5..  22.5 | 1.0..1.0 above bed | shortest bridge across each point: longest 21.1 mm, mean 12.0 mm,  35 % of it spans along x | longest open run along x 24.9, along y 85.0
+    10 mm2 | x  -34.2.. -22.3 y  -33.0..  33.0 | 0.4..0.4 above bed | shortest bridge across each point: longest 26.8 mm, mean 7.5 mm,  44 % of it spans along x | longest open run along x 28.6, along y 106.0
+     9 mm2 | x  -19.5..  19.2 y   19.0..  36.5 | 1.0..1.0 above bed | shortest bridge across each point: longest 27.6 mm, mean 16.9 mm,  69 % of it spans along x | longest open run along x 46.6, along y 37.5
+     9 mm2 | x  -34.6.. -30.7 y  -22.2..  22.2 | 0.8..0.8 above bed | shortest bridge across each point: longest 21.0 mm, mean 11.7 mm,  32 % of it spans along x | longest open run along x 24.1, along y 84.5
+     8 mm2 | x  -18.5..  18.8 y   18.8..  36.0 | 0.8..0.8 above bed | shortest bridge across each point: longest 27.5 mm, mean 17.1 mm,  67 % of it spans along x | longest open run along x 45.7, along y 37.3
+     8 mm2 | x  -18.4..  19.4 y   18.6..  35.7 | 0.4..0.6 above bed | shortest bridge across each point: longest 28.0 mm, mean 17.8 mm,  68 % of it spans along x | longest open run along x 46.5, along y 37.4
+     7 mm2 | x   30.8..  34.7 y  -12.4..  12.0 | 0.4..0.8 above bed | shortest bridge across each point: longest 21.3 mm, mean 19.0 mm,  58 % of it spans along x | longest open run along x 24.4, along y 60.0
+  faces between 45.0 and 46.1 degrees from vertical (not counted above): 8 mm2
 plastic in the top that is neither key nor fixed: []
-smallest key-to-fixed gap away from the hinge (sampled, about 0.05 mm resolution): 0.91 mm at key point [-17.3, -8.4, 4.1], fixed point [-16.5, -8.8, 4.0]
-   0.0..0.3 mm above bed: smallest gap 1.22 mm at [-20.0, -12.0, -4.4]
-   0.3..3.0 mm above bed: smallest gap 1.22 mm at [-20.0, 12.0, -3.0]
-   3.0..8.0 mm above bed: smallest gap 0.92 mm at [-17.3, 8.4, 3.3]
-   8.0..30.0 mm above bed: smallest gap 0.91 mm at [-17.3, -8.4, 4.1]
-smallest key-to-bottom gap (hinge included): 1.00 mm at [-30.4, 15.7, -4.6]
-manifold min_gap, key without hinge zones to fixed: 0.91 mm
+smallest key-to-fixed gap away from the hinge (sampled, about 0.05 mm resolution): 1.17 mm at key point [-17.6, 8.6, -3.7], fixed point [-17.3, 9.7, -3.7]
+   0.0..0.3 mm above bed: smallest gap 1.17 mm at [-17.6, -8.6, -4.5]
+   0.3..3.0 mm above bed: smallest gap 1.17 mm at [-17.6, 8.6, -3.7]
+   3.0..8.0 mm above bed: smallest gap 1.17 mm at [-17.6, 8.6, 0.7]
+   8.0..30.0 mm above bed: smallest gap 1.22 mm at [-20.0, -12.0, 6.0]
+smallest key-to-bottom gap (hinge included): 1.00 mm at [-31.4, -3.7, -4.6]
+manifold min_gap, key without hinge zones to fixed: 1.16 mm
 key without hinge zones shifted 0.3 mm in 5 directions overlaps fixed: 0.00 mm3
 key without hinge zones shifted 0.5 mm in 5 directions overlaps fixed: 0.00 mm3
 key without hinge zones shifted 0.7 mm in 5 directions overlaps fixed: 0.00 mm3
@@ -114,15 +130,16 @@ key swung about the pivot line x -29.7, z -4.30 (switch arm 8.3 mm); travel is t
    0.5 mm: into fixed top 0.000 mm3 - | into bottom 0.000 mm3
    0.6 mm: into fixed top 0.000 mm3 - | into bottom 0.000 mm3
    0.8 mm: into fixed top 0.000 mm3 - | into bottom 0.000 mm3
-   1.0 mm: into fixed top 0.071 mm3 [-18.7, -12.0, 4.0, -16.1, 8.6, 8.5] | into bottom 0.000 mm3
+   1.0 mm: into fixed top 0.069 mm3 [-18.7, -12.0, 6.2, -18.3, -11.3, 8.8] | into bottom 0.000 mm3
 REFERENCE ossatura-roller-cartridge.stl | bed z 0.00 | hanging area in regions over 4 mm2: 46 mm2 in 3 regions
     20 mm2 | x   -2.5..   2.5 y   -1.9..   1.9 | 4.5..5.5 above bed | shortest bridge across each point: longest 4.0 mm, mean 4.0 mm,   0 % of it spans along x | longest open run along x 5.4, along y 4.0
     13 mm2 | x   -1.5..   1.5 y    1.9..   6.2 | 3.5..3.5 above bed | shortest bridge across each point: longest 3.2 mm, mean 3.2 mm, 100 % of it spans along x | longest open run along x 3.2, along y 12.6
     13 mm2 | x   -1.5..   1.5 y   -6.2..  -1.9 | 3.5..3.5 above bed | shortest bridge across each point: longest 3.2 mm, mean 3.2 mm, 100 % of it spans along x | longest open run along x 3.2, along y 12.6
   faces between 45.0 and 46.1 degrees from vertical (not counted above): 0 mm2
-REFERENCE ossatura-node-test-piece.stl | bed z -4.60 | hanging area in regions over 4 mm2: 99 mm2 in 3 regions
-    50 mm2 | x  -17.7..  -8.7 y  -27.1.. -18.6 | 13.2..17.4 above bed | shortest bridge across each point: longest 27.6 mm, mean 13.4 mm,  70 % of it spans along x | longest open run along x 29.3, along y 28.7
-    32 mm2 | x  -11.5..   0.4 y  -30.4.. -17.8 | 1.6..1.6 above bed | shortest bridge across each point: longest 22.2 mm, mean 2.5 mm,  60 % of it spans along x | longest open run along x 24.0, along y 22.2
-    16 mm2 | x  -16.3..  -7.4 y  -23.5.. -17.5 | 18.0..20.1 above bed | shortest bridge across each point: longest 24.0 mm, mean 18.6 mm,  42 % of it spans along x | longest open run along x 29.2, along y 26.1
+REFERENCE ossatura-node-test-piece.stl | bed z -4.60 | hanging area in regions over 4 mm2: 95 mm2 in 4 regions
+    50 mm2 | x  -17.7..  -8.7 y  -27.1.. -18.6 | 13.2..17.4 above bed | shortest bridge across each point: longest 27.1 mm, mean 12.8 mm,  78 % of it spans along x | longest open run along x 29.3, along y 28.6
+    25 mm2 | x  -15.5..  -5.8 y  -10.8..  -7.9 | 3.3..3.3 above bed | shortest bridge across each point: longest 23.1 mm, mean 15.3 mm,  59 % of it spans along x | longest open run along x 49.7, along y 23.1
+    16 mm2 | x  -16.3..  -7.4 y  -23.5.. -17.5 | 18.0..20.1 above bed | shortest bridge across each point: longest 24.0 mm, mean 18.5 mm,  42 % of it spans along x | longest open run along x 29.2, along y 26.1
+     4 mm2 | x   -3.6..  -1.3 y  -24.1.. -21.5 | 13.3..14.4 above bed | shortest bridge across each point: longest 23.3 mm, mean 22.0 mm,  27 % of it spans along x | longest open run along x 36.5, along y 42.7
   faces between 45.0 and 46.1 degrees from vertical (not counted above): 0 mm2
 == 0 failed ==

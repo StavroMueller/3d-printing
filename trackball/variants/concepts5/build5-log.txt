@@ -1,6 +1,5 @@
 ossatura | step 0.4
-   top field above the joint (limbs and the required solids they run into): 13.94 cm3 as derived | 13.60 cm3 after pruning to the print rule (2.4 % removed)
-   fixed top before the key: 1 bodies, volumes [14928.4] mm3
+   skin 25.91 cm3 | required solids 13.06 cm3, of them outside the skin 0.100 cm3 | fixed top before the key: 1 bodies, volumes [20580.1] mm3
    node 0            3476 mm3 | in the main body: yes
    node 1            3804 mm3 | in the main body: yes
    node 2            3804 mm3 | in the main body: yes
@@ -10,24 +9,42 @@ ossatura | step 0.4
    key anchor 0       180 mm3 | in the main body: yes
    key anchor 1       180 mm3 | in the main body: yes
    tray kept inside the body: 73 % of the tray volume | bottom bodies 1
-   top with key: bodies 1 [19218.2] | key touches fixed plastic outside its webs: 0.0000 mm3 | key into bottom 0.0000 mm3 | fixed into bottom -0.0000 mm3
-saved ossatura-top.stl | watertight True | bodies 1 | volume 19.2 cm3 | box [-34.0, -31.4, -4.6, 33.4, 31.4, 16.9]
-saved ossatura-bottom.stl | watertight True | bodies 1 | volume 30.8 cm3 | box [-34.8, -35.2, -14.2, 37.0, 33.0, -3.4]
-saved ossatura-fixed-only.stl | watertight True | bodies 1 | volume 14.8 cm3 | box [-33.3, -31.4, -4.6, 33.4, 31.4, 16.9]
+   members:
+      pelle (skin over the board)          functional cover: fingers, dust and stray light off the board; 1.6 mm thick
+      bolle (blisters in the skin)         functional cover over each board part taller than the skin, 1.2 mm roof
+      cratere (lens dish)                  load path  required lens hood, 1.0 mm off the ball
+      collare (ring round the dish)        load path  derive5 limb 9: ties the three roots and the two screw bosses
+      radici (three bearing roots)         load path  required nodes carried straight down to the joint; skin 0.7 mm, flare 2.2 mm at the foot (formal)
+      tirante (tie behind the key)         load path  derive5 limb 9, its tallest part: joins the two hand-side roots across the key gap
+      raggi (collar to bosses and roots)   load path  derive5 limb 9: each root to both screw bosses
+      briglie (key-anchor ties)            load path  derive5 limbs 6 and 7: each key anchor to its nearest root
+      speroni (root spurs over the legs)   load path  derive5-zampe top limbs 6 and 8: each hand-side root bears on the leg under it (the derivation lets the top lean on the bottom everywhere on the joint, so trust these less than the rest)
+      nocche (screw-boss knuckles)         load path  required bosses, domed
+      ancore (key anchors)                 load path  required anchor blocks, edges rounded
+      presa (counter-grip)                 functional crown on the back of the 3 o'clock root for the fingers that answer the thumb; cable leaves under it
+      zampe (four legs)                    load path  derive5-zampe bottom limbs 1, 2, 4, 5: tray wall to each splayed foot; the fall from joint to foot is formal (the derivation extrudes one plan)
+      puntoni (palm-rest dock struts)      load path  derive5-zampe bottom limbs 1, 3, 4: each dock to the nearest foot, the 5 o'clock dock also to the tray
+      appoggi (palm-rest docks)            functional required pads a palm rest bears on, flat at joint height
+   top with key: bodies 1 [25045.9] | key touches fixed plastic outside its webs: 0.0000 mm3 | key into bottom 0.0000 mm3 | fixed into bottom -0.0000 mm3
+saved ossatura-top.stl | watertight True | bodies 1 | volume 25.0 cm3 | box [-34.0, -35.7, -4.6, 34.9, 35.7, 16.9]
+saved ossatura-bottom.stl | watertight True | bodies 1 | volume 32.0 cm3 | box [-34.8, -40.7, -14.2, 37.7, 40.7, -4.6]
+saved ossatura-fixed-only.stl | watertight True | bodies 1 | volume 20.6 cm3 | box [-33.8, -35.7, -4.6, 34.9, 35.7, 16.9]
 saved ossatura-key-only.stl | watertight True | bodies 1 | volume 4.5 cm3 | box [-34.0, -17.6, -4.6, -17.3, 17.6, 12.1]
 saved ossatura-roller-cartridge.stl | watertight True | bodies 1 | volume 1.5 cm3 | box [-8.4, -10.0, 0.0, 8.4, 8.4, 10.3]
-saved ossatura-node-test-piece.stl | watertight True | bodies 1 | volume 4.0 cm3 | box [-22.9, -31.2, -4.6, 0.4, -8.1, 16.9]
-   as sliced before, 45 % of solid: top 11 g, bottom 18 g, with ball 50 g, board 12 g, bearings and screws 8 g (assumed): 99 g, 0.97 N | centre of mass (-0.0, -0.4), 21.5 mm above the desk
-      1 N click pushing toward 3 o'clock, 18 mm up                           tips at 1.70 N (1.7 x) | foot friction needed 1.03
-      5 N pinch on the key alone                                             tips at 1.70 N (0.3 x) | foot friction needed 5.17
-      0.5 N swipe at the ball top toward 12 o'clock with 0.6 N finger weight tips at 0.81 N (1.6 x) | foot friction needed 0.32
-      same toward 6 o'clock                                                  tips at 0.80 N (1.6 x) | foot friction needed 0.32
-      same toward 3 o'clock                                                  tips at 0.92 N (1.8 x) | foot friction needed 0.32
-      same toward 9 o'clock                                                  tips at 0.80 N (1.6 x) | foot friction needed 0.32
-   printed solid: top 24 g, bottom 39 g, with ball 50 g, board 12 g, bearings and screws 8 g (assumed): 133 g, 1.31 N | centre of mass (-1.0, -0.6), 18.2 mm above the desk
-      1 N click pushing toward 3 o'clock, 18 mm up                           tips at 2.37 N (2.4 x) | foot friction needed 0.76
-      5 N pinch on the key alone                                             tips at 2.37 N (0.5 x) | foot friction needed 3.82
-      0.5 N swipe at the ball top toward 12 o'clock with 0.6 N finger weight tips at 1.00 N (2.0 x) | foot friction needed 0.26
-      same toward 6 o'clock                                                  tips at 0.97 N (1.9 x) | foot friction needed 0.26
-      same toward 3 o'clock                                                  tips at 1.15 N (2.3 x) | foot friction needed 0.26
-      same toward 9 o'clock                                                  tips at 0.96 N (1.9 x) | foot friction needed 0.26
+saved ossatura-node-test-piece.stl | watertight True | bodies 1 | volume 4.6 cm3 | box [-22.9, -31.2, -4.6, 0.4, -7.9, 16.9]
+   as sliced before, 45 % of solid: top 14 g, bottom 18 g, with ball 50 g, board 12 g, bearings and screws 8 g (assumed): 103 g, 1.01 N | centre of mass (-0.1, -0.3), 21.2 mm above the desk
+      1 N click pushing toward 3 o'clock, 18 mm up                           tips at 1.83 N (1.8 x) | foot friction needed 0.99
+      5 N pinch on the key alone                                             tips at 1.83 N (0.4 x) | foot friction needed 4.97
+      0.5 N swipe at the ball top toward 12 o'clock with 0.6 N finger weight tips at 1.08 N (2.2 x) | foot friction needed 0.31
+      same toward 6 o'clock                                                  tips at 1.06 N (2.1 x) | foot friction needed 0.31
+      same toward 3 o'clock                                                  tips at 0.98 N (2.0 x) | foot friction needed 0.31
+      same toward 9 o'clock                                                  tips at 0.82 N (1.6 x) | foot friction needed 0.31
+      5 N pinch between the key (18 mm up) and the counter-grip (22 mm up): no net push on the feet; the couple 22 N.mm against 27 N.mm of weight (1.2 x)
+   printed solid: top 32 g, bottom 41 g, with ball 50 g, board 12 g, bearings and screws 8 g (assumed): 142 g, 1.40 N | centre of mass (-1.0, -0.5), 17.8 mm above the desk
+      1 N click pushing toward 3 o'clock, 18 mm up                           tips at 2.61 N (2.6 x) | foot friction needed 0.72
+      5 N pinch on the key alone                                             tips at 2.61 N (0.5 x) | foot friction needed 3.58
+      0.5 N swipe at the ball top toward 12 o'clock with 0.6 N finger weight tips at 1.34 N (2.7 x) | foot friction needed 0.25
+      same toward 6 o'clock                                                  tips at 1.32 N (2.6 x) | foot friction needed 0.25
+      same toward 3 o'clock                                                  tips at 1.24 N (2.5 x) | foot friction needed 0.25
+      same toward 9 o'clock                                                  tips at 1.00 N (2.0 x) | foot friction needed 0.25
+      5 N pinch between the key (18 mm up) and the counter-grip (22 mm up): no net push on the feet; the couple 22 N.mm against 36 N.mm of weight (1.7 x)
