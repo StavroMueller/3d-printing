@@ -129,3 +129,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - Filament preset renamed 'Overture Silk PLA Gold 0.6' (vendor, colour); values unchanged
 - *Why:* Owner: Overture silk PLA, gold
 - **Result:** TODO (fill in after the next print)
+
+## 2026-12-18 — Silk PLA bonding pass
+- Filament 230/230 C (was 220/215), fan 50-70 off first 2 layers (was 100), cap 4 mm3/s (was 6), multiplier 1.03; print walls 25/20 mm/s (was 40/25), inner wall width 0.7, infill 35, solid 30; bundle rebuilt
+- *Why:* Owner: silk PLA test piece, walls did not bond, same symptom as PETG on 12-08
+- **Result:** Not printed yet. Two filaments with one symptom points at the machine: 100 mm extrusion test and Bowden reseat requested
