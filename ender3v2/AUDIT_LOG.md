@@ -124,3 +124,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - Filament 'Silk PLA 0.6' (220/215 C, bed 60, fan 100, cap 6) and print '0.30mm Silk PLA 0.6 nozzle @Ender3V2' (3 perimeters, gyroid 20%, outer walls 25 mm/s), plus bundles/Ender3V2_0.6_nozzle_Silk_PLA_bundle.ini
 - *Why:* Owner is out of PETG and has silk PLA; for Corredo test pieces only
 - **Result:** Not printed yet
+
+## 2026-12-18 — Silk PLA preset named for the spool
+- Filament preset renamed 'Overture Silk PLA Gold 0.6' (vendor, colour); values unchanged
+- *Why:* Owner: Overture silk PLA, gold
+- **Result:** TODO (fill in after the next print)
