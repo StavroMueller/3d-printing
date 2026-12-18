@@ -24,6 +24,7 @@ RELIEF = 1.0
 NOTCH_RISE = 8.0
 KEY_BLOCK_HALF, KEY_BLOCK_BACK = 20.5, -15.0
 FOOT_RADIUS, FOOT_RECESS = 4.3, 1.0
+CLAMPS = [(30.0, 11.5), (30.0, -11.5), (-24.0, 18.0), (-24.0, -18.0)]      # extra screws: either side of the cable, either side of the key
 KEY_HALF, CHORD_GAP, PIVOT_X = V["key_half"], V["chord_gap"], V["pivot_x"]
 
 
@@ -129,13 +130,15 @@ top_outline = whole_body.slice(PARTING_Z + 0.05)
 outline = top_outline.offset(-FORM["plinth"], JoinType.Round, 2.0, 64) if FORM["plinth"] > 0 else top_outline
 relief_plan = (key.slice(PARTING_Z + 0.05) + key.slice(PARTING_Z + V["pad"] + 0.1)).offset(1.2, JoinType.Round, 2.0, 32) + (strips + rooms).project().offset(0.6, JoinType.Round, 2.0, 32)
 lip_plan = fixed.slice(PARTING_Z + 0.05).offset(-1.5, JoinType.Round, 2.0, 32) - relief_plan
-bottom = make_bottom(outline, SWITCH_AZIMUTH, relief_plan, RELIEF, lip_plan, flare_scale=FORM["flare"])
+bottom = make_bottom(outline, SWITCH_AZIMUTH, relief_plan, RELIEF, lip_plan, flare_scale=FORM["flare"], tight_joint=True)
 for foot in FORM["feet"]:
     bottom -= disc(FOOT_RADIUS, DESK_Z - 1.0, DESK_Z + FOOT_RECESS, foot[0], foot[1])
     column = bottom ^ disc(FOOT_RADIUS, DESK_Z, DESK_Z + 3.0, foot[0], foot[1])
     print("   foot recess at (%.1f, %.1f): plastic left over it in the next 2 mm %.0f %% | inside the foot outline by %.1f mm" % (foot[0], foot[1], 100 * column.volume() / (np.pi * FOOT_RADIUS**2 * 2.0), -float(np.min([np.hypot(*(np.asarray(polygon) - np.asarray(foot)).T).min() for polygon in bottom.slice(DESK_Z + 0.5).to_polygons() if signed_area(np.asarray(polygon)) > 100])) + 0.0))
+fixed = fixed - lip_groove(lip_footprint(outline, lip_plan, SWITCH_AZIMUTH)) - seam_chamfer(outline)
+fixed, bottom = clamp_screws(fixed, bottom, CLAMPS)
 bottom = biggest(bottom)
-fixed = biggest(seat_on_bottom(fixed, bottom))
+fixed = biggest(fixed)
 key = biggest(seat_on_bottom(key, bottom))
 strips = seat_on_bottom(strips, bottom)
 switch_arm = abs(-SWITCH_RADIUS - PIVOT_X)

@@ -26,6 +26,16 @@ STRIP_THICKNESS, STRIP_WIDTH, STRIP_AIR, STRIP_SLOT = 0.6, 2.4, 0.4, 1.0
 PETG_DENSITY = 1.27
 PRINT_FILL = 0.45
 BIG = 300.0
+LIP_INSET, LIP_BASE_WIDTH, LIP_TOP_WIDTH, LIP_HEIGHT = 3.2, 1.8, 1.0, 1.2    # tight joint: lip centre line inside the outline, and its tapered section
+LIP_CLEARANCE, LIP_HEADROOM = 0.2, 0.4                                       # air beside the seated lip and above it, so the joint faces meet first
+GROOVE_LEAD_IN, GROOVE_LEAD_IN_HEIGHT = 0.3, 0.4                             # the groove mouth is this much wider at the bed face
+LIP_SHORTEST = 4.0                                                           # lip pieces with less plan area than this (mm2) are dropped
+REVEAL_DEPTH, REVEAL_HEIGHT = 0.5, 0.6                                       # shadow groove round the seam, cut in the bottom
+SEAM_CHAMFER = 0.3                                                           # on the top's bed edge, above the shadow groove
+CLAMP_PILOT_RADIUS, CLAMP_PILOT_DEPTH = 1.25, 7.0                            # M3 x 6 or x 8 driven into the top, the key screw's pilot
+CLAMP_SHANK_RADIUS, CLAMP_HEAD_RADIUS, CLAMP_UNDER_HEAD = 1.7, 3.1, 2.0      # through the bottom: clearance hole, counterbore, plastic under the head
+CLAMP_WALL = 1.6
+TAPER_STEPS = 12
 STEP = float(os.environ.get("STEP", "0.5"))
 BEARING_ELEVATION_DEG = 30.0
 
@@ -183,7 +193,62 @@ def signed_area(polygon):
     return 0.5 * float(np.sum(xs * np.roll(ys, -1) - np.roll(xs, -1) * ys))
 
 
-def make_bottom(outline, switch_azimuth, relief_plan, relief_depth, lip_plan, flare_scale=0.965):
+def stacked(plan, z_low, height, grow_at):
+    """Thin slabs of `plan` from z_low up; each is grown by grow_at(height above z_low), negative draws it in."""
+    rise = height / TAPER_STEPS
+    slabs = [Manifold.extrude(plan.offset(grow_at((index + 0.5) * rise), JoinType.Round, 2.0, 32), rise).translate([0, 0, z_low + index * rise]) for index in range(TAPER_STEPS)]
+    return Manifold.batch_boolean(slabs, m3.OpType.Add)
+
+
+def lip_footprint(outline, lip_plan, switch_azimuth):
+    """Plan of the lip where it leaves the joint face: a band inside the outline, kept clear of the key and the cable."""
+    band = outline.offset(-(LIP_INSET - LIP_BASE_WIDTH / 2), JoinType.Round, 2.0, 64) - outline.offset(-(LIP_INSET + LIP_BASE_WIDTH / 2), JoinType.Round, 2.0, 64)
+    cable = on_board(box(-9.0, 9.0, 20.0, 80.0, 0.0, 1.0), switch_azimuth, 0.0).project()
+    pieces = [piece for piece in ((band ^ lip_plan) - cable).decompose() if piece.area() >= LIP_SHORTEST]
+    return CrossSection.batch_boolean(pieces, m3.OpType.Add)
+
+
+def lip_draw_in(height):
+    return (LIP_BASE_WIDTH - LIP_TOP_WIDTH) / 2 * min(height, LIP_HEIGHT) / LIP_HEIGHT
+
+
+def tapered_lip(footprint):
+    root = Manifold.extrude(footprint, 0.5).translate([0, 0, PARTING_Z - 0.5])
+    return root + stacked(footprint, PARTING_Z, LIP_HEIGHT, lambda height: -lip_draw_in(height))
+
+
+def lip_groove(footprint):
+    """The air the top leaves for the lip: the lip's own taper plus LIP_CLEARANCE, wider at the mouth, with headroom above."""
+    lead_in = lambda height: GROOVE_LEAD_IN * max(0.0, 1.0 - height / GROOVE_LEAD_IN_HEIGHT)
+    return stacked(footprint, PARTING_Z - 0.01, LIP_HEIGHT + LIP_HEADROOM, lambda height: LIP_CLEARANCE + lead_in(height) - lip_draw_in(height))
+
+
+def outside_of(outline, inset):
+    return outline.offset(5.0, JoinType.Round, 2.0, 64) - outline.offset(-inset, JoinType.Round, 2.0, 64)
+
+
+def seam_reveal(outline):
+    return Manifold.extrude(outside_of(outline, REVEAL_DEPTH), REVEAL_HEIGHT).translate([0, 0, PARTING_Z - REVEAL_HEIGHT])
+
+
+def seam_chamfer(outline):
+    rise = SEAM_CHAMFER / 3
+    return Manifold.batch_boolean([Manifold.extrude(outside_of(outline, SEAM_CHAMFER - (index + 0.5) * rise), rise).translate([0, 0, PARTING_Z + index * rise]) for index in range(3)], m3.OpType.Add)
+
+
+def clamp_screws(fixed, bottom, spots):
+    """Extra screws from below, away from the board: a pilot in the top, a clearance hole and counterbore in the bottom."""
+    seat_z = PARTING_Z - CLAMP_UNDER_HEAD
+    for x, y in spots:
+        boss = disc(CLAMP_PILOT_RADIUS + CLAMP_WALL, PARTING_Z + LIP_HEIGHT + LIP_HEADROOM, PARTING_Z + CLAMP_PILOT_DEPTH + 1.0, x, y)
+        land = disc(CLAMP_HEAD_RADIUS, seat_z, PARTING_Z, x, y)
+        print("   clamp screw at (%5.1f, %5.1f): top boss %.0f %% solid | bottom under the head %.0f %% solid, %.1f mm thick | head seat %.1f mm above the desk" % (x, y, 100 * (boss ^ fixed).volume() / boss.volume(), 100 * (land ^ bottom).volume() / land.volume(), CLAMP_UNDER_HEAD, seat_z - DESK_Z))
+        fixed -= disc(CLAMP_PILOT_RADIUS, PARTING_Z - 0.5, PARTING_Z + CLAMP_PILOT_DEPTH, x, y)
+        bottom -= disc(CLAMP_SHANK_RADIUS, DESK_Z - 1.0, PARTING_Z + LIP_HEIGHT + 1.0, x, y) + disc(CLAMP_HEAD_RADIUS, DESK_Z - 1.0, seat_z, x, y)
+    return fixed, bottom
+
+
+def make_bottom(outline, switch_azimuth, relief_plan, relief_depth, lip_plan, flare_scale=0.965, tight_joint=False):
     height = PARTING_Z - DESK_Z
     foot = outline.scale([1 / flare_scale, 1 / flare_scale])
     bottom = Manifold.extrude(foot, height - 1.0, scale_top=[flare_scale + (1 - flare_scale) / height, flare_scale + (1 - flare_scale) / height]).translate([0, 0, DESK_Z + 1.0])
@@ -211,9 +276,11 @@ def make_bottom(outline, switch_azimuth, relief_plan, relief_depth, lip_plan, fl
     for spot in SCREWS_ON_BOARD:
         bottom -= on_board(disc(2.6, -30.0, 0.3, spot[0], spot[1]), switch_azimuth, TRAY_SHIFT)
     bottom -= on_board(box(-6.5, 6.5, 27.0, 80.0, 2.1, 30.0), switch_azimuth, TRAY_SHIFT)
-    lip_band = (outline.offset(-2.6, JoinType.Round, 2.0, 64) - outline.offset(-3.8, JoinType.Round, 2.0, 64)) ^ lip_plan
-    lip = Manifold.extrude(lip_band, 1.7).translate([0, 0, PARTING_Z - 0.5]) - on_board(box(-9.0, 9.0, 20.0, 80.0, -20.0, 30.0), switch_azimuth, 0.0)
-    bottom += lip
+    if tight_joint:
+        bottom = (bottom + tapered_lip(lip_footprint(outline, lip_plan, switch_azimuth))) - seam_reveal(outline)
+    else:
+        lip_band = (outline.offset(-2.6, JoinType.Round, 2.0, 64) - outline.offset(-3.8, JoinType.Round, 2.0, 64)) ^ lip_plan
+        bottom += Manifold.extrude(lip_band, 1.7).translate([0, 0, PARTING_Z - 0.5]) - on_board(box(-9.0, 9.0, 20.0, 80.0, -20.0, 30.0), switch_azimuth, 0.0)
     bottom -= Manifold.extrude(relief_plan, 12.0).translate([0, 0, PARTING_Z - relief_depth])
     bottom = biggest(bottom)
     print("   tray kept inside the body: %.0f %% of the tray volume | bottom bodies %d" % (100 * tray_in_place.volume() / nano_tray.volume(), len(bottom.decompose())))

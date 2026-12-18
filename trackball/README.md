@@ -18,12 +18,19 @@ Sliced so far with a 0.6 mm nozzle at 0.2 mm layers.
 
 - Ploopy Nano 2 board, 38.1 mm ball, three ball-transfer bearings.
 - Two M2 screws from the original Ploopy shell, from below, to clamp bottom to top.
+- Four M3 x 6 or M3 x 8 screws, from below, at the 3 o'clock end and either side of the key. They cut their own thread in the top.
 - One M3 x 6 screw in the key. Drive it in until the switch clicks, then back it off a quarter turn. Set it before the ball goes in.
 - Six stick-on rubber feet, 8 mm round and 1.5 mm thick, in the recesses under the bottom.
 
+## The joint between the halves
+
+The bottom carries a tapered lip that seats in a groove in the top with 0.2 mm of air each side, so the halves centre as they close. The first Trifoglio print had a straight lip with 0.45 mm of air and only the two M2 screws, and its seam gaps were uneven. A 0.5 mm shadow groove runs round the seam. The sizes are the `LIP_`, `REVEAL_` and `CLAMP_` constants in `variants/concepts4/common4.py`.
+
+`trifoglio-joint-test-top.stl` and `trifoglio-joint-test-bottom.stl` are the 3 o'clock end of each half, for trying the fit and two of the M3 screws before printing the whole body. Make them with `python3 -I jointpiece.py trifoglio`.
+
 ## Status
 
-The owner printed the key test piece and the Vite bottom and confirmed the click and the board fit. The owner also reported that the Trifoglio print works, without saying which of bearing fit, lens fit and sliding were checked. The palm rest has not been printed.
+The owner printed the key test piece and the Vite bottom and confirmed the click and the board fit. The owner also reported that the Trifoglio print works, without saying which of bearing fit, lens fit and sliding were checked. That print was the first joint; the tapered lip, the shadow groove and the four M3 screws have not been printed. The palm rest has not been printed.
 
 Calculated and not measured: click force at the thumb, hinge stress under a hard pinch, the friction the feet need, and the body's weight. The switch figures (Panasonic EVQ-Q2D02W, 0.5 N, 0.2 mm travel) come from distributor summaries of the part named on Ploopy's schematic.
 
