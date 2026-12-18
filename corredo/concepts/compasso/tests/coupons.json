@@ -162,7 +162,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 368,
+  "minutes": 369,
   "hardware": "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
   "notes": [
    "print 2 of shell",
@@ -174,7 +174,7 @@
   ],
   "faces": {
    "shell": "outside face",
-   "link": "either face; the two are the same print, one turned over",
+   "link": "its flat face, the boss up; the two are the same print, one turned over",
    "spring-soft": "flat: the hook's outline on the bed",
    "spring-standard": "flat",
    "spring-firm": "flat",
@@ -220,13 +220,13 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 26,
+  "minutes": 33,
   "hardware": "2 x M3x20, 2 nuts (pivot and clamp; nothing is sunk on this coupon)",
   "notes": [],
   "faces": {
    "end-a": "cut face",
    "end-b": "cut face",
-   "link": "either face; the two are the same print, one turned over",
+   "link": "its flat face, the boss up; the two are the same print, one turned over",
    "spring-soft": "flat: the hook's outline on the bed",
    "spring-standard": "flat",
    "spring-firm": "flat"

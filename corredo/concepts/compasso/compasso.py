@@ -1279,7 +1279,7 @@ def main():
     knock = 100.0; rows_z = sorted(set(M.BOLT_Z)); arm2 = sum(4 * z * z for z in rows_z)
     lever = {"bar_out": M.SILL + M.RISE + M.GRIP_TALL / 2, "bar_stowed": M.BAND}
     bolt = {k: round(knock * h * max(rows_z) / arm2, 1) for k, h in lever.items()}
-    link_mpa = (knock / 2) * M.ARM_R / (M.LINK_W * M.LINK_T ** 2 / 6)
+    assert knock == M.KNOCK; kn = M.knocks["knock_%.0fN_shared" % knock]; kn_old = M.knocks["the_plain_%gx%g_link_by_the_same_rule" % (M.LINK_W, M.LINK_T)]["shared"]["stress"]
     chx, chy = dims("charger"); skin_coil = H - min(H - SKIN, top_z("coil_c") + COIL_PLAY)
     durability = {
         "status": "sections chosen from the geometry; no impact analysis and no drop test exists. Designed for PETG.",
@@ -1296,7 +1296,12 @@ def main():
         "3_handle": {"sideways_knock_N": knock, "lever_from_the_mounting_face_mm": {k: round(v, 1) for k, v in lever.items()},
                      "worst_bolt_tension_N": bolt, "how": "the cassette rocks on one edge of its mounting face; eight M3 in two rows %s mm from that edge share the moment in proportion to their distance" % rows_z,
                      "land": "each nut bears on about 17 mm2 of PETG behind 4.9 mm of land: tens of N against several hundred. The land and bolts are not the weak point.",
-                     "weak_point": "the two links when the bar is out: %.0f MPa of bending in a %g x %g link at %.0f N sideways on the bar (PETG yields near 45 to 50). Not changed: the link's section is the fit coupon 8 passed." % (link_mpa, M.LINK_W, M.LINK_T, knock),
+                     "links": "bar out, %.0f N sideways on the grip's top edge: %.1f MPa of flatwise bending in each link (the plain %g x %g plate it replaces: %.1f by the same rule; PETG yields near 45 to 50). The link keeps its %g x %g section at the pin, is %.1f thick at the foot and %.1f between, and swells to %.1f wide where the boss ends (maniglia.py: knock(), asserted)" % (
+                         knock, kn["link_flatwise_bending_MPa"]["stress"], M.LINK_W, M.LINK_T, kn_old, M.LINK_W, M.LINK_T, M.LINK_T + M.BOSS, M.LINK_T + M.RIB, M.LINK_W + M.BELLY),
+                     "weak_point": "now the grip's own prongs (one flange of one half, from the solid middle to the pin): %.1f MPa in the same knock, a margin of %.1f on the 25 MPa allowable; the link has %.1f. Everything behind them (pocket edge, pivot screw, nut, head) has as much or more: %s" % (
+                         kn["grip_prong_bending_MPa"]["stress"], kn["grip_prong_bending_MPa"]["safety_factor"], kn["link_flatwise_bending_MPa"]["safety_factor"],
+                         {k: v["safety_factor"] for k, v in kn.items() if isinstance(v, dict) and k not in ("link_flatwise_bending_MPa", "grip_prong_bending_MPa")}),
+                     "one_link_takes_it_all": "a knock on one end of the bar puts up to twice that on one link and one prong: both then sit at the allowable (margin %.1f), about half of yield in PETG" % M.knocks["knock_%.0fN_all_on_one_link" % knock]["governing_safety_factor"],
                      "end_knock": "along the case a knock on the cassette's end goes into the four keys (each %g x %g mm of bearing), long before the %g mm gap to the ramp closes" % (M.KEY_H, H, RAMP["gap"]),
                      "ramps": "now solid prisms (they were tubes with 1.8 mm walls): they are bag-lining ramps and an exposed corner, and a hollow one was the likeliest piece of the crest to crack"},
         "4_lid_skins": {"over_the_coil_stack_mm": {"before": SKIN, "after": round(skin_coil, 2), "why": "the stack is %.1f high; the skin was cut %.1f thin over it. The coils are estimates: play over them is now %.1f mm, it was %.1f" % (top_z("coil_c"), SKIN, COIL_PLAY, H - SKIN - top_z("coil_c"))},

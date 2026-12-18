@@ -85,9 +85,12 @@ k = C.SKID; x0 = k["x"][0]
 coupon(9, "skid", [("wall", "PETG", part("tray-fl") ^ box(x0 - 5, x0 + k["w"] + 5, -2, 12, -1, H + 1), None, "floor"),
                     ("lid-edge", "PETG", part("lid-front-l") ^ box(x0 - 5, x0 + k["w"] + 5, -1, 8, 0, H + 1), "flip", "outside face"),
                     ("skid", "TPU", part("skid-1"), "side", "outer face")])
-# 10 detent only: the left end of one shell and the right end of the other (which, turned over, closes it), both cut down to the 6.4 mm that holds
-#    the link and spring pockets, with one real link and one spring of each strength: the click can be tried, and the spring redrawn, in half an hour
-_end = lambda s: (hp("shell") ^ box(-M.CAS_X - 1, -72.0, -1, M.BAND + 1, M.ZM - 6.4, M.ZM + 1)) if s < 0 else (hp("shell") ^ box(72.0, M.CAS_X + 1, -1, M.BAND + 1, M.ZM - 6.4, M.ZM + 1))
+# 10 detent only: the left end of one shell and the right end of the other (which, turned over, closes it), cut down to what holds the link and
+#    spring pockets (6.4 mm, and BOSS more on the end that takes the link's thick foot), with one real link and one spring of each strength: the click
+#    can be tried, and the spring redrawn, in half an hour
+END_T = (6.4, 6.4 + M.BOSS)
+_end = lambda s: (hp("shell") ^ box(-M.CAS_X - 1, -72.0, -1, M.BAND + 1, M.ZM - END_T[0], M.ZM + 1)) if s < 0 else (hp("shell") ^ box(72.0, M.CAS_X + 1, -1, M.BAND + 1, M.ZM - END_T[1], M.ZM + 1))
+assert sum(END_T) + 2.4 <= 20.0                                                 # an M3x20 still takes a whole nut
 coupon(10, "detent", [("end-a", "PETG", _end(-1), None, "cut face"), ("end-b", "PETG", _end(+1), None, "cut face"), ("link", "PETG", hp("link"), None, M.PRINT["link"][2])]
        + [("spring-" + k, "PETG", hp("spring-" + k), None, M.PRINT["spring-" + k][2]) for k in ("soft", "standard", "firm")],
        "2 x M3x20, 2 nuts (pivot and clamp; nothing is sunk on this coupon)")

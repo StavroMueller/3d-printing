@@ -14,35 +14,35 @@
    "on_bed_z0": true,
    "bed_contact_mm2": 1119,
    "unsupported_overhang_mm2": 287,
-   "solid_cm3": 35.5,
-   "solid_grams": 45,
+   "solid_cm3": 34.8,
+   "solid_grams": 44,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
    "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes are plain circles, the largest the 6.2 mm head counterbore",
    "stl": "maniglia-shell.stl",
-   "estimated_print_min_each": 90.7
+   "estimated_print_min_each": 90.5
   },
   {
    "part": "link",
    "material": "PETG",
    "extents": [
     46.8,
-    13.8,
-    6.0
+    14.9,
+    10.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 341,
+   "bed_contact_mm2": 376,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 2.3,
-   "solid_grams": 3,
+   "solid_cm3": 3.3,
+   "solid_grams": 4,
    "pieces": 1,
-   "bed_face": "either face; the two are the same print, one turned over",
+   "bed_face": "its flat face, the boss up; the two are the same print, one turned over",
    "count": 2,
    "supports": "none",
    "stl": "maniglia-link.stl",
-   "estimated_print_min_each": 7.9
+   "estimated_print_min_each": 10.3
   },
   {
    "part": "spring-soft",
@@ -140,14 +140,14 @@
    "on_bed_z0": true,
    "bed_contact_mm2": 870,
    "unsupported_overhang_mm2": 136,
-   "solid_cm3": 16.5,
+   "solid_cm3": 16.2,
    "solid_grams": 21,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
    "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs",
    "stl": "maniglia-grip.stl",
-   "estimated_print_min_each": 46.5
+   "estimated_print_min_each": 46.1
   },
   {
    "part": "sole",
@@ -181,7 +181,7 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 477,
-   "unsupported_overhang_mm2": 2135,
+   "unsupported_overhang_mm2": 2086,
    "solid_cm3": 8.1,
    "solid_grams": 10,
    "pieces": 1,
@@ -189,7 +189,7 @@
    "count": 1,
    "supports": "none; the web between the two sides bridges 11.6 mm",
    "stl": "maniglia-skin.stl",
-   "estimated_print_min_each": 64.6
+   "estimated_print_min_each": 64.1
   },
   {
    "part": "host-stub",
@@ -334,7 +334,7 @@
   "one_end_lifted_fully_other_link_follows_deg": 10.6,
   "stops": {
    "out_travel": "both runners at the outer ends of their grooves",
-   "out_rotation": "heel of each link foot against the shell: carries about 58 N sideways at the pin (assumed 25 MPa bearing)",
+   "out_rotation": "heel of each link foot against the shell: carries about 103 N sideways at the pin (assumed 25 MPa bearing)",
    "stowed": "TPU skin on the notch floor"
   }
  },
@@ -497,7 +497,7 @@
   }
  },
  "fits": {
-  "link in pocket and in grip channel": "6.0 in 6.6 (0.3 per side)",
+  "link in pocket and in grip channel": "6.0 in 6.6 (0.3 per side); boss and rib have the same 0.3 over them",
   "link foot on sleeve": "7.0 bore on 6.4 (0.3 per side)",
   "runner cup in groove": "9.0 in 9.6 wide; 4.5 in 4.9 deep",
   "pin in link": "M3 in 3.4, clamped by its nut",
@@ -526,9 +526,9 @@
   "snatch_100N_shared": {
    "link_tension_N": 61.0,
    "grip_bending_flanges_only_MPa": {
-    "stress": 3.65,
+    "stress": 3.97,
     "allow": 25.0,
-    "safety_factor": 6.9
+    "safety_factor": 6.3
    },
    "link_net_at_foot_MPa": {
     "stress": 1.75,
@@ -546,9 +546,9 @@
     "safety_factor": 7.4
    },
    "cup_bearing_in_groove_MPa": {
-    "stress": 1.51,
+    "stress": 2.06,
     "allow": 25.0,
-    "safety_factor": 16.6
+    "safety_factor": 12.2
    },
    "groove_lip_bending_ACROSS_layers_MPa": {
     "stress": 2.88,
@@ -581,9 +581,9 @@
   "snatch_100N_all_on_one_link": {
    "link_tension_N": 122.1,
    "grip_bending_flanges_only_MPa": {
-    "stress": 7.3,
+    "stress": 7.94,
     "allow": 25.0,
-    "safety_factor": 3.4
+    "safety_factor": 3.1
    },
    "link_net_at_foot_MPa": {
     "stress": 3.51,
@@ -601,9 +601,9 @@
     "safety_factor": 3.7
    },
    "cup_bearing_in_groove_MPa": {
-    "stress": 3.01,
+    "stress": 4.11,
     "allow": 25.0,
-    "safety_factor": 8.3
+    "safety_factor": 6.1
    },
    "groove_lip_bending_ACROSS_layers_MPa": {
     "stress": 5.77,
@@ -636,9 +636,9 @@
   "static_27N_shared": {
    "link_tension_N": 16.5,
    "grip_bending_flanges_only_MPa": {
-    "stress": 0.98,
+    "stress": 1.07,
     "allow": 25.0,
-    "safety_factor": 25.4
+    "safety_factor": 23.3
    },
    "link_net_at_foot_MPa": {
     "stress": 0.47,
@@ -656,9 +656,9 @@
     "safety_factor": 27.3
    },
    "cup_bearing_in_groove_MPa": {
-    "stress": 0.41,
+    "stress": 0.55,
     "allow": 25.0,
-    "safety_factor": 61.4
+    "safety_factor": 45.1
    },
    "groove_lip_bending_ACROSS_layers_MPa": {
     "stress": 0.78,
@@ -687,7 +687,128 @@
    },
    "governing": "groove_lip_bending_ACROSS_layers_MPa",
    "governing_safety_factor": 12.8
+  },
+  "sideways_knock_bar_out": {
+   "case": "100 N across the case on the top edge of the grip, bar out; shared by the two links, or all on one",
+   "path": "grip half -> its prong -> the link's face -> the link bent flatwise -> its foot in the cheek pocket -> pivot screw holding the cheeks shut",
+   "method": "beam bending on sections cut from the solids every 0.25 mm; the pocket-edge strip is assumed; not tested",
+   "asserted": "with the knock shared, link and prong each keep 1.8 on the in-plane allowable, and the link is not the weaker of the two",
+   "knock_100N_shared": {
+    "link_flatwise_bending_MPa": {
+     "stress": 12.54,
+     "allow": 25.0,
+     "safety_factor": 2.0
+    },
+    "grip_prong_bending_MPa": {
+     "stress": 13.33,
+     "allow": 25.0,
+     "safety_factor": 1.9
+    },
+    "link_neck_torsion_MPa": {
+     "stress": 2.53,
+     "allow": 12.5,
+     "safety_factor": 4.9
+    },
+    "link_face_on_cheek_pocket_edge_MPa": {
+     "stress": 12.23,
+     "allow": 25.0,
+     "safety_factor": 2.0
+    },
+    "pivot_screw_tension_steel_MPa": {
+     "stress": 21.89,
+     "allow": 400.0,
+     "safety_factor": 18.3
+    },
+    "pivot_nut_on_its_slot_floor_MPa": {
+     "stress": 6.43,
+     "allow": 25.0,
+     "safety_factor": 3.9
+    },
+    "pivot_head_on_its_counterbore_MPa": {
+     "stress": 7.5,
+     "allow": 25.0,
+     "safety_factor": 3.3
+    },
+    "link_worst_at_mm_from_pivot": 12.15,
+    "link_section_modulus_there_mm3": 110.6,
+    "prong_worst_at_x_mm": 48.19,
+    "force_prying_the_cheeks_apart_N": 110,
+    "governing": "grip_prong_bending_MPa",
+    "governing_safety_factor": 1.9
+   },
+   "knock_100N_all_on_one_link": {
+    "link_flatwise_bending_MPa": {
+     "stress": 25.08,
+     "allow": 25.0,
+     "safety_factor": 1.0
+    },
+    "grip_prong_bending_MPa": {
+     "stress": 26.66,
+     "allow": 25.0,
+     "safety_factor": 0.9
+    },
+    "link_neck_torsion_MPa": {
+     "stress": 5.06,
+     "allow": 12.5,
+     "safety_factor": 2.5
+    },
+    "link_face_on_cheek_pocket_edge_MPa": {
+     "stress": 24.47,
+     "allow": 25.0,
+     "safety_factor": 1.0
+    },
+    "pivot_screw_tension_steel_MPa": {
+     "stress": 43.78,
+     "allow": 400.0,
+     "safety_factor": 9.1
+    },
+    "pivot_nut_on_its_slot_floor_MPa": {
+     "stress": 12.86,
+     "allow": 25.0,
+     "safety_factor": 1.9
+    },
+    "pivot_head_on_its_counterbore_MPa": {
+     "stress": 15.0,
+     "allow": 25.0,
+     "safety_factor": 1.7
+    },
+    "link_worst_at_mm_from_pivot": 12.15,
+    "link_section_modulus_there_mm3": 110.6,
+    "prong_worst_at_x_mm": 48.19,
+    "force_prying_the_cheeks_apart_N": 220,
+    "governing": "grip_prong_bending_MPa",
+    "governing_safety_factor": 0.9
+   },
+   "the_plain_9x6_link_by_the_same_rule": {
+    "shared": {
+     "stress": 31.36,
+     "allow": 25.0,
+     "safety_factor": 0.8
+    },
+    "all_on_one_link": {
+     "stress": 62.71,
+     "allow": 25.0,
+     "safety_factor": 0.4
+    }
+   }
   }
+ },
+ "link": {
+  "section_at_pin_mm": [
+   9.0,
+   6.0
+  ],
+  "boss": "foot, heel and the first 12.7 mm of the arm are 10.0 thick: 4.0 more on one face, run out in a 2.4 mm ramp",
+  "rib": "from the boss to 4.8 mm short of the pin the same face is 1.2 proud (7.2 thick)",
+  "belly": "the under edge swells 4.2 mm at 12.7 mm from the pivot (13.2 wide there), from nothing at 5 and at 22 mm",
+  "why_no_thicker_at_the_pin": "the M3x12 pin and the 23.8 mm grip: skin, lip groove, 1.2 wall, runner groove and channel use every 0.1 mm across",
+  "boss_limit": "it may reach 12.7 mm from the pivot: farther and it would cut the lip under a runner cup",
+  "room_for_it": {
+   "cheek": "the pocket of each shell's right-hand cheek is 4.0 deeper within 13.8 mm of the pivot",
+   "grip": "one flange of each half is cut back 1.2 from x = 54.7 to its end, and 4.0 where the boss passes",
+   "skin": "its slot is as much wider on that side"
+  },
+  "handed": "by its heel as before; the boss and rib are on the face that prints upward, and the second link is the same print turned over"
  },
  "hardware": {
   "cassette": {
@@ -732,7 +853,7 @@
     "spring-firm": 2,
     "cup": 4
    },
-   "minutes": 215,
+   "minutes": 219,
    "proves": "pivot fit, heel stops, the click with each of the three springs"
   },
   "second_print_PETG": {
@@ -740,14 +861,14 @@
     "grip": 2,
     "host-stub": 2
    },
-   "minutes": 256
+   "minutes": 255
   },
   "third_print_TPU": {
    "parts": {
     "skin": 1,
     "sole": 4
    },
-   "minutes": 69
+   "minutes": 68
   },
   "note": "volume of shells plus 20 % infill over 70 % of the flow cap (PETG 6, TPU 3 mm3/s); not sliced"
  },
@@ -765,8 +886,8 @@
   "cassette_vs_host": 0.0,
   "grip_half_vs_half": 0.0,
   "intended": {
-   "spring_preload_on_heel_stowed_mm3": 17.8,
-   "spring_preload_on_heel_out_mm3": 6.17,
+   "spring_preload_on_heel_stowed_mm3": 22.25,
+   "spring_preload_on_heel_out_mm3": 7.71,
    "skin_squeezed_on_grip_mm3": 3.3
   }
  },

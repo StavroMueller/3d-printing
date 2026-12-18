@@ -128,7 +128,10 @@ def cassette(case_t=None, sole_proud=0.3):
     BAND = SILL + GRIP_TALL                        # what the cassette adds to the case height: the bar stows flush in it
     assert TOP_WALL >= 1.2 - 1e-9, "grip too low: %.1f mm is the least that leaves 1.2 mm over the runner groove" % (SKIN + LIP + GROOVE_W + 1.2)
     assert BAND <= 21.2 + 1e-9, "grip taller than 16.2 mm stands out of the 21.2 mm band every host was cut for (INTERFACE)"
-    LINK_T, LINK_W, FOOT_R = 6.0, 9.0, 6.4
+    LINK_T, LINK_W, FOOT_R = 6.0, 9.0, 6.4         # the link's section AT THE PIN, where the grip's channel and the M3x12 pin fix it
+    BOSS, RAMP = 4.0, 2.4                          # the link's ROOT is this much thicker, on one face only (the face that prints upward); its ramp's run
+    RIB = 1.2                                      # between boss and pin the same face stands this much proud: one flange of the grip is cut back for it
+    BELLY, BELLY_IN, BELLY_END, BELLY_R = 4.2, 5.0, 22.0, 1.5   # and the under edge swells this far where the boss runs out, from and to these distances from the pivot
     HALF = LINK_T / 2 + RUN                        # half the height of the link pocket and of the bar's channel
     SLEEVE_D = 6.4                                 # printed sleeve round each pivot screw; the link foot bore is this + 2 RUN
     SWING, RISE, OPEN_W = 55.0, 28.25, 120.0       # link swing (deg), bar rise, finger opening wanted
@@ -136,6 +139,8 @@ def cassette(case_t=None, sole_proud=0.3):
     PIN_OUT = OPEN_W / 2 + LINK_W / 2 / np.sin(np.radians(SWING))   # pin x when out (outer groove end = the travel stop)
     PIVOT_X = PIN_OUT + ARM_R * np.cos(np.radians(SWING))
     PIN_STOW = PIVOT_X - ARM_R
+    # The boss may reach from the pivot only as far as never to enter the grip's runner grooves or the lip under them: 1.2 mm of grip stays between
+    ROOT_R = float(np.floor(10 * np.sqrt((PIVOT_X - PIN_OUT - GROOVE_W / 2 - 1.2 - RUN) ** 2 - (LINK_W / 2) ** 2)) / 10)
     CAS_X = 104.0                                  # cassette half-length
     RAKE = np.tan(np.radians(20.0))                # notch ends and bar ends lean out 20 degrees
     BAR_X = 73.0                                   # grip half-length at its underside
@@ -149,6 +154,8 @@ def cassette(case_t=None, sole_proud=0.3):
     CROWN, SWELL = 0.5, 0.8                        # how far the top falls from its middle to its corners; how much thicker each side of the skin is at mid-length
     BAR_T = 2 * (HALF + FLANGE)                    # grip in PETG, across
     SOLID_X = PIN_STOW - LINK_W / 2 - 0.9          # the grip is solid between the folded link tips
+    RIB_END = ARM_R - CUP_D / 2 - RUN              # the rib stops short of the runner cup that sits on the link's face
+    ROOT_C = 0.8                                   # chamfer in the blind corner of each link channel, where the grip's prong springs from the solid middle
     GRIP_SCREWS, GRIP_Y = (12.0, 34.0), BAR_Y0 + 6.5
     # Detent, round two: the spring acts RADIALLY on the heel (in the plane of the link), so the link's float across its pocket is out of it.
     TAIL_R, EDGE = 9.0, 0.4                        # heel (a cam lobe) on the link foot; plain elephant-foot chamfer on its edges
@@ -242,9 +249,23 @@ def cassette(case_t=None, sole_proud=0.3):
     def build_link():
         """Link frame: pivot at the origin, pin at (ARM_R, 0), heel pointing down and back. Printed flat, one face only (it is handed by its heel:
         the right-hand link is the same print turned over)."""
-        body = union([cham(disc(FOOT_R), 0, LINK_T, 0.4), cham(rect(0, ARM_R, -LINK_W / 2, LINK_W / 2), 0, LINK_T, 0.4),
-                      cham(disc(LINK_W / 2, ARM_R), 0, LINK_T, 0.4), cham(HEEL, 0, LINK_T, EDGE)])
-        return body - cyl(SLEEVE_D / 2 + RUN, 0, 0, -1, LINK_T + 1) - cyl(M3_CLEAR / 2, ARM_R, 0, -1, LINK_T + 1)
+        w, top = LINK_W / 2, LINK_T + BOSS
+        both = lambda cs, c: Manifold.batch_hull([cham(cs, 0, top - 0.4, c), ext(cs.offset(-0.4, JoinType.Miter, 2.0), top - 0.01, top)])   # and 0.4 off the top edge
+        body = union([both(disc(FOOT_R), 0.4), cham(rect(0, ARM_R, -w, w), 0, LINK_T, 0.4), cham(belly_2d(), 0, LINK_T, 0.4),
+                      cham(disc(w, ARM_R), 0, LINK_T, 0.4), both(HEEL, EDGE),
+                      Manifold.batch_hull([ext(rect(0, ROOT_R, -w, w), LINK_T - 0.4, LINK_T), ext(rect(0, ROOT_R - RAMP, -w, w), top - 0.01, top)]),    # the ramp
+                      ext((rect(0, RIB_END - RIB, -w, w) + belly_2d()) ^ rect(0, RIB_END - RIB, -40, 40), LINK_T - 0.4, LINK_T + RIB),                # the rib
+                      Manifold.batch_hull([ext(rect(RIB_END - RIB - 0.1, RIB_END, -w, w), LINK_T - 0.4, LINK_T), ext(rect(RIB_END - RIB - 0.1, RIB_END - RIB, -w, w), LINK_T + RIB - 0.01, LINK_T + RIB)])])
+        return body - cyl(SLEEVE_D / 2 + RUN, 0, 0, -1, top + 1) - cyl(M3_CLEAR / 2, ARM_R, 0, -1, LINK_T + 1)
+    def belly_2d():
+        """The swelling on the link's under edge, link frame: a triangle with its point where the boss's ramp ends, drawn up to the centre line so that only
+        the point is rounded."""
+        w = LINK_W / 2
+        tri = poly([(BELLY_IN - w * (ROOT_R - BELLY_IN) / BELLY, 0.0), (ROOT_R, -w - BELLY), (BELLY_END + w * (BELLY_END - ROOT_R) / BELLY, 0.0)])
+        return tri.offset(-BELLY_R, JoinType.Round, 2.0, 32).offset(BELLY_R, JoinType.Round, 2.0, 32) ^ rect(0, ARM_R, -40, 0)
+    def boss_2d():
+        """Everything of the link that is thicker than LINK_T, seen flat: foot, heel and the ramp's foot."""
+        return union2([disc(FOOT_R), HEEL, rect(0, ROOT_R, -LINK_W / 2, LINK_W / 2)])
     link = build_link()
 
     def build_cup():
@@ -324,7 +345,8 @@ def cassette(case_t=None, sole_proud=0.3):
         f = lambda y: -(BAR_X + 0.5) - RAKE * (y - SILL)          # left end of the notch
         return CrossSection([[(-CAS_X + 2, 0), (f(0), 0), (f(BAND), BAND), (-CAS_X, BAND), (-CAS_X, 2)]])
     def link_pocket_2d():
-        sweep = [rect(0, 46, -LINK_W / 2 - RUN, LINK_W / 2 + RUN).rotate(a).translate(list(P)) for a in np.arange(0, SWING + 0.1, 2.5)]
+        arm = rect(0, 46, -LINK_W / 2 - RUN, LINK_W / 2 + RUN) + belly_2d().offset(RUN, JoinType.Round, 2.0, 24)
+        sweep = [arm.rotate(a).translate(list(P)) for a in np.arange(0, SWING + 0.1, 2.5)]
         heel = [HEEL.rotate(a) for a in np.arange(-1.0, SWING + 0.01, 1.0)]                # its last position is exact: the HARD STOP at out
         room = [HEEL.scale([1 + 0.4 / TAIL_R] * 2).rotate(a) for a in np.arange(3.0, SWING - 2.99, 1.0)]
         return union2([disc(FOOT_R + 0.4, *P), union2(heel + room).translate(list(P))] + sweep)
@@ -354,10 +376,11 @@ def cassette(case_t=None, sole_proud=0.3):
         sill = CrossSection([[(-CAS_X + 2, 0), (CAS_X - 2, 0), (CAS_X, 2), (CAS_X, SILL), (-CAS_X, SILL), (-CAS_X, 2)]])
         body = union([cham(left, 0, ZM, 1.2), cham(left.mirror([1, 0]), 0, ZM, 1.2), cham(sill, 0, ZM, 1.2)])
         body -= ext(pk + pk.mirror([1, 0]), ZM - HALF, ZM + 1) + ext(sp + sp.mirror([1, 0]), ZM - PK, ZM + 1)
+        body -= ext((pk ^ disc(float(np.hypot(ROOT_R, LINK_W / 2)) + RUN, *P)).mirror([1, 0]), ZM - HALF - BOSS, ZM + 1)   # right cheek: the boss of the link that lies turned over
         lip = along_y([(XW - 0.01, -(ZM - LIP_OUT)), (XW + LIP_OUT, -ZM), (XW - 0.01, -ZM)], Y_SP0, Y_SP0 + LIP_LEN)     # 45 degrees under: prints without support
         body += lip + mirror(lip)
         for s in (-1, 1):
-            body += cyl(SLEEVE_D / 2, s * PIVOT_X, PIVOT_Y, ZM - HALF - 0.01, ZM)
+            body += cyl(SLEEVE_D / 2, s * PIVOT_X, PIVOT_Y, ZM - HALF - (BOSS if s > 0 else 0.0) - 0.01, ZM)
         for x, y in ((PIVOT_X, PIVOT_Y), CLAMP):                  # left: sunk head; right: nut in a side-entry slot
             body -= cyl(M3_CLEAR / 2, -x, y, CBORE, ZM + 1) + cbore_up(-x, y, CBORE) + cyl(M3_CLEAR / 2, x, y, NUT_IN, ZM + 1)
         body -= box(PIVOT_X - NUT_AF / 2, PIVOT_X + NUT_AF / 2, PIVOT_Y - NUT_C, BAND + 1, NUT_IN, NUT_IN + NUT_T)       # from the top face
@@ -400,6 +423,13 @@ def cassette(case_t=None, sole_proud=0.3):
     R_UNDER = next(r for r in np.arange(R_UNDER_MAX, 0.9, -0.05) if not _thin(r, 1.0)); R_TOP = next(r for r in np.arange(R_TOP_MAX, 0.9, -0.05) if not _thin(R_UNDER, r))
     R_UNDER, R_TOP = round(float(R_UNDER), 2), round(float(R_TOP), 2)
     SEC = grip_section(R_UNDER, R_TOP)
+    RIB_X = PIN_STOW + CUP_D / 2 - 2 * RUN                        # the rib's foot when stowed is RUN beyond this; it swings 0.34 nearer as the bar starts to rise
+    def boss_room(extra=0.0):
+        """What the boss of the right-hand link sweeps in the BAR's frame (the bar rises as the link turns), with the running clearance: cut from the grip
+        half below the middle plane at its +x end, and from the skin."""
+        b = boss_2d().offset(RUN + extra, JoinType.Round, 2.0, 24)
+        sw = union2([b.rotate(a).translate([P[0], P[1] - ARM_R * np.sin(np.radians(a))]) for a in np.arange(0, SWING + 0.1, 1.25)]).mirror([1, 0])
+        return ext(sw, -HALF - BOSS - extra, 0)
     def build_grip():
         """Half for z below the middle plane, in the cassette's frame with the bar stowed. Outside face on the bed."""
         h = BAR_T / 2
@@ -410,7 +440,10 @@ def cassette(case_t=None, sole_proud=0.3):
         stadium = union2([rect(PIN_STOW, PIN_OUT, PIVOT_Y - GROOVE_W / 2, PIVOT_Y + GROOVE_W / 2), disc(GROOVE_W / 2, PIN_STOW, PIVOT_Y), disc(GROOVE_W / 2, PIN_OUT, PIVOT_Y)])
         cuts = [ext(stadium + stadium.mirror([1, 0]), -HALF - GROOVE_D, 0)]
         for s in (1, -1):
-            cuts.append(box(min(s * SOLID_X, s * 100), max(s * SOLID_X, s * 100), 0, PIVOT_Y + LINK_W / 2 + RUN, -HALF, 1))   # the channel
+            cuts.append(box(min(s * SOLID_X, s * 100), max(s * SOLID_X, s * 100), 0, PIVOT_Y + LINK_W / 2 + RUN, -HALF, 1)    # the channel,
+                        - along_y([(s * (SOLID_X - 0.01), HALF + 0.01), (s * (SOLID_X + ROOT_C), HALF + 0.01), (s * (SOLID_X - 0.01), HALF - ROOT_C)], -1, 30))   # less a chamfer in its blind corner
+        cuts.append(boss_room())
+        cuts.append(box(RIB_X, 100, 0, PIVOT_Y + LINK_W / 2 + RUN, -HALF - RIB, 0))               # this flange cut back for the rib of the right-hand link
         for x in GRIP_SCREWS:                                     # +x: sunk head; -x: nut in a slot entered from the underside, under the skin
             cuts += [cyl(M3_CLEAR / 2, x, GRIP_Y, -h + 6.2, 1), cbore_up(x, GRIP_Y, 6.2).translate([0, 0, -h]), cyl(M3_CLEAR / 2, -x, GRIP_Y, -h + 3.0, 1),
                      box(-x - NUT_AF / 2, -x + NUT_AF / 2, BAR_Y0 - 1, GRIP_Y + NUT_C, -h + 3.0, -h + 3.0 + NUT_T)]
@@ -428,7 +461,8 @@ def cassette(case_t=None, sole_proud=0.3):
         lip = prism_x([(LIP_Y - 1.2, -h - 0.3), (LIP_Y + 1.2, -h - 0.3), (LIP_Y + 1.2, -h), (LIP_Y, -h + 1.2), (LIP_Y - 1.2, -h)], -x1, x1)
         body += lip + lip.mirror([0, 0, 1])
         slot = box(SOLID_X, 100, SILL - 1, BAR_Y0 + 0.1, -HALF - RUN, HALF + RUN)
-        return body - slot - mirror(slot)
+        rib = box(RIB_X, 100, SILL - 1, BAR_Y0 + 0.1, -HALF - RIB - RUN, 0) + boss_room(RUN)
+        return body - slot - mirror(slot) - rib - rib.rotate([0, 180, 0])
     skin = build_skin()
     GRIP_OUT = {"across_at_the_ends": round(BAR_T + 2 * SKIN, 1), "across_at_mid_length": round(BAR_T + 2 * SKIN + 2 * SWELL, 1), "tall": round(BAND - SILL, 1)}
     Q_FINGER = 2.8 * 9.81 / 88.0                                 # N per mm of bar from a 2.8 kg case on four fingers 88 mm wide: the section does not change it
@@ -474,7 +508,7 @@ def cassette(case_t=None, sole_proud=0.3):
         place = lambda m, a: m.translate([0, 0, ZM - LINK_T / 2]).rotate([0, 0, a]).translate([P[0], P[1], 0])
         s, cups = pin_set()
         out["link-l"], out["pin-l"], out["cups-l"] = place(link, left), place(s, left), place(cups, left)
-        out["link-r"], out["pin-r"], out["cups-r"] = mirror(place(link, right)), mirror(place(s, right)), mirror(place(cups, right))
+        out["link-r"], out["pin-r"], out["cups-r"] = turn(place(link, right)), mirror(place(s, right)), mirror(place(cups, right))   # the same link, turned over
         tl, tr = P + ARM_R * u(left), np.array([-P[0], P[1]]) + ARM_R * u(180 - right)
         tilt, mid = np.degrees(np.arctan2(tr[1] - tl[1], tr[0] - tl[0])), (tl + tr) / 2
         move = lambda m: m.translate([0, -PIVOT_Y, -ZM]).rotate([0, 0, tilt]).translate([mid[0], mid[1], ZM])
@@ -500,7 +534,7 @@ def cassette(case_t=None, sole_proud=0.3):
     HOLES = "cross holes have teardrop roofs" if kit.TEARDROP_HOLES else "cross holes are plain circles, the largest the %.1f mm head counterbore" % HEAD_D
     PRINT = {  # name: (solid on the bed, material, bed face, count, note on supports and bridges)
         "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; " + HOLES),
-        "link":          (link, "PETG", "either face; the two are the same print, one turned over", 2, "none"),
+        "link":          (link, "PETG", "its flat face, the boss up; the two are the same print, one turned over", 2, "none"),
         "spring-soft":     (on_bed(leaves["soft"]), "PETG", "flat: the hook's outline on the bed", 2, "none; first layer inset 0.2; the lip groove is a 0.6 mm vee"),
         "spring-standard": (on_bed(leaves["standard"]), "PETG", "flat", 2, "none; first layer inset 0.2"),
         "spring-firm":     (on_bed(leaves["firm"]), "PETG", "flat", 2, "none; first layer inset 0.2"),
@@ -585,7 +619,7 @@ def cassette(case_t=None, sole_proud=0.3):
     TIGHT = {k: detent(w, lift=RIDE + SEAT + STACK_SUM)["bending_strain_at_full_lift_percent"] for k, w in SPRING_W.items()}
     assert WORST >= 0.3, "the detent does not survive its tolerance stack: %.2f mm left" % WORST
     assert all(v["bending_strain_at_full_lift_percent"] <= 1.5 for v in DETENT.values()), DETENT
-    STOP_AREA = (LINK_T - 2 * EDGE) * (TAIL_R - FOOT_R - 0.6)             # the flank's radial depth less the sliver trimmed at its foot
+    STOP_AREA = (LINK_T + BOSS - 2 * EDGE) * (TAIL_R - FOOT_R - 0.6)             # the flank's radial depth less the sliver trimmed at its foot
     STOP_SHOVE = S_IN * STOP_AREA * ((TAIL_R + FOOT_R) / 2) / ARM_R       # sideways force at the pin that the heel stop carries
 
     # --- Loads: fingers -> skin -> grip -> two grooves -> cups -> pins -> links in tension -> pivot screws -> shells -> bolts and keys -> host
@@ -593,11 +627,11 @@ def cassette(case_t=None, sole_proud=0.3):
         t = per_side / np.sin(np.radians(SWING))
         m_bar = 2 * per_side * (2 * PIN_OUT / 4 - HAND / 8)
         out = {"link_tension_N": t,
-               "grip_bending_flanges_only_MPa": (m_bar / (2 * FLANGE * (BAND - BAR_Y0) ** 2 / 6), S_IN),
+               "grip_bending_flanges_only_MPa": (m_bar / ((2 * FLANGE - RIB) * (BAND - BAR_Y0) ** 2 / 6), S_IN),
                "link_net_at_foot_MPa": (t / ((2 * FOOT_R - SLEEVE_D - 2 * RUN) * LINK_T), S_IN),
                "link_net_at_pin_MPa": (t / ((LINK_W - M3_CLEAR) * LINK_T), S_IN),
                "link_bearing_on_pin_MPa": (t / (3.0 * LINK_T), S_IN),
-               "cup_bearing_in_groove_MPa": (t / 2 / (CUP_D * CUP_H * 0.5), S_IN),
+               "cup_bearing_in_groove_MPa": (t / 2 / (CUP_D * (CUP_H - RIB) * 0.5), S_IN),             # the cup beside the rib stands RIB less deep in its groove
                "groove_lip_bending_ACROSS_layers_MPa": (6 * (t / 2) * (GROOVE_D / 2) / (12.0 * LIP ** 2), S_ACROSS),
                "pivot_screw_bending_steel_MPa": (t * (2 * HALF) / 8 / (np.pi * 2.39 ** 3 / 32), S_STEEL),
                "pin_screw_bending_steel_MPa": (t / 2 * (CUP_H / 2 + 0.2) / (np.pi * 2.39 ** 3 / 32), S_STEEL),
@@ -608,6 +642,55 @@ def cassette(case_t=None, sole_proud=0.3):
         res["governing"] = [k for k, v in res.items() if v is gov][0]; res["governing_safety_factor"] = gov["safety_factor"]
         return res
     load = {"snatch_100N_shared": stresses(SNATCH / 2), "snatch_100N_all_on_one_link": stresses(SNATCH), "static_27N_shared": stresses(STATIC / 2)}
+
+    # --- Sideways knock, the bar out: a force ACROSS the case on the top edge of the grip. The grip half it lands on carries it out along its two
+    #     prongs to the faces of the links; each link is a cantilever from its pocket in the cheek, bent flatwise; the cheeks are held shut by the
+    #     pivot screws. Sections are cut from the solids themselves, so holes, chamfers, boss and belly are all in them.
+    def flatwise(m, at):
+        """Section of a solid at x = at, bent by a force along z: (area, second moment about its own centroid, farthest fibre)."""
+        cs = m.transform(np.array([[0, 0, -1.0, 0], [0, 1.0, 0, 0], [1.0, 0, 0, 0]])).slice(float(at))
+        a = sx = sxx = 0.0; lo, hi = 1e9, -1e9
+        for c in cs.to_polygons():
+            c = np.asarray(c); d = np.roll(c, -1, axis=0); k = c[:, 0] * d[:, 1] - d[:, 0] * c[:, 1]
+            a += k.sum() / 2; sx += ((c[:, 0] + d[:, 0]) * k).sum() / 6; sxx += ((c[:, 0] ** 2 + c[:, 0] * d[:, 0] + d[:, 0] ** 2) * k).sum() / 12
+            lo, hi = min(lo, c[:, 0].min()), max(hi, c[:, 0].max())
+        xc = sx / a
+        return float(a), float(sxx - a * xc * xc), float(max(hi - xc, xc - lo))
+    KNOCK = 100.0                                                # ASSUMED: N across the case on the bar, as the snatch is along it
+    KNOCK_SF = 1.8                                               # least margin on the PETG in-plane allowable wanted of link and grip with the knock shared
+    def knock(per_link, m=None):
+        """Stresses for per_link N of sideways force reaching each link (m: another link solid to judge by the same rule)."""
+        roll = per_link * (BAND - PIVOT_Y) * np.sin(np.radians(SWING))       # the force is on the grip's top edge, that far above the pins
+        worst = (0.0, 0.0, 0.0)
+        for r in np.arange(FOOT_R, ARM_R - LINK_W / 2 + 0.01, 0.25):         # from the edge of the foot, which the pocket holds, to the pin's eye
+            a, i, c = flatwise(link if m is None else m, r)
+            worst = max(worst, ((per_link * (ARM_R - r) + roll) * c / i, float(r), 6 * i / c))
+        prong = (0.0, 0.0)
+        for x in np.arange(SOLID_X + 0.05, PIN_OUT, 0.25):                  # one prong of one grip half, from the solid middle to the pin
+            a, i, c = flatwise(grip, x)
+            prong = max(prong, (per_link * (PIN_OUT - x) * c / i, float(x)))
+        lever = FOOT_R + (BAND - PIVOT_Y) / np.sin(np.radians(SWING))        # the foot's back edge to where the link leaves the cheek: the pocket's couple
+        pry = (per_link * (ARM_R - lever + FOOT_R) + roll) / lever           # the force of that couple on each cheek = what the pivot screw must hold shut
+        torque = per_link * (BAND - PIVOT_Y) * np.cos(np.radians(SWING))     # the rest of the roll twists the link's 9 x 6 neck
+        out = {"link_flatwise_bending_MPa": (worst[0], S_IN), "grip_prong_bending_MPa": (prong[0], S_IN),
+               "link_neck_torsion_MPa": (torque / (0.231 * LINK_W * LINK_T ** 2), S_IN / 2),
+               "link_face_on_cheek_pocket_edge_MPa": (pry / (LINK_W * 1.0), S_IN),                     # ASSUMED: it beds on a strip 1 mm wide
+               "pivot_screw_tension_steel_MPa": (pry / 5.03, S_STEEL),
+               "pivot_nut_on_its_slot_floor_MPa": (pry / (0.866 * 5.5 ** 2 - np.pi * M3_CLEAR ** 2 / 4), S_IN),
+               "pivot_head_on_its_counterbore_MPa": (pry / (np.pi * (5.5 ** 2 - M3_CLEAR ** 2) / 4), S_IN)}
+        res = {k: {"stress": round(float(v[0]), 2), "allow": v[1], "safety_factor": round(float(v[1] / v[0]), 1)} for k, v in out.items()}
+        gov = min(res, key=lambda k: res[k]["safety_factor"])
+        res.update(link_worst_at_mm_from_pivot=round(worst[1], 2), link_section_modulus_there_mm3=round(worst[2] / 6, 1), prong_worst_at_x_mm=round(prong[1], 2),
+                   force_prying_the_cheeks_apart_N=round(float(pry)), governing=gov, governing_safety_factor=res[gov]["safety_factor"])
+        return res
+    _w, _old = LINK_W / 2, None
+    _old = union([cham(disc(FOOT_R), 0, LINK_T, 0.4), cham(rect(0, ARM_R, -_w, _w), 0, LINK_T, 0.4), cham(disc(_w, ARM_R), 0, LINK_T, 0.4)]) \
+        - cyl(SLEEVE_D / 2 + RUN, 0, 0, -1, LINK_T + 1) - cyl(M3_CLEAR / 2, ARM_R, 0, -1, LINK_T + 1)          # the plain plate this link replaces
+    knocks = {"knock_%.0fN_shared" % KNOCK: knock(KNOCK / 2), "knock_%.0fN_all_on_one_link" % KNOCK: knock(KNOCK),
+              "the_plain_%gx%g_link_by_the_same_rule" % (LINK_W, LINK_T): {k: knock(f, _old)["link_flatwise_bending_MPa"] for k, f in (("shared", KNOCK / 2), ("all_on_one_link", KNOCK))}}
+    _k = knocks["knock_%.0fN_shared" % KNOCK]
+    assert _k["link_flatwise_bending_MPa"]["safety_factor"] >= KNOCK_SF and _k["grip_prong_bending_MPa"]["safety_factor"] >= KNOCK_SF, "sideways knock: %s" % _k
+    assert _k["link_flatwise_bending_MPa"]["stress"] <= _k["grip_prong_bending_MPa"]["stress"], "the link is again the weakest part in a sideways knock: %s" % _k
 
     # --- Facts ---------------------------------------------------------------------------------------------------
     mins = lambda names: round(sum(minutes[n] * c for n, c in names))
@@ -665,13 +748,26 @@ def cassette(case_t=None, sole_proud=0.3):
                                        "worst_case_tight_bending_strain_percent": TIGHT,
                                        "not_in_the_stack": "the link's 0.6 mm float across its pocket and the layer height of any pocket floor: the spring no longer acts across the thickness"},
                 "options": DETENT, "assumed": {"E_MPa": E_PETG, "friction": MU, "method": "beam bending only, unit-load integrals; not tested"}},
-        fits={"link in pocket and in grip channel": "%.1f in %.1f (%.1f per side)" % (LINK_T, 2 * HALF, RUN), "link foot on sleeve": "%.1f bore on %.1f (%.1f per side)" % (SLEEVE_D + 2 * RUN, SLEEVE_D, RUN),
+        fits={"link in pocket and in grip channel": "%.1f in %.1f (%.1f per side); boss and rib have the same %.1f over them" % (LINK_T, 2 * HALF, RUN, RUN), "link foot on sleeve": "%.1f bore on %.1f (%.1f per side)" % (SLEEVE_D + 2 * RUN, SLEEVE_D, RUN),
               "runner cup in groove": "%.1f in %.1f wide; %.1f in %.1f deep" % (CUP_D, GROOVE_W, CUP_H, GROOVE_D), "pin in link": "M3 in %.1f, clamped by its nut" % M3_CLEAR,
               "nut in cup": "5.5 nut in %.1f hexagon" % NUT_AF, "nut slots": "%.1f across flats, %.1f thick" % (NUT_AF, NUT_T), "screw bores": M3_CLEAR, "head counterbores": HEAD_D,
               "spring in its pocket": "seated on three faces, 0.2 elsewhere round its anchor, 0.3 round the beam's sweep; %.1f tall in %.1f" % (SPRING_H, 2 * PK), "walls_round_spring_pocket_mm": WALLS, "key in groove": "%.1f in %.1f wide (%.1f per side), 2.0 in 2.4 deep" % (KEY_W, KEY_W + 2 * RUN, RUN),
               "grip in notch": "0.9 at each raked end, 0 under (the skin rests on the floor)", "skin on grip": "size for size; a 1.2 mm lip each side in a 45 degree groove",
               "thinnest printed features": "1.2 (spring beam at the nose, cup wall, cup floor, skin)"},
-        loads={"assumed_allowables_MPa": {"PETG_in_plane": S_IN, "PETG_across_layers": S_ACROSS, "M3_steel": S_STEEL}, **load},
+        loads={"assumed_allowables_MPa": {"PETG_in_plane": S_IN, "PETG_across_layers": S_ACROSS, "M3_steel": S_STEEL}, **load,
+               "sideways_knock_bar_out": {"case": "%.0f N across the case on the top edge of the grip, bar out; shared by the two links, or all on one" % KNOCK,
+                                          "path": "grip half -> its prong -> the link's face -> the link bent flatwise -> its foot in the cheek pocket -> pivot screw holding the cheeks shut",
+                                          "method": "beam bending on sections cut from the solids every 0.25 mm; the pocket-edge strip is assumed; not tested",
+                                          "asserted": "with the knock shared, link and prong each keep %.1f on the in-plane allowable, and the link is not the weaker of the two" % KNOCK_SF, **knocks}},
+        link={"section_at_pin_mm": [LINK_W, LINK_T], "boss": "foot, heel and the first %.1f mm of the arm are %.1f thick: %.1f more on one face, run out in a %.1f mm ramp" % (ROOT_R, LINK_T + BOSS, BOSS, RAMP),
+              "rib": "from the boss to %.1f mm short of the pin the same face is %.1f proud (%.1f thick)" % (ARM_R - RIB_END, RIB, LINK_T + RIB),
+              "belly": "the under edge swells %.1f mm at %.1f mm from the pivot (%.1f wide there), from nothing at %.0f and at %.0f mm" % (BELLY, ROOT_R, LINK_W + BELLY, BELLY_IN, BELLY_END),
+              "why_no_thicker_at_the_pin": "the M3x12 pin and the %.1f mm grip: skin, lip groove, 1.2 wall, runner groove and channel use every 0.1 mm across" % GRIP_ACROSS,
+              "boss_limit": "it may reach %.1f mm from the pivot: farther and it would cut the lip under a runner cup" % ROOT_R,
+              "room_for_it": {"cheek": "the pocket of each shell's right-hand cheek is %.1f deeper within %.1f mm of the pivot" % (BOSS, float(np.hypot(ROOT_R, LINK_W / 2)) + RUN),
+                              "grip": "one flange of each half is cut back %.1f from x = %.1f to its end, and %.1f where the boss passes" % (RIB, RIB_X, BOSS),
+                              "skin": "its slot is as much wider on that side"},
+              "handed": "by its heel as before; the boss and rib are on the face that prints upward, and the second link is the same print turned over"},
         hardware={"cassette": {"M3x30 (pivots, cheeks)": 4, "M3x12 (pins)": 2, "M3 nut": 6, "M3 lock washer (pins)": 2},
                   "grip": {"M3x12": 4, "M3 nut": 4}, "mounting": {"M3x8": 8, "M3 nut": 8},
                   "total": {"M3x30": 4, "M3x12": 6, "M3x8": 8, "M3 nut": 18, "M3 lock washer": 2}},
@@ -697,6 +793,12 @@ def cassette(case_t=None, sole_proud=0.3):
             print("spring %-9s %s" % (k, v))
         for k, v in load.items():
             print("load %-28s governing: %s, safety factor %.1f" % (k, v["governing"], v["governing_safety_factor"]))
+        for k, v in knocks.items():
+            if "governing" in v:
+                print("%-28s link %.1f MPa at %.1f mm from the pivot, prong %.1f MPa; governing: %s, safety factor %.1f" % (
+                    k, v["link_flatwise_bending_MPa"]["stress"], v["link_worst_at_mm_from_pivot"], v["grip_prong_bending_MPa"]["stress"], v["governing"], v["governing_safety_factor"]))
+            else:
+                print("%-28s %s" % (k, {a: b["stress"] for a, b in v.items()}))
         json.dump(facts, open(os.path.join(HERE, "facts.json"), "w"), indent=1)
         print("print minutes: first %d, second %d, skin and soles %d" % (mins(FIRST), mins(SECOND), mins((("skin", 1), ("sole", 4)))))
 

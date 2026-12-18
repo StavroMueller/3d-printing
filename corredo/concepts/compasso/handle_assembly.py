@@ -70,7 +70,7 @@ step7 = scene([("land", m) for m in land] + [(k, up(m)) for k, m in closed + mov
 render.sheet(os.path.join(HERE, "tests", "handle-assembly.png"), "Coupon 8: assembling the handle (colours tell parts apart, they are not filament colours)",
              [("1  Pin, twice: cup, M3x12, link tip, cup, lock washer, nut", step1, -70, 12),
               ("2  Shell on its outside face: a hook spring pressed in at each end wall", step2, -70, 50),
-              ("3  Both links over their sleeves, folded in, heels against the spring noses", step3, -80, 50),
+              ("3  Links on their sleeves: flat face down at the left end, boss down at the right", step3, -80, 50),
               ("4  Second shell lowered on: nothing in it to fall out", step4, -75, 22),
               ("5  Four M3x30 into the sunk holes; nuts slide in from top and ends", step5, -60, 24),
               ("6  Done: swing each link out to its stop and back", step6, -65, 22),
