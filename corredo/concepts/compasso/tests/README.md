@@ -1,6 +1,6 @@
 # Compasso test coupons
 
-Ten small prints cut out of the real Compasso parts (round three: handle on its land, skids; then coupon 10 for the handle's redrawn detent) by `../coupons.py`, so a coupon that fits proves that fit in the case. See Results at the foot for what has been printed. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray, and the handle's first print decides whether the handle's land is.
+Eleven small prints cut out of the real Compasso parts (round three: handle on its land, skids; then coupon 10 for the handle's redrawn detent) by `../coupons.py`, so a coupon that fits proves that fit in the case. See Results at the foot for what has been printed. Print them in the order of the table: the spine seam and the rack decide whether the concept is worth a full tray, and the handle's first print decides whether the handle's land is.
 
 ## Parts to print
 
@@ -16,6 +16,7 @@ Ten small prints cut out of the real Compasso parts (round three: handle on its 
 | 9 | skid | `wall-PETG`, `lid-edge-PETG`, `skid-TPU` | PETG, TPU | floor; outside face; skid on its outer face | off | none | about 27 min |
 | 7 | runner | `rail-PETG`, `strip-TPU`, `strip-tight-TPU`, `pad-TPU` | PETG, TPU | rail: the face the channels open on; TPU: foot | off | none | about 10 min |
 | 5 | nest | `tray-stub-PETG`, `ball-trackball-TPU`, `fiio-pocket-TPU` | PETG, TPU | floor | off | none | about 149 min |
+| 11 | knocks | `corner-PETG`, `catch-wall-PETG`, `catch-lid-PETG`, `catch-PETG`, `bumper-TPU` | PETG, TPU | corner on its floor; catch wall on its cut face; lid piece outside face down; catch on its side; bumper foot down | off | 1 x M3x8, 1 nut, 1 lock washer | about 31 min |
 
 Times are volume divided by flow (PETG 6 mm3/s, TPU 1.8 mm3/s) for a 0.6 mm nozzle at 0.3 mm layers. They are not sliced; expect more with travel and heat-up. Hardware in total, coupon 8 apart: one each of M3x6, M3x8 and M3x20, three nuts, a filament offcut. Coupon 8 uses the handle's own hardware, which then goes into the case.
 
@@ -50,6 +51,8 @@ python3 -I concepts/compasso/coupons.py
 
 **10 detent.** The handle's redrawn click on its own: the left end of one shell and the right end of the other, both cut down to the 6.4 mm that holds the link and spring pockets, one real link, and one hook spring of each strength (soft, standard, firm: told apart by how far the bending beam is cut down; firm is full height). Press a spring into end-a: spine against the end wall, lug under the roof, nose toward the pivot; it should snap past the small lip on the end wall and stay in when the piece is turned over. Drop the link on its sleeve, lay end-b on top turned over, and pin the pair with an M3x20 through the pivot and another through the clamp hole. Swing the link by its tip. Pass: a distinct click at each end of the swing with every spring, the link held without rattle at both ends, the heel hard against its stop at out, and no spring falling out of an upturned shell. No click or a rattle: the nose is not reaching the heel, raise `RIDE` or `SEAT` in `maniglia.py`. Link will not pass, or a spring whitens at its root: lower them, or thin `T_ROOT`. Spring will not snap in or falls out: `LIP_OUT`. The link and the chosen spring are the real parts and go into the cassette; this coupon is not on the one-plate print.
 
+**11 knocks.** The two new fits of the durability pass; nothing else in that pass has a fit to prove. (a) The tray's front low corner, cut at 36 mm, with its corner post inside and a keel channel standing up the corner on the diagonal, and one TPU corner bumper (the keel strip of coupon 7, 30 mm long, with a taller foot cut off square at the case's end). Press the bumper in from one end. Pass: it goes home by hand, stands proud of the round corner but not of the two flat faces beside it (lay a rule along the end face), cannot be picked out with a fingernail, and stays in when the corner is knocked on a table edge. The channel's top end closes under a short bridge: look for sag there. Will not go in or falls out: `KEEL` as for coupon 7. (b) The lid catch: a piece of the tray's up edge with the boss, a piece of the back panel's edge with the notch, the lip and the gap, and the catch itself. Drop the nut down the boss's slot, put the catch on with the M3x8 and a lock washer, and nip the screw until the catch turns stiffly. Lay the lid piece on the wall piece. Pass: with the catch upright the lid piece cannot be lifted; a thumb on the tail turns it about 27 degrees and the lid piece lifts past the finger; the catch stays where it is put when the pieces are shaken; the finger does not rub the lip (0.5 mm over it) and its top is not proud of the panel. Finger too tight in the notch: `CATCH["lip"]` down by 0.2. Catch too loose on its screw: a second lock washer. If this is printed in a brittle filament, load the finger by lifting the lid piece hard once and look for a crack at its root.
+
 It imports the built parts from `compasso.py` and slices them with boxes; change a parameter there and the coupons follow.
 
 ## Everything in one go
@@ -76,7 +79,7 @@ re-arrange the plate or split it into objects, or the map no longer matches.
    1.75 mm filament, the M3 hex key.
 
 Then test in this order, each against its paragraph in "What each one proves": 1, 2 (two minutes each, and they tell
-whether the printer's holes run tight before anything else is judged), 3, 4, 6, 9, 7, 5, and 8 last because it is
+whether the printer's holes run tight before anything else is judged), 3, 4, 6, 9, 7, 11, 5, and 8 last because it is
 the long one. Note each as pass, tight or loose, with which feature. Every miss names its parameter above.
 
 ## Results

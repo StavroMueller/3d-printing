@@ -48,7 +48,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 32,
+  "minutes": 33,
   "hardware": "85 mm of 1.75 mm filament",
   "notes": [],
   "faces": {
@@ -70,7 +70,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 72,
+  "minutes": 71,
   "hardware": "none",
   "notes": [],
   "faces": {
@@ -92,7 +92,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 147,
+  "minutes": 144,
   "hardware": "none",
   "notes": [],
   "faces": {
@@ -162,7 +162,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 367,
+  "minutes": 368,
   "hardware": "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
   "notes": [
    "print 2 of shell",
@@ -230,6 +230,32 @@
    "spring-soft": "flat: the hook's outline on the bed",
    "spring-standard": "flat",
    "spring-firm": "flat"
+  }
+ },
+ {
+  "n": 11,
+  "name": "knocks",
+  "files": [
+   "compasso-test-11-knocks-corner-PETG.stl",
+   "compasso-test-11-knocks-bumper-TPU.stl",
+   "compasso-test-11-knocks-catch-wall-PETG.stl",
+   "compasso-test-11-knocks-catch-lid-PETG.stl",
+   "compasso-test-11-knocks-catch-PETG.stl",
+   "compasso-test-11-knocks-plate-PETG.stl"
+  ],
+  "materials": [
+   "PETG",
+   "TPU"
+  ],
+  "minutes": 32,
+  "hardware": "1 x M3x8, 1 nut, 1 lock washer",
+  "notes": [],
+  "faces": {
+   "corner": "floor",
+   "bumper": "foot",
+   "catch-wall": "cut face at z = 12",
+   "catch-lid": "outside face",
+   "catch": "side (profile on the bed)"
   }
  }
 ]

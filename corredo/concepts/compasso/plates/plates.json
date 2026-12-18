@@ -14,13 +14,14 @@
    206.2
   ],
   "tallest_mm": 21.2,
-  "estimated_grams": 147
+  "estimated_grams": 150
  },
  {
   "file": "compasso-plate-PETG-2.stl",
   "material": "PETG",
-  "pieces": 11,
+  "pieces": 12,
   "parts": {
+   "catch": 1,
    "handle-grip": 2,
    "handle-link": 2,
    "handle-spring-firm": 2,
@@ -33,7 +34,7 @@
    206.8
   ],
   "tallest_mm": 42.4,
-  "estimated_grams": 191
+  "estimated_grams": 193
  },
  {
   "file": "compasso-plate-PETG-3.stl",
@@ -76,7 +77,7 @@
    209.3
   ],
   "tallest_mm": 42.4,
-  "estimated_grams": 213
+  "estimated_grams": 219
  },
  {
   "file": "compasso-plate-PETG-6.stl",
@@ -91,7 +92,7 @@
    209.3
   ],
   "tallest_mm": 42.4,
-  "estimated_grams": 158
+  "estimated_grams": 164
  },
  {
   "file": "compasso-plate-TPU-1.stl",
@@ -116,13 +117,15 @@
    209.0
   ],
   "tallest_mm": 41.3,
-  "estimated_grams": 51
+  "estimated_grams": 50
  },
  {
   "file": "compasso-plate-TPU-2.stl",
   "material": "TPU",
-  "pieces": 15,
+  "pieces": 19,
   "parts": {
+   "bumper-a": 2,
+   "bumper-b": 2,
    "clip": 1,
    "handle-sole": 4,
    "nest-b": 1,
@@ -131,11 +134,11 @@
    "shoe": 2
   },
   "footprint_mm": [
-   204.4,
+   206.4,
    146.8
   ],
   "tallest_mm": 41.3,
-  "estimated_grams": 22
+  "estimated_grams": 26
  },
  {
   "file": "compasso-plate-TPU-3.stl",
@@ -160,10 +163,10 @@
    "nest-d": 1
   },
   "footprint_mm": [
-   193.6,
-   169.2
+   192.3,
+   167.0
   ],
   "tallest_mm": 33.9,
-  "estimated_grams": 33
+  "estimated_grams": 31
  }
 ]

@@ -16,7 +16,9 @@ RATE = {"PETG": 6.0, "TPU": C.TPU_SPEED}            # mm3/s caps; times are volu
 part = lambda name: ITEMS[name]["m"]
 
 def bed(m, how=None):
-    m = {"flip": lambda: m.rotate([180, 0, 0]), "side": lambda: m.rotate([90, 0, 0]), None: lambda: m}[how]()
+    if how == "bumper":
+        return bed(ITEMS["bumper-1"]["flat"])
+    m = {"flip": lambda: m.rotate([180, 0, 0]), "side": lambda: m.rotate([90, 0, 0]), "x-up": lambda: m.rotate([0, -90, 0]), None: lambda: m}[how]()
     lo = m.bounding_box()[:3]
     return m.translate([-lo[0], -lo[1], -lo[2]])
 
@@ -89,6 +91,12 @@ _end = lambda s: (hp("shell") ^ box(-M.CAS_X - 1, -72.0, -1, M.BAND + 1, M.ZM - 
 coupon(10, "detent", [("end-a", "PETG", _end(-1), None, "cut face"), ("end-b", "PETG", _end(+1), None, "cut face"), ("link", "PETG", hp("link"), None, M.PRINT["link"][2])]
        + [("spring-" + k, "PETG", hp("spring-" + k), None, M.PRINT["spring-" + k][2]) for k in ("soft", "standard", "firm")],
        "2 x M3x20, 2 nuts (pivot and clamp; nothing is sunk on this coupon)")
+# 11 knocks: the two new fits of the durability pass. The front low corner of the tray, cut at z = 36, with its bumper; and the lid catch on its
+#    boss (the tray's up edge cut at z = 12) with the piece of back panel that carries the notch, the lip and the gap
+_c = C.CATCH; _cb = box(_c["x"] - 14, _c["x"] + 16, C.WIDTH - 12, C.WIDTH + 14, 12, H + 1)
+coupon(11, "knocks", [("corner", "PETG", part("tray-fl") ^ box(-1, 16, -1, 16, -1, 36), None, "floor"), ("bumper", "TPU", ITEMS["bumper-1"]["m"], "bumper", "foot"),
+                      ("catch-wall", "PETG", part("tray-rr") ^ _cb, None, "cut face at z = 12"), ("catch-lid", "PETG", part("lid-back-r") ^ box(_c["x"] - 14, _c["x"] + 16, C.WIDTH - 20, C.WIDTH + 1, 0, H + 1), "flip", "outside face"),
+                      ("catch", "PETG", part("catch"), "x-up", "side (profile on the bed)")], "1 x M3x8, 1 nut, 1 lock washer", [m for kind, m, g, l, what in HARDWARE if what == "lid catch pivot"])
 
 # --- check, export, time ------------------------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True)
@@ -151,7 +159,7 @@ for c in COUPONS:
         fn = "compasso-test-%d-%s-%s-%s.stl" % (c["n"], c["name"], label, mat)
         kit.to_mesh(m).export(os.path.join(OUT, fn)); files.append(fn)
         secs += count * m.volume() / RATE[mat]; mats.add(mat)
-        everything[mat] += [((c["n"], letter, label), m)] * (count if c["name"] != "detent" else 0)      # coupon 10 repeats coupon 8's parts: it stays off the one-plate print
+        everything[mat] += [((c["n"], letter, label), m)] * (count if c["name"] not in ("detent", "knocks") else 0)      # coupon 10 repeats coupon 8's parts: it stays off the one-plate print
         if mat == "PETG" and c["name"] != "handle":
             plate.append(m.translate([px, 0, 0])); px += m.bounding_box()[3] + 8.0
         if count > 1:
@@ -173,7 +181,7 @@ plate_map(os.path.join(OUT, "plate-map.png"), everything)
 # --- sheet: every coupon as it goes together -------------------------------------------------------------
 if "--no-render" not in sys.argv:
     LOOK = {"PETG": (render.PETG, 0.25), "TPU": (render.TPU, 0.12), "steel": (np.array([0.62, 0.63, 0.66]), 0.6)}
-    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-110, 25), 10: (-80, 60)}
+    VIEW = {1: (-60, 32), 2: (-150, 32), 3: (-150, 30), 4: (-60, 30), 5: (-60, 45), 6: (-140, 35), 7: (-60, 30), 8: (75, 30), 9: (-110, 25), 10: (-80, 60), 11: (-120, 30)}
     panels = []
     for c in COUPONS:
         groups, shift = {"PETG": [], "TPU": [], "steel": list(c["steel"])}, 0.0
@@ -189,6 +197,8 @@ if "--no-render" not in sys.argv:
                 q = solid.bounding_box(); solid = solid.translate([shift - q[0], -q[1], -q[2]]); shift += q[3] - q[0] + 10
             if label == "fiio-pocket":                                           # its own piece, beside the stub
                 q = solid.bounding_box(); solid = solid.translate([285 - q[0], YS - q[1], 0])
+            if c["name"] == "knocks" and label in ("corner", "bumper"):          # the corner stands beside the catch for the picture
+                solid = solid.translate([282.0, 228.0, 12.0])
             if c["name"] == "runner":                                            # shown underside up, the runner lifted out of its channel
                 solid = solid.rotate([180, 0, 0]).translate([0, 0, 14 if mat == "TPU" else 0])
             groups[mat].append(solid)
