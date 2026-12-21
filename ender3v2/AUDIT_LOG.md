@@ -158,3 +158,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - print.toml in corredo and trackball now has proof and final sections. make slice takes FOR=proof or final. Corredo proof 0.3 layers, 2 perimeters, 10 percent infill. Corredo final 0.2 layers, 4 perimeters, 25 percent infill, 7 top and 6 bottom layers
 - *Why:* Owner: every print gets a proof tuned for fit testing and speed, then a final tuned for quality
 - **Result:** 22 Corredo files sliced. Rigid proof 56 h, final 91 h. TPU 12 h either way. Not printed yet
+
+## 2026-12-21 — Silk PLA: longer retraction
+- Filament override retract 5.5 mm at 45 mm/s (printer preset is 4 mm at 60). Temperature left at 230 until the wall-bond check is in. Bundle rebuilt
+- *Why:* Owner photo of coupon 11 in silk at 230 C: heavy stringing between parts on every layer
+- **Result:** Not printed yet
