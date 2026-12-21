@@ -163,3 +163,9 @@ Format: **date** — change — *why* — **result** — lesson.
 - Filament override retract 5.5 mm at 45 mm/s (printer preset is 4 mm at 60). Temperature left at 230 until the wall-bond check is in. Bundle rebuilt
 - *Why:* Owner photo of coupon 11 in silk at 230 C: heavy stringing between parts on every layer
 - **Result:** Not printed yet
+
+## 2026-12-21 — Silk walls still peel at 230 C: back to E-steps
+- None to presets. Diagnosis: this log (11-17, 11-27) has E-steps about 17 percent low at 93 for the geared extruder, fix never confirmed. Start G-code sends M221 S100, so a 120 percent flow set on the screen is reset at every print start
+- *Why:* Owner: fingernail goes between the outer walls of coupon 11 and splits them, after the hot and slow bonding pass
+- **Result:** Asked owner to read Steps/mm for E on the screen and, if 93, set 112 and store
+- Lesson: Read the printer README open items before tuning a filament recipe
