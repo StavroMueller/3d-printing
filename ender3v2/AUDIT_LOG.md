@@ -143,3 +143,8 @@ Format: **date** — change — *why* — **result** — lesson.
 ## 2026-12-21 — Plates clear of the glass clips
 - *Why:* TODO
 - **Result:** TODO (fill in after the next print)
+
+## 2026-12-21 — Plates clear of the glass clips, slice check uses the bed shape
+- plates.py packs into 210 x 190. slice.py checks extrusion against bed_shape and an 8 mm clip strip, drops the skirt when a plate fills the bed, centres on the bed, prints the slicer's warnings
+- *Why:* Owner: glass clips reach 10 mm onto the glass at front and back (photo)
+- **Result:** 11 plates (7 rigid, 4 TPU) sliced in the container, all inside X 5..215 and Y 12..208. Not printed yet
