@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""slice: turn an STL into G-code with the repo's presets, no PrusaSlicer window.
+
+    python3 -I tools/slice.py --mat silk part.stl [more.stl ...]
+
+One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>.gcode.
+The printer, print and filament presets in ender3v2/presets are merged into one
+config and handed to the PrusaSlicer command line. After each slice the G-code is
+read back and its time, filament, temperatures and peak flow are printed, because
+nobody looks at a preview here.
+
+The STL is sliced where it sits: plates are centred on the bed, nothing is re-arranged.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+PRESETS = REPO / "ender3v2" / "presets"
+OUT = REPO / "sliced"
+
+PRINTER = "Creality Ender-3 V2 (0.6 mm nozzle) - Modified Gcode"
+MATERIALS = {  # name -> (print preset, filament preset)
+    "silk": ("0.30mm Silk PLA 0.6 nozzle @Ender3V2", "Overture Silk PLA Gold 0.6"),
+    "petg": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Inland PETG+ Transparent Purple 0.6 V2"),
+    "tpu": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Overture TPU 95A Black 0.6"),
+}
+# Keys that describe a preset rather than a print; all three presets carry them.
+META = re.compile(r"^(inherits|compatible_\w+|\w*_settings_id|\w*_vendor|printer_model|printer_variant|default_\w+_profile)$")
+FILAMENT_AREA = math.pi * (1.75 / 2) ** 2  # mm2
+
+
+def read_preset(kind: str, name: str) -> dict[str, str]:
+    path = PRESETS / kind / f"{name}.ini"
+    keys = {}
+    for line in path.read_text().splitlines():
+        if line.startswith("#") or " = " not in line and not line.endswith(" ="):
+            continue
+        key, _, value = line.partition(" =")
+        keys[key.strip()] = value.strip()
+    return keys
+
+
+def merged_config(material: str) -> dict[str, str]:
+    """Printer, then print, then filament; a later preset wins a shared key."""
+    print_name, filament_name = MATERIALS[material]
+    config = {}
+    for kind, name in (("printer", PRINTER), ("print", print_name), ("filament", filament_name)):
+        config.update({k: v for k, v in read_preset(kind, name).items() if not META.match(k)})
+    return config
+
+
+def run_slicer(config: dict[str, str], stl: Path, gcode: Path) -> str:
+    with tempfile.NamedTemporaryFile("w", suffix=".ini", delete=False) as f:
+        f.write("".join(f"{k} = {v}\n" for k, v in sorted(config.items())))
+    done = subprocess.run(
+        ["prusa-slicer", "--export-gcode", "--center", "110,110", "--load", f.name, "--output", str(gcode), str(stl)],
+        capture_output=True, text=True)
+    Path(f.name).unlink()
+    if done.returncode or not gcode.exists():
+        sys.exit(f"slicing {stl.name} failed:\n{done.stdout}{done.stderr}")
+    return done.stdout + done.stderr
+
+
+def report(gcode: Path) -> dict:
+    """Read the G-code back: what the printer will really be told to do."""
+    x = y = None
+    feed = 0.0
+    peak_flow, e_total = 0.0, 0.0
+    lo, hi = [math.inf, math.inf], [-math.inf, -math.inf]
+    nozzle, bed, facts = set(), set(), {}
+    word = re.compile(r"([XYEFS])(-?\d*\.?\d+)")
+    printing = False  # the start G-code's purge line is not part of the print
+    for raw in gcode.read_text().splitlines():
+        if raw.startswith(";"):
+            printing = printing or raw.startswith(";LAYER_CHANGE")
+            m = re.match(r"; (estimated printing time \(normal mode\)|filament used \[g\]|filament used \[mm\]) = (.+)", raw)
+            if m:
+                facts[m.group(1)] = m.group(2)
+            continue
+        line = raw.split(";")[0]
+        w = {k: float(v) for k, v in word.findall(line)}
+        if line.startswith(("M104", "M109")) and w.get("S"):
+            nozzle.add(int(w["S"]))
+        elif line.startswith(("M140", "M190")) and w.get("S"):
+            bed.add(int(w["S"]))
+        elif line.startswith("G1"):
+            feed = w.get("F", feed)
+            nx, ny, e = w.get("X", x), w.get("Y", y), w.get("E", 0.0)
+            if printing and e > 0 and x is not None and (nx, ny) != (x, y):
+                dist = math.hypot(nx - x, ny - y)
+                peak_flow = max(peak_flow, e * FILAMENT_AREA / dist * feed / 60)
+                e_total += e
+                for i, v in enumerate((nx, ny)):
+                    lo[i], hi[i] = min(lo[i], v), max(hi[i], v)
+            x, y = nx, ny
+    return dict(time=facts.get("estimated printing time (normal mode)", "?"),
+                grams=facts.get("filament used [g]", "?"), nozzle=sorted(nozzle), bed=sorted(bed),
+                peak_flow=peak_flow, x=(lo[0], hi[0]), y=(lo[1], hi[1]))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--mat", required=True, choices=sorted(MATERIALS))
+    ap.add_argument("stl", nargs="+", type=Path)
+    args = ap.parse_args()
+    if not shutil.which("prusa-slicer"):
+        sys.exit("prusa-slicer is not installed (apt-get install prusa-slicer)")
+
+    config = merged_config(args.mat)
+    cap = float(config["filament_max_volumetric_speed"])
+    OUT.mkdir(exist_ok=True)
+    bad = 0
+    for stl in args.stl:
+        gcode = OUT / f"{stl.stem}-{args.mat}.gcode"
+        notes = run_slicer(config, stl, gcode)
+        for line in notes.splitlines():
+            if "warn" in line.lower() or "unknown" in line.lower():
+                print(f"  slicer: {line.strip()}")
+        r = report(gcode)
+        print(f"{gcode.relative_to(REPO)}\n  time {r['time']}, {r['grams']} g, nozzle {r['nozzle']} C, bed {r['bed']} C\n"
+              f"  peak flow {r['peak_flow']:.1f} mm3/s (cap {cap:g}), "
+              f"X {r['x'][0]:.0f}..{r['x'][1]:.0f}, Y {r['y'][0]:.0f}..{r['y'][1]:.0f}")
+        problems = []
+        if r["peak_flow"] > cap * 1.05:
+            problems.append("flow over the filament's cap")
+        if r["x"][0] < 0 or r["y"][0] < 0 or r["x"][1] > 220 or r["y"][1] > 220:
+            problems.append("extrusion off the bed")
+        if int(config["temperature"]) not in r["nozzle"]:
+            problems.append("preset nozzle temperature never set")
+        for p in problems:
+            print(f"  PROBLEM: {p}")
+        bad += bool(problems)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

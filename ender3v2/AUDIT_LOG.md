@@ -134,3 +134,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - Filament 230/230 C (was 220/215), fan 50-70 off first 2 layers (was 100), cap 4 mm3/s (was 6), multiplier 1.03; print walls 25/20 mm/s (was 40/25), inner wall width 0.7, infill 35, solid 30; bundle rebuilt
 - *Why:* Owner: silk PLA test piece, walls did not bond, same symptom as PETG on 12-08
 - **Result:** Not printed yet. Two filaments with one symptom points at the machine: 100 mm extrusion test and Bowden reseat requested
+
+## 2026-12-21 — make slice: headless slicing from repo presets
+- tools/slice.py merges printer+print+filament presets, runs the prusa-slicer CLI, reads the G-code back (time, grams, temps, peak flow, bed bounds); output in sliced/ (git-ignored)
+- *Why:* Owner wants G-code made in the cloud session, no PrusaSlicer step
+- **Result:** Slices silk and TPU coupons here. Container has PrusaSlicer 2.7.2, owner's app is 2.9.6; no G-code from it printed yet
