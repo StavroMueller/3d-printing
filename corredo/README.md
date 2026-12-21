@@ -110,3 +110,5 @@ Python 3 with `numpy`, `scipy`, `trimesh`, `manifold3d` and `matplotlib`.
 ```bash
 python3 -I concepts/<name>/<name>.py
 ```
+
+Print settings for every Corredo part are in `print.toml`; `make slice` (repo root) applies them.

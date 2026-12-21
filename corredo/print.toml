@@ -1,0 +1,12 @@
+# How Corredo parts are sliced. `make slice` lays these over the printer's presets in ender3v2/presets.
+# Keys are PrusaSlicer setting names. [rigid] covers silk PLA and PETG, [tpu] covers TPU.
+# A quoted file pattern under a section narrows settings to matching STLs, e.g. [rigid."*spring*"].
+
+[rigid]
+layer_height = 0.3         # every printed fit (seams, hinge, dovetail, handle) was passed at 0.3; skins are multiples of it
+perimeters = 4             # corner posts, seam flanges and all handle parts under 6 mm come out as solid wall loops
+fill_density = "25%"       # only the thick ramps and lands have infill at all; a little more carries knocks into the walls
+bottom_solid_layers = 4    # the 1.2 mm floor is four layers: all of it solid
+
+[tpu]
+# No changes. The Overture TPU preset was written for these nests, runners and keel strips.

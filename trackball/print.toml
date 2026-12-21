@@ -1,0 +1,12 @@
+# How Trifoglio parts are sliced. `make slice` lays these over the printer's presets in ender3v2/presets.
+# Keys are PrusaSlicer setting names. [rigid] covers silk PLA and PETG, [tpu] covers TPU.
+# A quoted file pattern under a section narrows settings to matching STLs.
+
+[rigid]
+layer_height = 0.2         # the hand rests on these curves, and the bearing and lens seats want the finer steps
+
+[tpu]
+layer_height = 0.2
+
+[tpu."*palm-rest*"]
+fill_density = "15%"       # soft under the palm

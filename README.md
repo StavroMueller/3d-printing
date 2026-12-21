@@ -8,7 +8,8 @@ itself lives in `ender3v2/`.
 |---|---|
 | `ender3v2/` | Printer facts, start/end G-code, PrusaSlicer presets (mirrored from the app), audit log of every change |
 | `trackball/` | Trifoglio trackball for the Ploopy Nano 2 |
-| `tools/` | `printlab.py`, the state-management tool behind the Makefile |
+| `corredo/` | Corredo carry case and laptop stand |
+| `tools/` | `printlab.py`, the state-management tool behind the Makefile; `slice.py`, G-code without the PrusaSlicer window |
 
 ## Daily workflow
 
@@ -43,5 +44,8 @@ the audit-log date where that mistake was made.
 2. Every preset or firmware change gets an audit entry **before** the commit, with the result filled in after the next print.
 3. Printer-side values (E-steps, Z offset, mesh) are recorded with `make snapshot` when the printer is on USB, otherwise by hand in the audit log.
 4. New projects: one folder, a README with parts to print, material, orientation, supports, and a status section. Copy the trackball README's shape.
+5. Print settings live in two layers. `ender3v2/presets` says how this printer prints a filament. A project's
+   `print.toml` says how that object should be printed (layer height, walls, infill) and holds only what differs.
+   `make slice MAT=silk|petg|tpu STL='...'` lays one over the other and writes G-code to `sliced/`.
 
 Requires Python 3 (`.tool-versions` pins 3.14.7 for asdf) and pyserial only for `make snapshot`.

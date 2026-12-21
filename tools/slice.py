@@ -4,8 +4,9 @@
     python3 -I tools/slice.py --mat silk part.stl [more.stl ...]
 
 One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>.gcode.
-The printer, print and filament presets in ender3v2/presets are merged into one
-config and handed to the PrusaSlicer command line. After each slice the G-code is
+Settings come in two layers: the printer, print and filament presets in ender3v2/presets
+(how this printer prints this filament), then the project's own print.toml, found in the
+STL's folder or the nearest one above it (how this object should be printed). After each slice the G-code is
 read back and its time, filament, temperatures and peak flow are printed, because
 nobody looks at a preview here.
 
@@ -20,6 +21,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
+from fnmatch import fnmatch
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -32,6 +35,7 @@ MATERIALS = {  # name -> (print preset, filament preset)
     "petg": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Inland PETG+ Transparent Purple 0.6 V2"),
     "tpu": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Overture TPU 95A Black 0.6"),
 }
+RIGID = {"silk", "petg"}  # a project's [rigid] section covers these; [tpu] covers the rest
 # Keys that describe a preset rather than a print; all three presets carry them.
 META = re.compile(r"^(inherits|compatible_\w+|\w*_settings_id|\w*_vendor|printer_model|printer_variant|default_\w+_profile)$")
 CLIP_STRIP = 8.0  # mm at the bed's front and back that the glass clips may reach (clips: 10 mm onto a 235 mm glass)
@@ -56,6 +60,19 @@ def merged_config(material: str) -> dict[str, str]:
     for kind, name in (("printer", PRINTER), ("print", print_name), ("filament", filament_name)):
         config.update({k: v for k, v in read_preset(kind, name).items() if not META.match(k)})
     return config
+
+
+def project_settings(stl: Path, material: str) -> tuple[dict[str, str], Path | None]:
+    """The project's print.toml settings for this STL: its material section, then any matching file pattern."""
+    found = next((d / "print.toml" for d in stl.resolve().parents if (d / "print.toml").exists()), None)
+    if found is None:
+        return {}, None
+    section = tomllib.loads(found.read_text()).get("rigid" if material in RIGID else "tpu", {})
+    settings = {k: v for k, v in section.items() if not isinstance(v, dict)}
+    for pattern, narrowed in section.items():
+        if isinstance(narrowed, dict) and fnmatch(stl.name, pattern):
+            settings.update(narrowed)
+    return {k: str(v) for k, v in settings.items()}, found
 
 
 def run_slicer(config: dict[str, str], stl: Path, gcode: Path) -> str:
@@ -136,13 +153,18 @@ def main() -> int:
     if not shutil.which("prusa-slicer"):
         sys.exit("prusa-slicer is not installed (apt-get install prusa-slicer)")
 
-    config = merged_config(args.mat)
-    cap = float(config["filament_max_volumetric_speed"])
+    preset = merged_config(args.mat)
+    cap = float(preset["filament_max_volumetric_speed"])
     OUT.mkdir(exist_ok=True)
     bad = 0
-    bed_x, bed_y = bed_limits(config)
+    bed_x, bed_y = bed_limits(preset)
     for stl in args.stl:
         gcode = OUT / f"{stl.stem}-{args.mat}.gcode"
+        project, source = project_settings(stl, args.mat)
+        unknown = sorted(set(project) - set(preset))
+        if unknown:
+            sys.exit(f"{source}: not PrusaSlicer settings in the presets: {', '.join(unknown)}")
+        config = {**preset, **project}
         r, notes = slice_and_read(config, stl, gcode)
         if off_bed(r, bed_x, bed_y):  # a plate that fills the bed leaves no room for the skirt; the purge line still primes
             r, notes = slice_and_read({**config, "skirts": "0"}, stl, gcode)
@@ -150,6 +172,10 @@ def main() -> int:
         print(f"{gcode.relative_to(REPO)}\n  time {r['time']}, {r['grams']} g, nozzle {r['nozzle']} C, bed {r['bed']} C\n"
               f"  peak flow {r['peak_flow']:.1f} mm3/s (cap {cap:g}), "
               f"X {r['x'][0]:.0f}..{r['x'][1]:.0f}, Y {r['y'][0]:.0f}..{r['y'][1]:.0f}")
+        if project:
+            print(f"  {source.relative_to(REPO)}: " + ", ".join(f"{k} {v}" for k, v in project.items()))
+        else:
+            print("  no print.toml for this project: printer presets only")
         for note in notes:
             print(f"  note: {note}")
         problems = []

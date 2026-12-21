@@ -148,3 +148,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - plates.py packs into 210 x 190. slice.py checks extrusion against bed_shape and an 8 mm clip strip, drops the skirt when a plate fills the bed, centres on the bed, prints the slicer's warnings
 - *Why:* Owner: glass clips reach 10 mm onto the glass at front and back (photo)
 - **Result:** 11 plates (7 rigid, 4 TPU) sliced in the container, all inside X 5..215 and Y 12..208. Not printed yet
+
+## 2026-12-21 — Per-project print settings
+- corredo/print.toml and trackball/print.toml hold what differs from the printer presets. slice.py finds the nearest print.toml above the STL and lays it over the presets. Corredo rigid: 4 perimeters, 25% infill, 4 bottom layers. Trackball: 0.2 mm layers, palm rest 15% infill
+- *Why:* Owner: each project folder should hold print configs optimised for that print
+- **Result:** All 11 Corredo plates re-sliced with them. Not printed yet
