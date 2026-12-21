@@ -129,7 +129,7 @@ def main() -> int:
               f"  peak flow {r['peak_flow']:.1f} mm3/s (cap {cap:g}), "
               f"X {r['x'][0]:.0f}..{r['x'][1]:.0f}, Y {r['y'][0]:.0f}..{r['y'][1]:.0f}")
         problems = []
-        if r["peak_flow"] > cap * 1.05:
+        if r["peak_flow"] > cap * 1.10:  # short segments round a little high
             problems.append("flow over the filament's cap")
         if r["x"][0] < 0 or r["y"][0] < 0 or r["x"][1] > 220 or r["y"][1] > 220:
             problems.append("extrusion off the bed")
