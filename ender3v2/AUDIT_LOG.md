@@ -169,3 +169,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - *Why:* Owner: fingernail goes between the outer walls of coupon 11 and splits them, after the hot and slow bonding pass
 - **Result:** Asked owner to read Steps/mm for E on the screen and, if 93, set 112 and store
 - Lesson: Read the printer README open items before tuning a filament recipe
+
+## 2026-12-21 — E-steps 93 to 112
+- Owner read E steps as 93 on the screen and set 112. Printer README updated
+- *Why:* Silk and PETG walls not bonding; printer was feeding about 17 percent lean
+- **Result:** TODO: reprint coupon 11 in silk and run the fingernail test

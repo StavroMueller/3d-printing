@@ -26,7 +26,7 @@ Do **not** use Import Config on a partial `.ini`: it creates a phantom printer p
 | Nozzle | 0.6 mm (also have 0.4) |
 | Bed | Creality carborundum textured glass; smooth glass on the reverse. No enclosure. |
 | Mesh | UBL slot 0, 9x9, stored in EEPROM. Fade OFF. |
-| E-steps | Was 93 (stock). Geared extruder needs ~112; prints needed 120% flow at 93. |
+| E-steps | 112, set by the owner on the screen 2026-12-21 (was the stock 93, about 17% lean for the geared extruder). An estimate, not yet measured with a 100 mm extrusion test. |
 | Z offset | Around -1.32 to -1.39, set LIVE on the first layer, never by paper. |
 | Network | None. Prints from microSD. PrusaSlicer cannot print over USB. |
 
@@ -122,5 +122,5 @@ the preview slider. Downloaded pre-sliced towers may contain `M92 E137` and `G29
 
 ## Open items
 
-- E-steps never measured properly. Quick fix is `M92 E112` + `M500`, flow back to 100, then tune the slicer multiplier 0.95–0.98.
+- E-steps set to 112 on 2026-12-21 but never measured. A 100 mm extrusion test would trim it; then tune the slicer multiplier 0.95–0.98.
 - Wall-to-wall fusing still marginal on the 0.6 nozzle; next test is 250 °C, fan 25, and reseating the Bowden tube.
