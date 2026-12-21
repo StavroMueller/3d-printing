@@ -34,6 +34,7 @@ MATERIALS = {  # name -> (print preset, filament preset)
 }
 # Keys that describe a preset rather than a print; all three presets carry them.
 META = re.compile(r"^(inherits|compatible_\w+|\w*_settings_id|\w*_vendor|printer_model|printer_variant|default_\w+_profile)$")
+CLIP_STRIP = 8.0  # mm at the bed's front and back that the glass clips may reach (clips: 10 mm onto a 235 mm glass)
 FILAMENT_AREA = math.pi * (1.75 / 2) ** 2  # mm2
 
 
@@ -60,8 +61,10 @@ def merged_config(material: str) -> dict[str, str]:
 def run_slicer(config: dict[str, str], stl: Path, gcode: Path) -> str:
     with tempfile.NamedTemporaryFile("w", suffix=".ini", delete=False) as f:
         f.write("".join(f"{k} = {v}\n" for k, v in sorted(config.items())))
+    (x0, x1), (y0, y1) = bed_limits(config)
+    centre = f"{(x0 + x1) / 2:g},{(y0 + y1) / 2:g}"
     done = subprocess.run(
-        ["prusa-slicer", "--export-gcode", "--center", "110,110", "--load", f.name, "--output", str(gcode), str(stl)],
+        ["prusa-slicer", "--export-gcode", "--center", centre, "--load", f.name, "--output", str(gcode), str(stl)],
         capture_output=True, text=True)
     Path(f.name).unlink()
     if done.returncode or not gcode.exists():
@@ -106,6 +109,25 @@ def report(gcode: Path) -> dict:
                 peak_flow=peak_flow, x=(lo[0], hi[0]), y=(lo[1], hi[1]))
 
 
+def bed_limits(config: dict[str, str]) -> tuple[tuple[float, float], tuple[float, float]]:
+    """(x min, x max), (y min, y max) from the printer preset's bed_shape."""
+    corners = [tuple(map(float, c.split("x"))) for c in config["bed_shape"].split(",")]
+    xs, ys = zip(*corners)
+    return (min(xs), max(xs)), (min(ys), max(ys))
+
+
+def off_bed(r: dict, bed_x, bed_y) -> bool:
+    return r["x"][0] < bed_x[0] or r["x"][1] > bed_x[1] or r["y"][0] < bed_y[0] or r["y"][1] > bed_y[1]
+
+
+def slice_and_read(config: dict[str, str], stl: Path, gcode: Path) -> tuple[dict, list[str]]:
+    output = run_slicer(config, stl, gcode)
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    # PrusaSlicer puts the file name on the line after a warning and the reason on the one after that.
+    notes = [f"slicer warns: {lines[i + 2]}" for i, line in enumerate(lines[:-2]) if line.startswith("print warning")]
+    return report(gcode), notes
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mat", required=True, choices=sorted(MATERIALS))
@@ -118,21 +140,25 @@ def main() -> int:
     cap = float(config["filament_max_volumetric_speed"])
     OUT.mkdir(exist_ok=True)
     bad = 0
+    bed_x, bed_y = bed_limits(config)
     for stl in args.stl:
         gcode = OUT / f"{stl.stem}-{args.mat}.gcode"
-        notes = run_slicer(config, stl, gcode)
-        for line in notes.splitlines():
-            if "warn" in line.lower() or "unknown" in line.lower():
-                print(f"  slicer: {line.strip()}")
-        r = report(gcode)
+        r, notes = slice_and_read(config, stl, gcode)
+        if off_bed(r, bed_x, bed_y):  # a plate that fills the bed leaves no room for the skirt; the purge line still primes
+            r, notes = slice_and_read({**config, "skirts": "0"}, stl, gcode)
+            notes.append("skirt dropped: the plate fills the bed")
         print(f"{gcode.relative_to(REPO)}\n  time {r['time']}, {r['grams']} g, nozzle {r['nozzle']} C, bed {r['bed']} C\n"
               f"  peak flow {r['peak_flow']:.1f} mm3/s (cap {cap:g}), "
               f"X {r['x'][0]:.0f}..{r['x'][1]:.0f}, Y {r['y'][0]:.0f}..{r['y'][1]:.0f}")
+        for note in notes:
+            print(f"  note: {note}")
         problems = []
         if r["peak_flow"] > cap * 1.10:  # short segments round a little high
             problems.append("flow over the filament's cap")
-        if r["x"][0] < 0 or r["y"][0] < 0 or r["x"][1] > 220 or r["y"][1] > 220:
+        if off_bed(r, bed_x, bed_y):
             problems.append("extrusion off the bed")
+        if r["y"][0] < CLIP_STRIP or r["y"][1] > 220 - CLIP_STRIP:
+            problems.append("extrusion in the glass clips' strip, front or back")
         if int(config["temperature"]) not in r["nozzle"]:
             problems.append("preset nozzle temperature never set")
         for p in problems:

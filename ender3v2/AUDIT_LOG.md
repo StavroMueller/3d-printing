@@ -139,3 +139,7 @@ Format: **date** — change — *why* — **result** — lesson.
 - tools/slice.py merges printer+print+filament presets, runs the prusa-slicer CLI, reads the G-code back (time, grams, temps, peak flow, bed bounds); output in sliced/ (git-ignored)
 - *Why:* Owner wants G-code made in the cloud session, no PrusaSlicer step
 - **Result:** Slices silk and TPU coupons here. Container has PrusaSlicer 2.7.2, owner's app is 2.9.6; no G-code from it printed yet
+
+## 2026-12-21 — Plates clear of the glass clips
+- *Why:* TODO
+- **Result:** TODO (fill in after the next print)

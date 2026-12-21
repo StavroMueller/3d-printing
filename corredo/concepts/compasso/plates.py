@@ -12,7 +12,8 @@ import kit
 
 OUT = os.path.join(HERE, "plates")
 GAP = 4                                  # mm between neighbours
-NX, NY = int(kit.USABLE[0]), int(kit.USABLE[1])
+CLIP_STRIP = 10                          # mm kept clear at the bed's front and back: the owner's glass clips reach 10 mm onto the glass
+NX, NY = int(kit.USABLE[0]), int(kit.USABLE[1]) - 2 * CLIP_STRIP
 
 
 class Plate:
@@ -71,7 +72,7 @@ def draw(path, by_material):
             if (x1 - x0) * (y1 - y0) > 150:
                 ax.text((x0 + x1) / 2, (y0 + y1) / 2, label, ha="center", va="center", fontsize=6, rotation=90 if y1 - y0 > 2 * (x1 - x0) else 0)
         ax.set_title("%s plate %d: %d pieces, %.0f mm tall, about %.0f g" % ("rigid" if mat == "PETG" else "TPU", i, len(p.placed), max(m.bounds[1][2] for _, m, _ in p.placed), sum(g for *_, g in p.placed)), fontsize=9)
-    fig.suptitle("Compasso plates from above (dashed: the 210 x 210 mm usable bed; front of the printer at the bottom)", fontsize=12)
+    fig.suptitle("Compasso plates from above (dashed: the 210 x 190 mm used, clear of the glass clips; front of the printer at the bottom)", fontsize=12)
     fig.tight_layout(); fig.savefig(path, dpi=80); plt.close(fig)
 
 

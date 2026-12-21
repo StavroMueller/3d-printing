@@ -26,7 +26,7 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
   empty keyboard bay, on a TPU pad in the rear corner; the mains plug leaves over the wall. Nothing rigid holds it
   upright: it tips at about 2.4 N at plug height. Open problem.
 - Tipping at 44 degrees with the charger in that working position: 13.5 N back, 12.1 N forward, 8.4 N sideways.
-- About 51 hours of PETG and 15 hours of TPU, 63 pieces on 10 plates (`plates.py`). There is no print-hour ceiling.
+- About 51 hours of PETG and 15 hours of TPU, 63 pieces on 11 plates (`plates.py`, which keeps 10 mm clear at the bed's front and back for the glass clips). There is no print-hour ceiling.
 - Durability pass (modelled, not yet printed or drop-tested): four TPU corner bumpers on keel strips, a turn-button
   lid catch on the up edge (1 x M3x8), solid handle ramps, 1.5 mm floor fillets, corner posts, coil skin 1.8 mm.
   Open: the 1.0 mm skin over the charger (no height left), the handle links under a sideways knock,
