@@ -1,12 +1,26 @@
 # How Corredo parts are sliced. `make slice` lays these over the printer's presets in ender3v2/presets.
-# Keys are PrusaSlicer setting names. [rigid] covers silk PLA and PETG, [tpu] covers TPU.
-# A quoted file pattern under a section narrows settings to matching STLs, e.g. [rigid."*spring*"].
+# Keys are PrusaSlicer setting names. Two profiles:
+#   proof  quick and cheap, to test fits before spending a day on a plate. Outer shape is the same as final.
+#   final  the one you keep: finer layers, thicker walls.
+# Under each, [*.rigid] covers silk PLA and PETG and [*.tpu] covers TPU.
+# A quoted file pattern narrows settings to matching STLs, e.g. [final.rigid."*spring*"].
 
-[rigid]
-layer_height = 0.3         # every printed fit (seams, hinge, dovetail, handle) was passed at 0.3; skins are multiples of it
+[proof.rigid]
+layer_height = 0.3         # every fit passed so far (seams, hinge, dovetail, handle) was printed at 0.3
+perimeters = 2             # the outer wall loop is what a fit touches; the loops behind it only add time
+fill_density = "10%"
+top_solid_layers = 4
+bottom_solid_layers = 3
+
+[proof.tpu]
+# No changes. These parts are thin, so fewer walls and less infill saved no time when sliced (2026-12-21).
+
+[final.rigid]
+layer_height = 0.2         # finer steps on the silk faces and more layers bonded per millimetre of wall
 perimeters = 4             # corner posts, seam flanges and all handle parts under 6 mm come out as solid wall loops
 fill_density = "25%"       # only the thick ramps and lands have infill at all; a little more carries knocks into the walls
-bottom_solid_layers = 4    # the 1.2 mm floor is four layers: all of it solid
+top_solid_layers = 7       # 1.4 mm
+bottom_solid_layers = 6    # the 1.2 mm floor: all of it solid
 
-[tpu]
+[final.tpu]
 # No changes. The Overture TPU preset was written for these nests, runners and keel strips.

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """slice: turn an STL into G-code with the repo's presets, no PrusaSlicer window.
 
-    python3 -I tools/slice.py --mat silk part.stl [more.stl ...]
+    python3 -I tools/slice.py --mat silk --for proof part.stl [more.stl ...]
 
-One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>.gcode.
+One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>-<proof|final>.gcode.
 Settings come in two layers: the printer, print and filament presets in ender3v2/presets
 (how this printer prints this filament), then the project's own print.toml, found in the
-STL's folder or the nearest one above it (how this object should be printed). After each slice the G-code is
+STL's folder or the nearest one above it (how this object should be printed). Each
+project has two profiles there: proof, to test fits fast, and final, the one to keep. After each slice the G-code is
 read back and its time, filament, temperatures and peak flow are printed, because
 nobody looks at a preview here.
 
@@ -62,12 +63,12 @@ def merged_config(material: str) -> dict[str, str]:
     return config
 
 
-def project_settings(stl: Path, material: str) -> tuple[dict[str, str], Path | None]:
-    """The project's print.toml settings for this STL: its material section, then any matching file pattern."""
+def project_settings(stl: Path, material: str, profile: str) -> tuple[dict[str, str], Path | None]:
+    """The project's print.toml settings for this STL: its profile and material section, then any matching file pattern."""
     found = next((d / "print.toml" for d in stl.resolve().parents if (d / "print.toml").exists()), None)
     if found is None:
         return {}, None
-    section = tomllib.loads(found.read_text()).get("rigid" if material in RIGID else "tpu", {})
+    section = tomllib.loads(found.read_text()).get(profile, {}).get("rigid" if material in RIGID else "tpu", {})
     settings = {k: v for k, v in section.items() if not isinstance(v, dict)}
     for pattern, narrowed in section.items():
         if isinstance(narrowed, dict) and fnmatch(stl.name, pattern):
@@ -148,6 +149,7 @@ def slice_and_read(config: dict[str, str], stl: Path, gcode: Path) -> tuple[dict
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mat", required=True, choices=sorted(MATERIALS))
+    ap.add_argument("--for", dest="profile", required=True, choices=("proof", "final"), help="proof: fast fit test. final: the one to keep")
     ap.add_argument("stl", nargs="+", type=Path)
     args = ap.parse_args()
     if not shutil.which("prusa-slicer"):
@@ -159,8 +161,8 @@ def main() -> int:
     bad = 0
     bed_x, bed_y = bed_limits(preset)
     for stl in args.stl:
-        gcode = OUT / f"{stl.stem}-{args.mat}.gcode"
-        project, source = project_settings(stl, args.mat)
+        gcode = OUT / f"{stl.stem}-{args.mat}-{args.profile}.gcode"
+        project, source = project_settings(stl, args.mat, args.profile)
         unknown = sorted(set(project) - set(preset))
         if unknown:
             sys.exit(f"{source}: not PrusaSlicer settings in the presets: {', '.join(unknown)}")
@@ -173,9 +175,9 @@ def main() -> int:
               f"  peak flow {r['peak_flow']:.1f} mm3/s (cap {cap:g}), "
               f"X {r['x'][0]:.0f}..{r['x'][1]:.0f}, Y {r['y'][0]:.0f}..{r['y'][1]:.0f}")
         if project:
-            print(f"  {source.relative_to(REPO)}: " + ", ".join(f"{k} {v}" for k, v in project.items()))
+            print(f"  {source.relative_to(REPO)} [{args.profile}]: " + ", ".join(f"{k} {v}" for k, v in project.items()))
         else:
-            print("  no print.toml for this project: printer presets only")
+            print(f"  no {args.profile} settings for this material in the project's print.toml: printer presets only")
         for note in notes:
             print(f"  note: {note}")
         problems = []

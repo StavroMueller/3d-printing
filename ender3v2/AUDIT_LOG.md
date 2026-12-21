@@ -153,3 +153,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - corredo/print.toml and trackball/print.toml hold what differs from the printer presets. slice.py finds the nearest print.toml above the STL and lays it over the presets. Corredo rigid: 4 perimeters, 25% infill, 4 bottom layers. Trackball: 0.2 mm layers, palm rest 15% infill
 - *Why:* Owner: each project folder should hold print configs optimised for that print
 - **Result:** All 11 Corredo plates re-sliced with them. Not printed yet
+
+## 2026-12-21 — Proof and final profiles per project
+- print.toml in corredo and trackball now has proof and final sections. make slice takes FOR=proof or final. Corredo proof 0.3 layers, 2 perimeters, 10 percent infill. Corredo final 0.2 layers, 4 perimeters, 25 percent infill, 7 top and 6 bottom layers
+- *Why:* Owner: every print gets a proof tuned for fit testing and speed, then a final tuned for quality
+- **Result:** 22 Corredo files sliced. Rigid proof 56 h, final 91 h. TPU 12 h either way. Not printed yet

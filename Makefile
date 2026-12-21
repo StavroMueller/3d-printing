@@ -10,7 +10,7 @@ help:
 	@echo "make check      lint presets + gcode, detect drift, require an audit entry"
 	@echo "make snapshot   (optional, USB) dump printer EEPROM: M503, mesh, Z offset, E-steps. Skips if unplugged"
 	@echo "make log T='title' [WHY=.. RESULT=.. LESSON=.. CHANGE=..]   append an audit entry"
-	@echo "make slice MAT=silk|petg|tpu STL='a.stl b.stl'   G-code into sliced/ with the repo presets, no PrusaSlicer window"
+	@echo "make slice MAT=silk|petg|tpu FOR=proof|final STL='a.stl b.stl'   G-code into sliced/, no PrusaSlicer window"
 	@echo "make hooks      install the pre-commit hook that runs make check"
 
 pull:
@@ -34,5 +34,5 @@ hooks:
 	@echo "pre-commit hook installed (runs make check)"
 
 slice:
-	@test -n "$(MAT)" -a -n "$(STL)" || (echo "usage: make slice MAT=silk|petg|tpu STL='plate.stl ...'"; exit 1)
-	$(PY) tools/slice.py --mat $(MAT) $(STL)
+	@test -n "$(MAT)" -a -n "$(FOR)" -a -n "$(STL)" || (echo "usage: make slice MAT=silk|petg|tpu FOR=proof|final STL='plate.stl ...'"; exit 1)
+	$(PY) tools/slice.py --mat $(MAT) --for $(FOR) $(STL)
