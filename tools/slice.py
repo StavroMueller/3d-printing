@@ -30,7 +30,10 @@ REPO = Path(__file__).resolve().parent.parent
 PRESETS = REPO / "ender3v2" / "presets"
 OUT = REPO / "sliced"
 
-PRINTER = "Creality Ender-3 V2 (0.6 mm nozzle) - Modified Gcode"
+PRINTERS = {  # firmware on the printer -> printer preset
+    "marlin": "Creality Ender-3 V2 (0.6 mm nozzle) - Modified Gcode",
+    "klipper": "Creality Ender-3 V2 (0.6 mm nozzle) - Klipper",
+}
 MATERIALS = {  # name -> (print preset, filament preset)
     "silk": ("0.30mm Silk PLA 0.6 nozzle @Ender3V2", "Overture Silk PLA Gold 0.6"),
     "petg": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Inland PETG+ Transparent Purple 0.6 V2"),
@@ -54,11 +57,11 @@ def read_preset(kind: str, name: str) -> dict[str, str]:
     return keys
 
 
-def merged_config(material: str) -> dict[str, str]:
+def merged_config(material: str, firmware: str) -> dict[str, str]:
     """Printer, then print, then filament; a later preset wins a shared key."""
     print_name, filament_name = MATERIALS[material]
     config = {}
-    for kind, name in (("printer", PRINTER), ("print", print_name), ("filament", filament_name)):
+    for kind, name in (("printer", PRINTERS[firmware]), ("print", print_name), ("filament", filament_name)):
         config.update({k: v for k, v in read_preset(kind, name).items() if not META.match(k)})
     return config
 
@@ -150,18 +153,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mat", required=True, choices=sorted(MATERIALS))
     ap.add_argument("--for", dest="profile", required=True, choices=("proof", "final"), help="proof: fast fit test. final: the one to keep")
+    ap.add_argument("--fw", default="marlin", choices=sorted(PRINTERS), help="firmware on the printer (default marlin, until the Klipper move is done)")
     ap.add_argument("stl", nargs="+", type=Path)
     args = ap.parse_args()
     if not shutil.which("prusa-slicer"):
         sys.exit("prusa-slicer is not installed (apt-get install prusa-slicer)")
 
-    preset = merged_config(args.mat)
+    preset = merged_config(args.mat, args.fw)
     cap = float(preset["filament_max_volumetric_speed"])
     OUT.mkdir(exist_ok=True)
     bad = 0
     bed_x, bed_y = bed_limits(preset)
     for stl in args.stl:
-        gcode = OUT / f"{stl.stem}-{args.mat}-{args.profile}.gcode"
+        gcode = OUT / f"{stl.stem}-{args.mat}-{args.profile}{'-klipper' if args.fw == 'klipper' else ''}.gcode"
         project, source = project_settings(stl, args.mat, args.profile)
         unknown = sorted(set(project) - set(preset))
         if unknown:
@@ -187,7 +191,10 @@ def main() -> int:
             problems.append("extrusion off the bed")
         if r["y"][0] < CLIP_STRIP or r["y"][1] > 220 - CLIP_STRIP:
             problems.append("extrusion in the glass clips' strip, front or back")
-        if int(config["temperature"]) not in r["nozzle"]:
+        if args.fw == "klipper":
+            if f"EXTRUDER_TEMP={config['first_layer_temperature']}" not in gcode.read_text():
+                problems.append("START_PRINT is not called with the preset's nozzle temperature")
+        elif int(config["temperature"]) not in r["nozzle"]:
             problems.append("preset nozzle temperature never set")
         for p in problems:
             print(f"  PROBLEM: {p}")

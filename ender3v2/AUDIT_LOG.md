@@ -174,3 +174,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - Owner read E steps as 93 on the screen and set 112. Printer README updated
 - *Why:* Silk and PETG walls not bonding; printer was feeding about 17 percent lean
 - **Result:** TODO: reprint coupon 11 in silk and run the fingernail test
+
+## 2026-12-22 — Klipper config for the move to Mainsail OS
+- ender3v2/klipper printer.cfg, macros.cfg and README. New printer preset for Klipper. make slice takes FW=klipper. make check lints the Klipper preset by its START_PRINT macro. Extruder rotation_distance 28.571, equal to 112 steps per mm
+- *Why:* Owner is putting Mainsail OS on a Raspberry Pi to control the printer. Board is 4.2.2
+- **Result:** Not run on the printer. CR Touch offsets, z_offset, PID and the serial path are starting values to confirm

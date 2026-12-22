@@ -210,6 +210,17 @@ def lint_start_gcode(lint: Lint, where: str, lines: list[str]) -> None:
         lint.warn(where, "no `M420 V`: you lose the visible 'Bed Leveling ON' check")
 
 
+def lint_klipper_start(lint: Lint, where: str, lines: list[str]) -> None:
+    """Under Klipper the routine lives in ender3v2/klipper/macros.cfg; the preset only calls it."""
+    if not any(l.startswith("START_PRINT") for l in lines):
+        lint.err(where, "Klipper preset does not call START_PRINT (ender3v2/klipper/macros.cfg)")
+    macros = (PRINTER_DIR / "klipper" / "macros.cfg").read_text()
+    if "BED_MESH_PROFILE LOAD=" not in macros:
+        lint.err("klipper/macros.cfg", "START_PRINT does not load a saved mesh")
+    if re.search(r"^\s*(BED_MESH_CALIBRATE|G29)", macros, re.M):
+        lint.err("klipper/macros.cfg", "START_PRINT probes every print; it must only load the saved mesh")
+
+
 def lint_presets(lint: Lint) -> None:
     printers: dict[str, dict] = {}
     for kind, p in repo_presets():
@@ -219,6 +230,8 @@ def lint_presets(lint: Lint) -> None:
             printers[p.stem] = ini
             if "start_gcode" not in ini:
                 lint.err(where, "no start_gcode")
+            elif ini.get("gcode_flavor") == "klipper":
+                lint_klipper_start(lint, where, gcode_lines(ini["start_gcode"]))
             else:
                 lint_start_gcode(lint, where, gcode_lines(ini["start_gcode"]))
             try:
