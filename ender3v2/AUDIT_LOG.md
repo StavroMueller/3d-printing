@@ -216,3 +216,14 @@ Format: **date** — change — *why* — **result** — lesson.
 - Kept from the PR: the live printer.cfg, the Klipper printer presets, printlab and the docs. Kept from the Corredo branch: corredo, make slice and tools/slice.py, the per-project print.toml files, the TPU and silk bundles, and the silk retraction of 5.5 mm at 45 that the PR's live copy predated. Dropped as superseded: the untested klipper/macros.cfg, klipper/README.md and the separate Klipper printer preset. slice.py now slices for Klipper only
 - *Why:* Owner asked that PR 1 lose nothing from the Corredo session
 - **Result:** make check passes. Coupon 11 slices and calls START_PRINT BED=60 EXTRUDER=230. Nothing printed under Klipper yet
+
+## 2026-12-25 — Bed leveled with SCREWS_TILT_CALCULATE, new mesh
+- Gantry re-leveled after the loose right coupler. Knobs (relative to front left) went from right side -1.7 mm to within 0.03 mm in five rounds; CW (looking down) raises a corner. First mesh after leveling was saved without re-homing: every point ~+1.0 mm (would print the first layer ~1 mm high). Re-homed on the hot bed, re-probed: range 0.193 mm, -0.076..+0.116, no left-right slope. Saved as default, cfg-pull.
+- *Why:* Mesh 12-24 sloped 0.3 mm left to right; knob readings 12-25 showed 1.3-1.7 mm
+- **Result:** Level and meshed. Z offset still the Marlin start value 1.39: PROBE_CALIBRATE, then set live on the first print.
+- Lesson: Home again after turning knobs, before BED_MESH_CALIBRATE. Klipper keeps the old Z zero while the bed moves under it.
+
+## 2026-12-25 — Slicing is CLI only; make upload; slicer drift check opt-in
+- printlab upload (make upload G=... [PRINT=1]): sends G-code to Moonraker and refuses files without START_PRINT, with M420, probing mid-print or an E-steps override. make check no longer compares presets with the PrusaSlicer app unless SLICER=1; the Pi printer.cfg drift check stays. READMEs: headless workflow, re-home before meshing, CW direction, knob technique.
+- *Why:* Owner: slicing is done by the CLI scripts and an agent, not the PrusaSlicer app on the Mac, so the app-drift check could only ever fail
+- **Result:** Upload tested: Marlin-style file refused, a test file uploaded and deleted again. make check passes against the Pi.

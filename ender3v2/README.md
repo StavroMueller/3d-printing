@@ -10,8 +10,9 @@ the dated history of every change and what it did. Files:
 - `gcode/start.gcode`, `gcode/end.gcode` — reference copy of the slicer start/end G-code (now just
   calls to the macros). The copy that actually prints is inside `presets/printer/*.ini`;
   `make check` lints both. `gcode/marlin/` keeps the Marlin versions for rollback.
-- `presets/{printer,print,filament}/` — exact mirror of the PrusaSlicer preset files. `make pull`
-  refreshes it, `make push` sends it back. `presets/ACTIVE.txt` records which were selected.
+- `presets/{printer,print,filament}/` — the PrusaSlicer preset files `make slice` slices with. Edit
+  them here; the PrusaSlicer app is not used (2026-12-25). `make pull`/`make push` still sync with
+  the app if it is ever used again. `presets/ACTIVE.txt` is the app's last selection.
 - `bundles/*.ini` — importable config bundles (File > Import > Import Config Bundle) for setting
   up a fresh PrusaSlicer. The `presets/` mirror is newer than these.
 - `printer-state/` — `make snapshot` records of live Klipper state (over the network).
@@ -39,7 +40,7 @@ Do **not** use Import Config on a partial `.ini`: it creates a phantom printer p
 | PID | Hotend Kp 15.806 Ki 0.747 Kd 83.573 (@245 °C); bed Kp 67.521 Ki 2.981 Kd 382.340 (@85 °C). Calibrated 2026-12-23. Klipper has no MPC. |
 | E-steps | 112 (geared extruder; confirmed in EEPROM 2026-12-23). Stock was 93. Klipper: rotation_distance 28.571. |
 | Z offset | Klipper `z_offset` is positive (Marlin's −1.39 ≈ 1.39). Set LIVE on the first layer, never by paper. |
-| Network | Mainsail at http://printer.local. PrusaSlicer uploads through Moonraker's OctoPrint-compatible API (Physical Printer, type OctoPrint, host `printer.local`). |
+| Network | Mainsail at http://printer.local. G-code goes up with `make upload` (Moonraker API) or Mainsail > G-Code Files > Upload. |
 
 Quick status from the Mac: `make snapshot` (writes `printer-state/latest.txt`), or
 `curl -s "http://printer.local/printer/objects/query?extruder&heater_bed&print_stats"`.
@@ -97,8 +98,12 @@ settings from `printer-state/marlin-final-2026-12-23.txt`, and switch the preset
 1. Check the gantry is level: printer off, measure frame top to X gantry at both ends; turn
    one lead screw by hand to match. Couplers tight (see Hardware, Z axis).
 2. Clean the bed, heat it to print temp (85 °C), soak 5 min. Home (`G28`).
-3. `SCREWS_TILT_CALCULATE`. Turn each knob as told; repeat until all are within ~00:03.
-4. `BED_MESH_CALIBRATE`, then `SAVE_CONFIG`.
+3. `SCREWS_TILT_CALCULATE`. Turn each knob as told; repeat until all are within ~00:03. Big
+   corrections: do about two-thirds of each turn and both knobs on a side together, because a
+   four-spring bed rocks across the diagonal. `CW` here means clockwise looking down at the bed,
+   which raises that corner (confirmed 2026-12-25).
+4. **`G28` again**, then `BED_MESH_CALIBRATE`, then `SAVE_CONFIG`. Turning the knobs moves the bed
+   under the old Z reference; meshing without re-homing saved every point ~1 mm high (2026-12-25).
 5. Start a real print. Babystep Z on the first layer (Mainsail Z-offset buttons) until lines are
    slightly squished with no gaps and no ridges. Then `Z_OFFSET_APPLY_PROBE` and `SAVE_CONFIG`
    (after the print; `SAVE_CONFIG` restarts Klipper).
@@ -162,6 +167,6 @@ the preview slider. Downloaded pre-sliced towers may contain `M92 E137` and `G29
 
 ## Open items
 
-- Klipper bring-up: bed knobs (`SCREWS_TILT_CALCULATE`) and re-mesh after fixing the loose right Z coupler; first print to set Z offset live. PrusaSlicer Physical Printer (OctoPrint type, `printer.local`) for uploads.
+- Klipper bring-up: bed knobs (`SCREWS_TILT_CALCULATE`) and re-mesh after fixing the loose right Z coupler; first print to set Z offset live.
 - E-steps are 112 (confirmed 2026-12-23) but never measured with a 100 mm extrude test; once done, flow back to 100 and tune the slicer multiplier 0.95–0.98.
 - Wall-to-wall fusing still marginal on the 0.6 nozzle; next test is 250 °C, fan 25, and reseating the Bowden tube.
