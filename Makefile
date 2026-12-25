@@ -2,7 +2,7 @@
 PY := python3 -I
 LAB := $(PY) tools/printlab.py
 
-.PHONY: help pull push cfg-pull cfg-push check snapshot log hooks slice upload
+.PHONY: help pull push cfg-pull cfg-push check snapshot log hooks slice upload first-layer
 
 help:
 	@echo "make cfg-pull   copy the Pi's printer.cfg (with SAVE_CONFIG results) into ender3v2/klipper/"
@@ -12,6 +12,7 @@ help:
 	@echo "make log T='title' [WHY=.. RESULT=.. LESSON=.. CHANGE=..]   append an audit entry"
 	@echo "make slice MAT=silk|petg|tpu FOR=proof|final STL='a.stl b.stl'   G-code into sliced/, no PrusaSlicer window"
 	@echo "make upload G='sliced/a.gcode' [PRINT=1]   check and send G-code to the printer; PRINT=1 starts it"
+	@echo "make first-layer MAT=silk|petg|tpu [SIZE=70]   one-layer test square for setting Z offset live, into sliced/"
 	@echo "make pull / make push   (optional) sync presets with the PrusaSlicer app, if it is ever used again"
 	@echo "make hooks      install the pre-commit hook that runs make check"
 
@@ -48,3 +49,7 @@ slice:
 upload:
 	@test -n "$(G)" || (echo "usage: make upload G='sliced/plate.gcode' [PRINT=1]"; exit 1)
 	$(LAB) upload $(G) $(if $(PRINT),--print)
+
+first-layer:
+	@test -n "$(MAT)" || (echo "usage: make first-layer MAT=silk|petg|tpu [SIZE=70]"; exit 1)
+	$(PY) tools/first_layer.py --mat $(MAT) $(if $(SIZE),--size $(SIZE))

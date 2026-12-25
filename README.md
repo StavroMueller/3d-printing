@@ -19,6 +19,7 @@ Slicing is headless: `make slice` (or an agent running `tools/slice.py`) reads t
 ```
 make slice MAT=petg FOR=proof STL='part.stl'   # G-code into sliced/
 make upload G='sliced/part-petg-proof.gcode'   # checks it, sends it to the printer; PRINT=1 also starts it
+make first-layer MAT=silk # one-layer test square for setting the Z offset live (after a glass flip or nozzle swap)
 make cfg-pull    # after a SAVE_CONFIG on the printer (PID, mesh, Z offset): copies the Pi's printer.cfg here
 make log T='...' # say what you changed, why, and (later) what happened
 make check       # lint + Pi drift + "did you log it?"  — also runs on every commit

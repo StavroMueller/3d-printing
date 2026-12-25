@@ -39,7 +39,7 @@ Do **not** use Import Config on a partial `.ini`: it creates a phantom printer p
 | Probe offset | X −45, Y −6.5 from the nozzle. The probe cannot reach the right ~45 mm of the bed. |
 | PID | Hotend Kp 15.806 Ki 0.747 Kd 83.573 (@245 °C); bed Kp 67.521 Ki 2.981 Kd 382.340 (@85 °C). Calibrated 2026-12-23. Klipper has no MPC. |
 | E-steps | 112 (geared extruder; confirmed in EEPROM 2026-12-23). Stock was 93. Klipper: rotation_distance 28.571. |
-| Z offset | Klipper `z_offset` is positive (Marlin's −1.39 ≈ 1.39). Set LIVE on the first layer, never by paper. |
+| Z offset | **1.330** on the smooth glass (2026-12-25): `PROBE_CALIBRATE` gave 1.320, then −0.01 babystepped live on a first-layer test; layer measured 0.27 mm for 0.3. Klipper `z_offset` is positive (Marlin used −1.32 to −1.39). Redo live (`make first-layer`) after flipping the glass or changing nozzle. |
 | Network | Mainsail at http://printer.local. G-code goes up with `make upload` (Moonraker API) or Mainsail > G-Code Files > Upload. |
 
 Quick status from the Mac: `make snapshot` (writes `printer-state/latest.txt`), or
@@ -104,7 +104,7 @@ settings from `printer-state/marlin-final-2026-12-23.txt`, and switch the preset
    which raises that corner (confirmed 2026-12-25).
 4. **`G28` again**, then `BED_MESH_CALIBRATE`, then `SAVE_CONFIG`. Turning the knobs moves the bed
    under the old Z reference; meshing without re-homing saved every point ~1 mm high (2026-12-25).
-5. Start a real print. Babystep Z on the first layer (Mainsail Z-offset buttons) until lines are
+5. Start a real print (`make first-layer MAT=...` then `make upload G=... PRINT=1` is quickest). Babystep Z on the first layer (Mainsail Z-offset buttons) until lines are
    slightly squished with no gaps and no ridges. Then `Z_OFFSET_APPLY_PROBE` and `SAVE_CONFIG`
    (after the print; `SAVE_CONFIG` restarts Klipper).
 6. `make cfg-pull`, `make log`, commit.
@@ -167,6 +167,6 @@ the preview slider. Downloaded pre-sliced towers may contain `M92 E137` and `G29
 
 ## Open items
 
-- Klipper bring-up: bed knobs (`SCREWS_TILT_CALCULATE`) and re-mesh after fixing the loose right Z coupler; first print to set Z offset live.
+- Klipper bring-up done 2026-12-25 (PID, knobs, mesh, Z offset). Still open: the silk wall-bond fingernail test now that E-steps are 112 (AUDIT_LOG 12-21).
 - E-steps are 112 (confirmed 2026-12-23) but never measured with a 100 mm extrude test; once done, flow back to 100 and tune the slicer multiplier 0.95–0.98.
 - Wall-to-wall fusing still marginal on the 0.6 nozzle; next test is 250 °C, fan 25, and reseating the Bowden tube.

@@ -227,3 +227,9 @@ Format: **date** — change — *why* — **result** — lesson.
 - printlab upload (make upload G=... [PRINT=1]): sends G-code to Moonraker and refuses files without START_PRINT, with M420, probing mid-print or an E-steps override. make check no longer compares presets with the PrusaSlicer app unless SLICER=1; the Pi printer.cfg drift check stays. READMEs: headless workflow, re-home before meshing, CW direction, knob technique.
 - *Why:* Owner: slicing is done by the CLI scripts and an agent, not the PrusaSlicer app on the Mac, so the app-drift check could only ever fail
 - **Result:** Upload tested: Marlin-style file refused, a test file uploaded and deleted again. make check passes against the Pi.
+
+## 2026-12-25 — Z offset 1.330 on the smooth glass
+- PROBE_CALIBRATE (paper, bed 85, nozzle 150): 1.39 -> 1.320. First-layer test (tools/first_layer.py, 70 mm square, silk PLA 230/60, 0.3 x 0.7 mm, 15 mm/s) babystepped -0.01 live, Z_OFFSET_APPLY_PROBE -> 1.330, SAVE_CONFIG, cfg-pull. New make first-layer MAT=... target.
+- *Why:* Last Klipper bring-up step; the Marlin value was a starting point only
+- **Result:** Owner: looks right. Calipers: 0.27 mm for a 0.3 mm layer (slightly squished, as intended).
+- Lesson: PROBE_CALIBRATE's Z already includes the current offset: Z 0 means the old offset was right. The paper check landed within 0.01 of the live-tuned value on smooth glass.
