@@ -2,17 +2,18 @@
 PY := python3 -I
 LAB := $(PY) tools/printlab.py
 
-.PHONY: help pull push cfg-pull cfg-push check snapshot log hooks slice
+.PHONY: help pull push cfg-pull cfg-push check snapshot log hooks slice upload first-layer
 
 help:
-	@echo "make pull       copy live PrusaSlicer presets into ender3v2/presets (shows diff)"
-	@echo "make push       copy repo presets back into PrusaSlicer (quit PrusaSlicer first)"
 	@echo "make cfg-pull   copy the Pi's printer.cfg (with SAVE_CONFIG results) into ender3v2/klipper/"
 	@echo "make cfg-push   upload ender3v2/klipper/printer.cfg to the Pi (RESTART=1 to reload Klipper)"
-	@echo "make check      lint presets, gcode, printer.cfg; detect drift (slicer + Pi); require an audit entry"
+	@echo "make check      lint presets, gcode, printer.cfg; drift vs the Pi; require an audit entry (SLICER=1: also vs the PrusaSlicer app)"
 	@echo "make snapshot   (optional) record live Klipper state: mesh, Z offset, PID, E-steps. Skips if Pi offline"
 	@echo "make log T='title' [WHY=.. RESULT=.. LESSON=.. CHANGE=..]   append an audit entry"
 	@echo "make slice MAT=silk|petg|tpu FOR=proof|final STL='a.stl b.stl'   G-code into sliced/, no PrusaSlicer window"
+	@echo "make upload G='sliced/a.gcode' [PRINT=1]   check and send G-code to the printer; PRINT=1 starts it"
+	@echo "make first-layer MAT=silk|petg|tpu [SIZE=70]   one-layer test square for setting Z offset live, into sliced/"
+	@echo "make pull / make push   (optional) sync presets with the PrusaSlicer app, if it is ever used again"
 	@echo "make hooks      install the pre-commit hook that runs make check"
 
 pull:
@@ -28,7 +29,7 @@ cfg-push:
 	$(LAB) cfg-push $(if $(RESTART),--restart)
 
 check:
-	$(LAB) check
+	$(LAB) check $(if $(SLICER),--slicer)
 
 snapshot:
 	$(LAB) snapshot
@@ -44,3 +45,11 @@ hooks:
 slice:
 	@test -n "$(MAT)" -a -n "$(FOR)" -a -n "$(STL)" || (echo "usage: make slice MAT=silk|petg|tpu FOR=proof|final STL='plate.stl ...'"; exit 1)
 	$(PY) tools/slice.py --mat $(MAT) --for $(FOR) $(STL)
+
+upload:
+	@test -n "$(G)" || (echo "usage: make upload G='sliced/plate.gcode' [PRINT=1]"; exit 1)
+	$(LAB) upload $(G) $(if $(PRINT),--print)
+
+first-layer:
+	@test -n "$(MAT)" || (echo "usage: make first-layer MAT=silk|petg|tpu [SIZE=70]"; exit 1)
+	$(PY) tools/first_layer.py --mat $(MAT) $(if $(SIZE),--size $(SIZE))
