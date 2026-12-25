@@ -1,0 +1,131 @@
+FIRMWARE_NAME:Marlin 2.1.3 MRiscoC Ender3V2-422-BLTUBL-MPC, based on bugfix-2.1.x (Dec 22 2022 02:12:07) SOURCE_CODE_URL:github.com/mriscoc/Ender3V2S1 PROTOCOL_VERSION:1.0 MACHINE_TYPE:Ender3V2-422-BLTUBL-MPC EXTRUDER_COUNT:1 UUID:cede2a2f-41a2-4748-9b12-c55c62f367ff
+Cap:SERIAL_XON_XOFF:0
+Cap:BINARY_FILE_TRANSFER:1
+Cap:EEPROM:1
+Cap:VOLUMETRIC:1
+Cap:AUTOREPORT_POS:0
+Cap:AUTOREPORT_TEMP:1
+Cap:PROGRESS:0
+Cap:PRINT_JOB:1
+Cap:AUTOLEVEL:1
+Cap:RUNOUT:1
+Cap:Z_PROBE:1
+Cap:LEVELING_DATA:1
+Cap:BUILD_PERCENT:1
+Cap:SOFTWARE_POWER:0
+Cap:TOGGLE_LIGHTS:0
+Cap:CASE_LIGHT_BRIGHTNESS:0
+Cap:EMERGENCY_PARSER:1
+Cap:HOST_ACTION_COMMANDS:1
+Cap:PROMPT_SUPPORT:1
+Cap:SDCARD:1
+Cap:MULTI_VOLUME:0
+Cap:REPEAT:0
+Cap:SD_WRITE:1
+Cap:AUTOREPORT_SD_STATUS:0
+Cap:LONG_FILENAME:1
+Cap:LFN_WRITE:1
+Cap:CUSTOM_FIRMWARE_UPLOAD:0
+Cap:EXTENDED_M20:1
+Cap:THERMAL_PROTECTION:1
+Cap:MOTION_MODES:0
+Cap:ARCS:1
+Cap:BABYSTEPPING:1
+Cap:CHAMBER_TEMPERATURE:0
+Cap:COOLER_TEMPERATURE:0
+Cap:MEATPACK:0
+Cap:CONFIG_EXPORT:0
+area:{full:{min:{x:0.00,y:0.00,z:0.00},max:{x:230.00,y:230.00,z:250.00}},work:{min:{x:0.00,y:0.00,z:0.00},max:{x:220.00,y:220.00,z:250.00}}}
+ok P15 B15
+
+echo:; Linear Units:
+echo:  G21 ; (mm)
+echo:; Temperature Units:
+echo:  M149 C ; Units in Celsius
+echo:; Filament settings (Disabled):
+echo:  M200 S0 D1.75
+echo:; Steps per unit:
+echo:  M92 X80.00 Y80.00 Z400.00 E112.00
+echo:; Max feedrates (units/s):
+echo:  M203 X500.00 Y500.00 Z10.00 E60.00
+echo:; Max Acceleration (units/s2):
+echo:  M201 X500.00 Y500.00 Z100.00 E5000.00
+echo:; Acceleration (units/s2) (P<print-accel> R<retract-accel> T<travel-accel>):
+echo:  M204 P500.00 R1000.00 T500.00
+echo:; Advanced (B<min_segment_time_us> S<min_feedrate> T<min_travel_feedrate> X<max_jerk> Y<max_jerk> Z<max_jerk> E<max_jerk>):
+echo:  M205 B20000.00 S0.00 T0.00 X8.00 Y8.00 Z0.40 E5.00
+echo:; Unified Bed Leveling:
+echo:  M420 S0 Z0.00 ; Leveling OFF
+
+Unified Bed Leveling System v1.01 inactive
+echo:Active Mesh Slot 0
+echo:EEPROM can hold 6 meshes.
+
+echo:; Material heatup parameters:
+echo:  M145 S0 H195.00 B60.00 F128
+echo:  M145 S1 H240.00 B90.00 F128
+echo:  M145 S2 H230.00 B80.00 F128
+echo:  M145 S3 H190.00 B50.00 F128
+echo:; Bed PID:
+echo:  M304 P462.10 I85.47 D624.59
+echo:; LCD Brightness:
+echo:  M256 B127
+echo:; Power-loss recovery:
+echo:  M413 S0 ; OFF
+echo:; Retract (S<length> F<feedrate> Z<lift>):
+echo:  M207 S5.00 W13.00 F2400.00 Z0.20
+echo:; Recover (S<length> F<feedrate>):
+echo:  M208 S0.00 W0.00 F2400.00
+echo:; Z-Probe Offset:
+echo:  M851 X-45.00 Y-6.50 Z-1.39 ; (mm)
+echo:; Filament load/unload:
+echo:  M603 L0.00 U100.00 ; (mm)
+echo:; Filament runout sensor:
+echo:  M412 S0 D25.00 ; Sensor OFF
+echo:; Model predictive control:
+echo:  M306 E0 P40.00 C14.40 R0.2187 A0.1257 F0.1315 H0.0056
+echo:; Mesh Insets and leveling settings:
+echo:  C29 L10.00 R185.00 F10.00 B210.00 N6 T50 ; 6x6  T=50°C
+echo:; Physical minimums:
+echo:  C100 X0 Y0
+echo:; Physical maximums:
+echo:  C101 X230 Y230 Z250
+echo:; Bed size:
+echo:  C102 X220 Y220
+echo:; Max Extruder temperature:
+echo:  C104 T275
+echo:; Park Head:
+echo:  C125 X230 Y221 Z20
+echo:; Filament runout sensor:
+echo:  C412 M0 ; Active mode: LOW
+echo:; Invert Extruder:
+echo:  C562 E0 ; No inverted
+echo:; Probe Z Speed and Multiple Probing:
+echo:  C851 S480 M2
+ok P15 B15
+
+
+Bed Topography Report:
+
+    ( 10,210)                              (185,210)
+        0       1       2       3       4       5      
+ 5 | +0.04  +0.06  +0.09  +0.07  +0.08  +0.08 
+   |
+ 4 | +0.02  +0.01  +0.02  +0.02  -0.01  -0.01 
+   |
+ 3 | +0.04   0.00  +0.01  +0.01  -0.01  -0.01 
+   |
+ 2 | +0.02  -0.02  -0.01  -0.02  -0.03  -0.04 
+   |
+ 1 | -0.06  -0.08  -0.08  -0.02  -0.05  -0.05 
+   |
+ 0 | +0.05  +0.00  +0.02  +0.02  +0.05  +0.04 
+        0       1       2       3       4       5      
+    ( 10, 10)                              (185, 10)
+
+Mesh is valid
+Storage slot: 0
+echo:Bed Leveling OFF
+echo:Fade Height OFF
+ok P15 B15
+

@@ -1,46 +1,78 @@
 # Ender 3 V2 — setup, profiles and everything learned
 
-Notes from tuning an Ender 3 V2 for PETG, Nov–Dec 2026. See `AUDIT_LOG.md` for the dated
-history of every change and what it did. Files:
+Notes from tuning an Ender 3 V2 for PETG, Nov–Dec 2026. Runs **Klipper** on a Raspberry Pi
+(Mainsail at http://printer.local) since 2026-12-23; Marlin before that. See `AUDIT_LOG.md` for
+the dated history of every change and what it did. Files:
 
-- `gcode/start.gcode`, `gcode/end.gcode` — reference copy of the start/end G-code. The copy that
-  actually prints is inside `presets/printer/*.ini`; `make check` lints both.
+- `klipper/printer.cfg` — the Klipper config, master copy. Includes the `START_PRINT` /
+  `END_PRINT` macros and, at the bottom, the `SAVE_CONFIG` block (PID, mesh, Z offset) the Pi
+  writes. `make cfg-pull` after any `SAVE_CONFIG`; `make cfg-push` after editing it here.
+- `gcode/start.gcode`, `gcode/end.gcode` — reference copy of the slicer start/end G-code (now just
+  calls to the macros). The copy that actually prints is inside `presets/printer/*.ini`;
+  `make check` lints both. `gcode/marlin/` keeps the Marlin versions for rollback.
 - `presets/{printer,print,filament}/` — exact mirror of the PrusaSlicer preset files. `make pull`
   refreshes it, `make push` sends it back. `presets/ACTIVE.txt` records which were selected.
 - `bundles/*.ini` — importable config bundles (File > Import > Import Config Bundle) for setting
   up a fresh PrusaSlicer. The `presets/` mirror is newer than these.
-- `printer-state/` — EEPROM dumps from `make snapshot` (optional, needs USB).
+- `printer-state/` — `make snapshot` records of live Klipper state (over the network).
+  `marlin-final-2026-12-23.txt` is the last Marlin EEPROM dump, taken before flashing Klipper.
 
 Do **not** use Import Config on a partial `.ini`: it creates a phantom printer preset with a bare
-`G28` start G-code that ignores the mesh. If bed leveling ever shows OFF mid-print, that is why.
+`G28` start G-code that ignores the mesh. Under Klipper a print that does not go through
+`START_PRINT` runs without the mesh; `make check` fails any start G-code that skips it.
 
 ## Hardware
 
 | Item | Value |
 |---|---|
-| Printer | Creality Ender 3 V2, CR Touch probe |
-| Firmware | mriscoc Professional 2.1.3, build `Ender3V2-422-BLTUBL-MPC` (UBL leveling, MPC temp control) |
-| Serial | 250000 baud (not 115200). macOS: `/dev/cu.usbserial-14140`. Opening the port does not reset the board. |
+| Printer | Creality Ender 3 V2, board 4.2.2 (STM32F103), CR Touch probe (also the Z endstop) |
+| Firmware | **Klipper** v0.14.0-7-ge6c3e65fd since 2026-12-23. Built on the Pi: STM32F103, 28 KiB bootloader, USART1, 250000. Flashed from microSD (new filename each time). Before: mriscoc Marlin 2.1.3 `Ender3V2-422-BLTUBL-MPC`. |
+| Host | Raspberry Pi Model B Rev 2 (ARMv6, 1 core, 512 MB), MainsailOS, `printer.local`. Printer on USB `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`. |
+| Screen | Stock DWIN screen is **blank under Klipper** (not supported). Use Mainsail, also on a phone. Driving it from the Pi's GPIO is possible but not done. |
+| Z axis | Dual Z lead screw mod. Right coupler set screws found loose 2026-12-25 (likely the mesh's left-right slope). Mark both couplers to spot slipping. |
 | Extruder | Aftermarket geared extruder, Capricorn Bowden tube |
 | Hotend | Stock. Practical PETG limit ~6 mm³/s. No silicone sock. |
 | Nozzle | 0.6 mm (also have 0.4) |
 | Bed | Creality carborundum textured glass; smooth glass on the reverse. No enclosure. |
-| Mesh | UBL slot 0, 9x9, stored in EEPROM. Fade OFF. |
-| E-steps | Was 93 (stock). Geared extruder needs ~112; prints needed 120% flow at 93. |
-| Z offset | Around -1.32 to -1.39, set LIVE on the first layer, never by paper. |
-| Network | None. Prints from microSD. PrusaSlicer cannot print over USB. |
+| Mesh | Klipper `bed_mesh` profile `default`, 6x6, probe area 10,10–185,210 (same grid as the old UBL mesh). `fade_end: 0` (fade OFF). Stored in the `SAVE_CONFIG` block. |
+| Probe offset | X −45, Y −6.5 from the nozzle. The probe cannot reach the right ~45 mm of the bed. |
+| PID | Hotend Kp 15.806 Ki 0.747 Kd 83.573 (@245 °C); bed Kp 67.521 Ki 2.981 Kd 382.340 (@85 °C). Calibrated 2026-12-23. Klipper has no MPC. |
+| E-steps | 112 (geared extruder; confirmed in EEPROM 2026-12-23). Stock was 93. Klipper: rotation_distance 28.571. |
+| Z offset | Klipper `z_offset` is positive (Marlin's −1.39 ≈ 1.39). Set LIVE on the first layer, never by paper. |
+| Network | Mainsail at http://printer.local. PrusaSlicer uploads through Moonraker's OctoPrint-compatible API (Physical Printer, type OctoPrint, host `printer.local`). |
 
-Quick USB session (printer must be idle, not printing from SD):
+Quick status from the Mac: `make snapshot` (writes `printer-state/latest.txt`), or
+`curl -s "http://printer.local/printer/objects/query?extruder&heater_bed&print_stats"`.
 
-```
-ASDF_PYTHON_VERSION=3.14.7 python3 -I -c '
-import serial,time
-s=serial.Serial("/dev/cu.usbserial-14140",250000,timeout=2); time.sleep(2)
-for c in [b"M420 V\n", b"M851\n", b"M92\n", b"M503\n"]:
-    s.write(c); time.sleep(1.5); print(s.read_all().decode(errors="ignore"))'
-```
+### Pi gotcha: Moonraker crash after updates
 
-## Marlin commands that matter
+The Pi 1 is ARMv6. Mainsail's Update Manager can install Python packages built for ARMv7, and
+Moonraker then dies with SIGILL ("illegal instruction"): Mainsail shows **502 Bad Gateway**.
+Fix: find the package (`python -X faulthandler moonraker.py` names it) and rebuild it on the Pi,
+`~/moonraker-env/bin/pip install --force-reinstall --no-deps --no-binary <pkg> <pkg>==<version>`.
+Hit on 2026-12-22 by markupsafe, charset_normalizer and streaming_form_data.
+
+## Klipper commands that matter
+
+Type these in Mainsail's Console. `SAVE_CONFIG` writes results into `printer.cfg` on the Pi and
+restarts Klipper; then `make cfg-pull` here.
+
+| Command | What it does |
+|---|---|
+| `START_PRINT BED=.. EXTRUDER=..` | Slicer start: bed heat, `G28`, `BED_MESH_PROFILE LOAD=default`, nozzle heat, purge. Never probes. **Stops the print** if no mesh is saved. |
+| `BED_MESH_CALIBRATE` | Probe a new 6x6 mesh (hot, soaked bed). Then `SAVE_CONFIG`. |
+| `SCREWS_TILT_CALCULATE` | Probe at the 4 bed knobs, report how far to turn each (e.g. `CW 00:10` = 10 minutes on a clock face). Level with this before meshing. |
+| `PROBE_CALIBRATE` / `Z_OFFSET_APPLY_PROBE` | Set the probe Z offset; the second one stores a live-babystepped offset. Then `SAVE_CONFIG`. |
+| `PID_CALIBRATE HEATER=extruder TARGET=245` | Hotend PID (`heater_bed`, 85 for the bed). Then `SAVE_CONFIG`. |
+| `BLTOUCH_DEBUG COMMAND=pin_down` / `pin_up` / `QUERY_PROBE` | CR Touch check: pin moves, `open` when free, `TRIGGERED` when pushed. |
+| `SET_GCODE_OFFSET Z_ADJUST=±0.01` | Babystep Z (Mainsail's Z-offset buttons do this). |
+| `M221 S<n>` | Flow %, still works. |
+| `PAUSE` / `RESUME` / `CANCEL_PRINT` | Mainsail macros. `M600` (slicer color change) calls `PAUSE`. |
+
+Klipper turns heaters and motors off after 30 idle minutes (`[idle_timeout]`). Motors off means
+**un-homed**, and the dual Z screws can drift, so home again before probing.
+
+## Marlin commands (retired 2026-12-23, rollback reference)
 
 | Command | What it does |
 |---|---|
@@ -55,19 +87,26 @@ for c in [b"M420 V\n", b"M851\n", b"M92\n", b"M503\n"]:
 | `M500` | Store to EEPROM. Nothing survives power-off without it. |
 | `M503` | Dump settings. |
 
-Marlin G-code has no conditionals, so the start script cannot abort on a missing mesh.
-Options: look for the grid from `M420 V`, an OctoPrint response plugin, or Klipper.
+Marlin G-code has no conditionals, so the start script cannot abort on a missing mesh. That
+was one reason for moving to Klipper. To roll back, flash a mriscoc `.bin` the same way, restore
+settings from `printer-state/marlin-final-2026-12-23.txt`, and switch the presets back to
+`gcode/marlin/` (and the `marlin2` flavor).
 
-## Mesh and Z offset: the order that works
+## Level, mesh and Z offset: the order that works (Klipper)
 
-1. Clean the bed, heat it to print temp, soak 5 min.
-2. Level (probe the grid). Store Settings.
-3. Start a real print. Live-adjust Z on the first layer until lines are slightly squished with no gaps and no ridges.
-4. Store Settings again, in the pause or right after.
+1. Check the gantry is level: printer off, measure frame top to X gantry at both ends; turn
+   one lead screw by hand to match. Couplers tight (see Hardware, Z axis).
+2. Clean the bed, heat it to print temp (85 °C), soak 5 min. Home (`G28`).
+3. `SCREWS_TILT_CALCULATE`. Turn each knob as told; repeat until all are within ~00:03.
+4. `BED_MESH_CALIBRATE`, then `SAVE_CONFIG`.
+5. Start a real print. Babystep Z on the first layer (Mainsail Z-offset buttons) until lines are
+   slightly squished with no gaps and no ridges. Then `Z_OFFSET_APPLY_PROBE` and `SAVE_CONFIG`
+   (after the print; `SAVE_CONFIG` restarts Klipper).
+6. `make cfg-pull`, `make log`, commit.
 
 Mesh and Z offset are additive. The paper test and the purge line are both unreliable on this
-printer. Fade must be off (`M420 Z0` in the start G-code) or the live-tuned value is wrong
-after the first few mm.
+printer. Fade must be off (`fade_end: 0`; `make check` enforces it) or the live-tuned value is
+wrong after the first few mm.
 
 Textured glass needs the nozzle ~0.05–0.1 mm closer than smooth glass.
 
@@ -105,8 +144,9 @@ Textured glass needs the nozzle ~0.05–0.1 mm closer than smooth glass.
 | Walls not fusing to each other | Temp +10, fan max 25, perimeters 30/25 mm/s, check Bowden tube seated in the heat break. |
 | Filament dragged between islands, blobs riding the nozzle | Wet filament. Dry it. Then retraction 4 mm, wipe on. |
 | Wavy walls, missed perimeters | Loose Y belt. Tension it. |
-| Scraping ~1 mm into the print | Mesh fade. `M420 Z0`. |
-| First layer thin in one corner with a mesh | Leveling OFF: phantom printer preset with bare `G28`. Or a bogus mesh point: check `M420 V`. |
+| Scraping ~1 mm into the print | Mesh fade. Klipper `fade_end: 0` (Marlin: `M420 Z0`). |
+| First layer thin in one corner with a mesh | Mesh not loaded: start G-code that skips `START_PRINT` (phantom preset). Or a bogus mesh point: check Mainsail's Heightmap page. |
+| Mesh slopes steadily left to right | X gantry not level / dual Z screws out of step (loose coupler). Fix the gantry, then re-mesh. |
 | Dim/glittery transparent | Use the Clear bundle: 0.3 layers, 100% aligned rectilinear, 245 °C, no fan, overlap 35%, slow. |
 
 Other settings used: scarf seams, seam rear, organic supports (contact 0.3, off by default),
@@ -122,5 +162,6 @@ the preview slider. Downloaded pre-sliced towers may contain `M92 E137` and `G29
 
 ## Open items
 
-- E-steps never measured properly. Quick fix is `M92 E112` + `M500`, flow back to 100, then tune the slicer multiplier 0.95–0.98.
+- Klipper bring-up: bed knobs (`SCREWS_TILT_CALCULATE`) and re-mesh after fixing the loose right Z coupler; first print to set Z offset live. PrusaSlicer Physical Printer (OctoPrint type, `printer.local`) for uploads.
+- E-steps are 112 (confirmed 2026-12-23) but never measured with a 100 mm extrude test; once done, flow back to 100 and tune the slicer multiplier 0.95–0.98.
 - Wall-to-wall fusing still marginal on the 0.6 nozzle; next test is 250 °C, fan 25, and reseating the Bowden tube.
