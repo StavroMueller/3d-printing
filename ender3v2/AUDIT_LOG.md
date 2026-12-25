@@ -109,3 +109,110 @@ Format: **date** — change — *why* — **result** — lesson.
 - Lesson: the slicer's printer preset is the source of truth for start G-code, not a file in a repo. Hence `make check` runs before every commit and diffs live presets against the repo.
 - Live filament preset has `filament_max_volumetric_speed = 11`; the 6 cap lives in the print preset. PrusaSlicer uses the lower of the two, so it is effective, but the check flags the filament value so it does not get lost if the print preset changes.
 - Feedback: "the USB snapshot steps should be optional, it won't always be plugged in" — `make snapshot` is a separate target, never part of `check` or the commit hook, and exits 0 with "skipped" when the port is absent.
+
+## 2026-12-10 — Overture TPU 95A black presets for the 0.6 nozzle
+- New filament preset 'Overture TPU 95A Black 0.6' and print preset '0.30mm TPU 0.6 nozzle @Ender3V2', derived from the PETG 0.6 V2 presets with the Inland TPU recipe: 230/225 C, bed 50/45, multiplier 1.05, cap 2.5 mm3/s, retract 1.5 at 20, no lift or wipe, fan 60-90 off first 2 layers, 3 perimeters, gyroid 25%, 15-30 mm/s
+- *Why:* Owner is buying black TPU for the Corredo case
+- **Result:** Not printed yet
+
+## 2026-12-10 — TPU 0.6 config bundle
+- bundles/Ender3V2_0.6_nozzle_TPU_bundle.ini: the Overture TPU print and filament presets as one importable bundle, no printer section
+- *Why:* Owner wants to import, not type
+- **Result:** TODO (fill in after the next print)
+
+## 2026-12-11 — Silk PLA presets and bundle for the 0.6 nozzle
+- Filament 'Silk PLA 0.6' (220/215 C, bed 60, fan 100, cap 6) and print '0.30mm Silk PLA 0.6 nozzle @Ender3V2' (3 perimeters, gyroid 20%, outer walls 25 mm/s), plus bundles/Ender3V2_0.6_nozzle_Silk_PLA_bundle.ini
+- *Why:* Owner is out of PETG and has silk PLA; for Corredo test pieces only
+- **Result:** Not printed yet
+
+## 2026-12-18 — Silk PLA preset named for the spool
+- Filament preset renamed 'Overture Silk PLA Gold 0.6' (vendor, colour); values unchanged
+- *Why:* Owner: Overture silk PLA, gold
+- **Result:** TODO (fill in after the next print)
+
+## 2026-12-18 — Silk PLA bonding pass
+- Filament 230/230 C (was 220/215), fan 50-70 off first 2 layers (was 100), cap 4 mm3/s (was 6), multiplier 1.03; print walls 25/20 mm/s (was 40/25), inner wall width 0.7, infill 35, solid 30; bundle rebuilt
+- *Why:* Owner: silk PLA test piece, walls did not bond, same symptom as PETG on 12-08
+- **Result:** Not printed yet. Two filaments with one symptom points at the machine: 100 mm extrusion test and Bowden reseat requested
+
+## 2026-12-21 — make slice: headless slicing from repo presets
+- tools/slice.py merges printer+print+filament presets, runs the prusa-slicer CLI, reads the G-code back (time, grams, temps, peak flow, bed bounds); output in sliced/ (git-ignored)
+- *Why:* Owner wants G-code made in the cloud session, no PrusaSlicer step
+- **Result:** Slices silk and TPU coupons here. Container has PrusaSlicer 2.7.2, owner's app is 2.9.6; no G-code from it printed yet
+
+## 2026-12-21 — Plates clear of the glass clips
+- *Why:* TODO
+- **Result:** TODO (fill in after the next print)
+
+## 2026-12-21 — Plates clear of the glass clips, slice check uses the bed shape
+- plates.py packs into 210 x 190. slice.py checks extrusion against bed_shape and an 8 mm clip strip, drops the skirt when a plate fills the bed, centres on the bed, prints the slicer's warnings
+- *Why:* Owner: glass clips reach 10 mm onto the glass at front and back (photo)
+- **Result:** 11 plates (7 rigid, 4 TPU) sliced in the container, all inside X 5..215 and Y 12..208. Not printed yet
+
+## 2026-12-21 — Per-project print settings
+- corredo/print.toml and trackball/print.toml hold what differs from the printer presets. slice.py finds the nearest print.toml above the STL and lays it over the presets. Corredo rigid: 4 perimeters, 25% infill, 4 bottom layers. Trackball: 0.2 mm layers, palm rest 15% infill
+- *Why:* Owner: each project folder should hold print configs optimised for that print
+- **Result:** All 11 Corredo plates re-sliced with them. Not printed yet
+
+## 2026-12-21 — Proof and final profiles per project
+- print.toml in corredo and trackball now has proof and final sections. make slice takes FOR=proof or final. Corredo proof 0.3 layers, 2 perimeters, 10 percent infill. Corredo final 0.2 layers, 4 perimeters, 25 percent infill, 7 top and 6 bottom layers
+- *Why:* Owner: every print gets a proof tuned for fit testing and speed, then a final tuned for quality
+- **Result:** 22 Corredo files sliced. Rigid proof 56 h, final 91 h. TPU 12 h either way. Not printed yet
+
+## 2026-12-21 — Silk PLA: longer retraction
+- Filament override retract 5.5 mm at 45 mm/s (printer preset is 4 mm at 60). Temperature left at 230 until the wall-bond check is in. Bundle rebuilt
+- *Why:* Owner photo of coupon 11 in silk at 230 C: heavy stringing between parts on every layer
+- **Result:** Not printed yet
+
+## 2026-12-21 — Silk walls still peel at 230 C: back to E-steps
+- None to presets. Diagnosis: this log (11-17, 11-27) has E-steps about 17 percent low at 93 for the geared extruder, fix never confirmed. Start G-code sends M221 S100, so a 120 percent flow set on the screen is reset at every print start
+- *Why:* Owner: fingernail goes between the outer walls of coupon 11 and splits them, after the hot and slow bonding pass
+- **Result:** Asked owner to read Steps/mm for E on the screen and, if 93, set 112 and store
+- Lesson: Read the printer README open items before tuning a filament recipe
+
+## 2026-12-21 — E-steps 93 to 112
+- Owner read E steps as 93 on the screen and set 112. Printer README updated
+- *Why:* Silk and PETG walls not bonding; printer was feeding about 17 percent lean
+- **Result:** TODO: reprint coupon 11 in silk and run the fingernail test
+
+## 2026-12-22 — Klipper config for the move to Mainsail OS
+- ender3v2/klipper printer.cfg, macros.cfg and README. New printer preset for Klipper. make slice takes FW=klipper. make check lints the Klipper preset by its START_PRINT macro. Extruder rotation_distance 28.571, equal to 112 steps per mm
+- *Why:* Owner is putting Mainsail OS on a Raspberry Pi to control the printer. Board is 4.2.2
+- **Result:** Not run on the printer. CR Touch offsets, z_offset, PID and the serial path are starting values to confirm
+
+## 2026-12-23 — Pi (printer.local, MainsailOS): Moonraker crash-loop fixed
+- *Why:* Mainsail showed 502 since 12-22; Moonraker killed with SIGILL on every start
+- **Result:** Rebuilt markupsafe 3.0.4, charset_normalizer 3.5.3, streaming_form_data 2.1.0 from source in ~/moonraker-env. Moonraker active, API answers. Klipper still in error: no printer.cfg, and the Ender runs Marlin, not Klipper firmware. The Pi has never driven the printer.
+- Lesson: Pi is a Model B Rev 2 (ARMv6). Updates can install prebuilt ARMv7 packages that crash it. If Moonraker dies with SIGILL after an update, rebuild the failing package with pip --no-binary.
+
+## 2026-12-23 — Switch Ender 3 V2 from Marlin to Klipper (Pi at printer.local)
+- Built Klipper v0.14.0-7-ge6c3e65fd for STM32F103, 28 KiB bootloader, USART1 250000 (klipper-ender3v2-20261223.bin, md5 725162c6258fd338dc902cac6620b262). New ender3v2/klipper/printer.cfg copied to the Pi. E-steps 112 -> rotation_distance 28.571. CR Touch is Z endstop, offsets X-45 Y-6.5 Z1.39 (start value). Mesh 6x6 at 10,10-185,210, fade_end 0. Last Marlin EEPROM saved to printer-state/marlin-final-2026-12-23.txt.
+- *Why:* Owner chose Klipper so the Pi and Mainsail can drive the printer; Marlin needs microSD for every print
+- **Result:** Flashed OK 2026-12-23 (MCU reports v0.14.0-7-ge6c3e65fd stm32f103xe, Klipper ready, extruder 26 °C, bed 28 °C). PID done 2026-12-23: hotend Kp 15.806 Ki 0.747 Kd 83.573 @245, bed Kp 67.521 Ki 2.981 Kd 382.340 @85 (saved). CR Touch check and homing OK 2026-12-23. Klipper mesh 2026-12-24 (6x6, bed 85 °C soaked 5 min): range 0.389 mm, left edge ~+0.2, right edge ~-0.1, a steady left-to-right slope not in the Marlin mesh (range ~0.17). Saved as default. PENDING: check X gantry level, live Z on first print + Z_OFFSET_APPLY_PROBE. Stock DWIN screen does not work under Klipper. PrusaSlicer start G-code still Marlin (M420 S1) and must move to START_PRINT; make check rules for M420 will need changing.
+- Lesson: Marlin's MPC and UBL mesh do not carry over; Klipper uses PID and its own bed_mesh, both redone from scratch.
+
+## 2026-12-25 — Presets, start/end G-code and make check moved to Klipper
+- Both printer presets: gcode_flavor klipper, start = SET_PRINT_STATS_INFO TOTAL_LAYER + START_PRINT BED/EXTRUDER, end = END_PRINT, autoemit_temperature_commands 0 (else PrusaSlicer heats before START_PRINT), machine_limits_usage time_estimate_only (Klipper ignores M201/M203), pause = PAUSE, layer change sets CURRENT_LAYER for Mainsail, thumbnails 32x32+300x300. All print presets: gcode_label_objects firmware (exclude objects). gcode/start.gcode + end.gcode now call the macros; Marlin versions kept in gcode/marlin/. printlab: Klipper start-gcode lint (M420 is now an error), printer.cfg lint (E-steps 112, fade_end 0, START_PRINT loads mesh), Pi drift check, cfg-pull/cfg-push via Moonraker, snapshot over the network. Makefile: cfg targets; make log now quotes T.
+- *Why:* Printer runs Klipper since 2026-12-23; Marlin M420 S1 in the start G-code would be ignored and print without the mesh
+- **Result:** TODO: make push (PrusaSlicer closed), add Physical Printer (OctoPrint type, printer.local), first print
+
+## 2026-12-25 — Live PrusaSlicer changes found by make pull
+- Filament Inland PETG+ Transparent Purple 0.6 V2: temp 240 -> 250, first layer 245 -> 250 (the 12-08 250 C wall-fusing test). Print 0.30mm PETG 0.6 nozzle V2: infill 100% (repo) -> 20% (live). New: print 0.30mm Silk PLA 0.6 nozzle, print 0.30mm TPU 0.6 nozzle, filament Overture Silk PLA Gold 0.6, filament Overture TPU 95A Black 0.6. Active: Silk PLA print + Overture Silk PLA Gold.
+- *Why:* Changed in PrusaSlicer without make pull; found 2026-12-25 while moving presets to Klipper
+- **Result:** TODO: owner to say whether the 250 C test fixed wall fusing (12-08 open item)
+
+## 2026-12-25 — printer.cfg: screws_tilt_adjust, idle_timeout 30 min, M600 macro
+- [screws_tilt_adjust] at the 4 knobs (right ones ~17 mm inboard, probe cannot reach), CW-M4. [idle_timeout] 1800 s. [gcode_macro M600] -> PAUSE for slicer color changes.
+- *Why:* Level the bed knobs before meshing; default 10 min idle timeout turned motors off, un-homed the printer and broke the first mesh attempt; Klipper has no M600
+- **Result:** screws_tilt + idle_timeout live on the Pi 2026-12-25; M600 in repo only until next cfg-push
+
+## 2026-12-25 — Right Z lead screw coupler set screws loose
+- Owner found the right-side coupler set screws loose (dual Z lead screw mod).
+- *Why:* Klipper mesh 2026-12-24 sloped ~0.3 mm left to right, unlike the Marlin mesh
+- **Result:** TODO: tighten, level gantry, re-measure knobs, re-mesh
+- Lesson: Check couplers and gantry level before blaming the mesh or the bed.
+
+## 2026-12-25 — Corredo branch merged into the Klipper migration
+- Kept from the PR: the live printer.cfg, the Klipper printer presets, printlab and the docs. Kept from the Corredo branch: corredo, make slice and tools/slice.py, the per-project print.toml files, the TPU and silk bundles, and the silk retraction of 5.5 mm at 45 that the PR's live copy predated. Dropped as superseded: the untested klipper/macros.cfg, klipper/README.md and the separate Klipper printer preset. slice.py now slices for Klipper only
+- *Why:* Owner asked that PR 1 lose nothing from the Corredo session
+- **Result:** make check passes. Coupon 11 slices and calls START_PRINT BED=60 EXTRUDER=230. Nothing printed under Klipper yet

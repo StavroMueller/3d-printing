@@ -10,7 +10,7 @@ A printable right-hand trackball body for the Ploopy Nano 2 board with a 38.1 mm
 | `variants/concepts4/trifoglio/trifoglio-top.stl` | PETG | flat joint face | off |
 | `variants/palm/trifoglio-palm-rest-right-hand-tpu.stl` | TPU, about 15 % infill | flat face | off |
 
-Sliced so far with a 0.6 mm nozzle at 0.2 mm layers.
+Sliced so far with a 0.6 mm nozzle at 0.2 mm layers. Those settings are in `print.toml`; `make slice` (repo root) applies them.
 
 `variants/concepts3/vite-m3/vite-m3-test-piece.stl` is a 20.5 x 38.4 x 17.4 mm cut of the key and hinge for checking the click before printing a whole top.
 

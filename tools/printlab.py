@@ -4,12 +4,15 @@
 Subcommands
   pull      copy live PrusaSlicer presets into ender3v2/presets/ and report drift
   push      copy ender3v2/presets/ back into PrusaSlicer (close PrusaSlicer first)
-  check     lint presets + gcode for the mistakes we've already made; exit 1 on failure
-  snapshot  dump printer EEPROM state over USB into ender3v2/printer-state/
-            (optional: skips quietly when the printer is not plugged in)
+  cfg-pull  copy the Pi's live printer.cfg (incl. SAVE_CONFIG data) into ender3v2/klipper/
+  cfg-push  upload ender3v2/klipper/printer.cfg to the Pi (refuses if the Pi has newer SAVE_CONFIG data)
+  check     lint presets, gcode and printer.cfg for the mistakes we've already made; exit 1 on failure
+  snapshot  record live Klipper state (mesh, Z offset, PID, E-steps) into ender3v2/printer-state/
+            (optional: skips quietly when the Pi is unreachable)
   log       append an entry to ender3v2/AUDIT_LOG.md
 
-Only stdlib is needed except for `snapshot`, which needs pyserial.
+The printer runs Klipper on a Pi (Mainsail/Moonraker) since 2026-12-23. Everything talks to
+Moonraker's HTTP API at PRINTER_HOST (default printer.local). Stdlib only.
 """
 from __future__ import annotations
 
@@ -20,8 +23,13 @@ import filecmp
 import os
 import re
 import shutil
+import json
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -30,13 +38,16 @@ PRESETS = PRINTER_DIR / "presets"
 STATE_DIR = PRINTER_DIR / "printer-state"
 AUDIT = PRINTER_DIR / "AUDIT_LOG.md"
 START_GCODE = PRINTER_DIR / "gcode" / "start.gcode"
+END_GCODE = PRINTER_DIR / "gcode" / "end.gcode"
+KLIPPER_CFG = PRINTER_DIR / "klipper" / "printer.cfg"
 
 SLICER = Path.home() / "Library" / "Application Support" / "PrusaSlicer"
 KINDS = ("printer", "print", "filament")
 
-SERIAL_PORT = os.environ.get("PRINTER_PORT", "/dev/cu.usbserial-14140")
-SERIAL_BAUD = 250000
+HOST = os.environ.get("PRINTER_HOST", "printer.local")
 HOTEND_MAX_VOLUMETRIC = 6.0  # stock Ender 3 V2 hotend, PETG
+E_STEPS = 112.0              # geared extruder, confirmed by owner 2026-12-23
+SAVE_MARK = "#*# <---------------------- SAVE_CONFIG ---------------------->"
 
 
 # ---------------------------------------------------------------- helpers
@@ -102,6 +113,82 @@ def active_presets() -> dict[str, str]:
 
 def say(msg: str) -> None:
     print(msg, flush=True)
+
+
+# ---------------------------------------------------------------- moonraker
+
+def mr(path: str, data: bytes | None = None, headers: dict | None = None, timeout: float = 10):
+    """Call Moonraker. Returns parsed JSON (dict) or raw bytes for file downloads."""
+    req = urllib.request.Request(f"http://{HOST}{path}", data=data, headers=headers or {})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        body = r.read()
+    try:
+        return json.loads(body)
+    except ValueError:
+        return body
+
+
+def mr_reachable() -> bool:
+    try:
+        mr("/server/info", timeout=4)
+        return True
+    except (urllib.error.URLError, OSError, TimeoutError):
+        return False
+
+
+def live_cfg_text() -> str:
+    return mr("/server/files/config/printer.cfg").decode("utf-8")
+
+
+def mr_upload_cfg(text: str) -> None:
+    b = uuid.uuid4().hex
+    body = (f"--{b}\r\nContent-Disposition: form-data; name=\"root\"\r\n\r\nconfig\r\n"
+            f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"printer.cfg\"\r\n"
+            f"Content-Type: text/plain\r\n\r\n").encode() + text.encode() + f"\r\n--{b}--\r\n".encode()
+    mr("/server/files/upload", data=body, headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+
+
+def printer_state() -> str:
+    r = mr("/printer/objects/query?print_stats")
+    return r["result"]["status"]["print_stats"]["state"]
+
+
+def save_block(text: str) -> str:
+    i = text.find(SAVE_MARK)
+    return text[i:].strip() if i >= 0 else ""
+
+
+def parse_klipper_cfg(text: str) -> dict[str, dict[str, str]]:
+    """Klipper config -> {section: {key: value}}, with the SAVE_CONFIG block applied on top.
+    Multi-line values (gcode, mesh points) are joined with newlines."""
+    def parse(lines):
+        out: dict[str, dict[str, str]] = {}
+        sec, key = None, None
+        for raw in lines:
+            line = raw.rstrip()
+            if not line.strip() or line.lstrip().startswith(("#", ";")):
+                continue
+            if line.startswith("[") and "]" in line:
+                sec, key = line[1:line.index("]")].strip(), None
+                out.setdefault(sec, {})
+                continue
+            if sec is None:
+                continue
+            if raw[:1] in (" ", "\t") and key:          # continuation line
+                out[sec][key] += "\n" + line.strip()
+                continue
+            m = re.match(r"([A-Za-z0-9_]+)\s*[:=]\s*(.*)", line)
+            if m:
+                key = m.group(1).lower()
+                out[sec][key] = re.split(r"\s+[#;]", m.group(2), maxsplit=1)[0].strip()
+        return out
+
+    main_part, _, saved = text.partition(SAVE_MARK)
+    cfg = parse(main_part.splitlines())
+    saved_lines = [l[4:] if l.startswith("#*# ") else l[3:] for l in saved.splitlines() if l.startswith("#*#")]
+    for sec, kv in parse(saved_lines).items():
+        cfg.setdefault(sec, {}).update(kv)
+    return cfg
 
 
 # ---------------------------------------------------------------- pull / push
@@ -170,6 +257,51 @@ def cmd_push(args) -> int:
     return 0
 
 
+def cmd_cfg_pull(args) -> int:
+    if not mr_reachable():
+        say(f"Pi not reachable at {HOST}; nothing pulled")
+        return 1
+    live = live_cfg_text()
+    repo = KLIPPER_CFG.read_text() if KLIPPER_CFG.exists() else ""
+    if live == repo:
+        say("printer.cfg: repo already matches the Pi")
+        return 0
+    for l in difflib.unified_diff(repo.splitlines(), live.splitlines(), "repo", "pi", lineterm="", n=0):
+        say("    " + l)
+    KLIPPER_CFG.parent.mkdir(parents=True, exist_ok=True)
+    KLIPPER_CFG.write_text(live)
+    say(f"wrote {KLIPPER_CFG.relative_to(REPO)}. Now `make log` what changed (e.g. SAVE_CONFIG after a mesh), then commit.")
+    return 0
+
+
+def cmd_cfg_push(args) -> int:
+    if not mr_reachable():
+        say(f"Pi not reachable at {HOST}; nothing pushed")
+        return 1
+    state = printer_state()
+    if state in ("printing", "paused"):
+        say(f"printer is {state}; not touching its config mid-print")
+        return 1
+    live = live_cfg_text()
+    repo = KLIPPER_CFG.read_text()
+    if live == repo:
+        say("printer.cfg: Pi already matches the repo")
+        return 0
+    if save_block(live) != save_block(repo) and not args.force:
+        say("The Pi's SAVE_CONFIG block (PID, mesh, Z offset) differs from the repo's: a SAVE_CONFIG ran\n"
+            "on the Pi since the last cfg-pull. Run `make cfg-pull` first, re-apply your edit, then push\n"
+            "(or --force to overwrite the Pi's saved calibration).")
+        return 1
+    mr_upload_cfg(repo)
+    say("uploaded printer.cfg to the Pi.")
+    if args.restart:
+        mr("/printer/gcode/script?" + urllib.parse.urlencode({"script": "RESTART"}), data=b"")
+        say("sent RESTART; Klipper reloads the config in a few seconds.")
+    else:
+        say("Restart Klipper to load it: Mainsail power menu > Klipper restart (or `make cfg-push RESTART=1`).")
+    return 0
+
+
 # ---------------------------------------------------------------- check
 
 class Lint:
@@ -185,29 +317,41 @@ class Lint:
 
 
 def lint_start_gcode(lint: Lint, where: str, lines: list[str]) -> None:
-    cmds = [l.split()[0] for l in lines if l]
+    """Klipper start gcode. Since 2026-12-23 the work lives in the START_PRINT macro in
+    klipper/printer.cfg; the slicer only calls it. Marlin-era lessons map onto Klipper as:
+    mesh must load (BED_MESH_PROFILE LOAD), never probe per print, never override E-steps."""
     full = [l for l in lines if l]
+    up = [l.upper() for l in full]
 
     def has(prefix: str) -> bool:
-        return any(l.startswith(prefix) for l in full)
+        return any(l.startswith(prefix) for l in up)
 
-    if "G28" not in cmds:
-        lint.err(where, "no G28 (home) in start gcode")
-    if not has("M420 S1"):
-        lint.err(where, "no `M420 S1` after G28: mesh will not load (2026-11-10 phantom preset bug)")
-    elif cmds.index("G28") > next(i for i, l in enumerate(full) if l.startswith("M420 S1")):
-        lint.err(where, "`M420 S1` comes before G28; G28 disables leveling again")
-    if has("G29"):
-        lint.err(where, "G29 present: this probes every print. Use M420 S1.")
-    if has("M92"):
-        lint.err(where, "M92 present: start gcode must never override E-steps (downloaded tower had M92 E137)")
-    fade = [l for l in full if re.match(r"M420\s+Z", l)]
-    if not fade:
-        lint.err(where, "no `M420 Z0`: fade default may be on; live-tuned Z offset drifts over 10 mm (2026-11-25)")
-    elif not any(re.match(r"M420\s+Z0(\.0*)?$", l) for l in fade):
-        lint.err(where, f"fade is ON ({fade[-1]}); must be `M420 Z0` (2026-11-25, found live again 2026-12-09)")
-    if not has("M420 V"):
-        lint.warn(where, "no `M420 V`: you lose the visible 'Bed Leveling ON' check")
+    if has("M420"):
+        lint.err(where, "M420 is Marlin-only; Klipper ignores it, so the mesh would NOT load. "
+                        "Use START_PRINT (2026-12-23 switch to Klipper)")
+    if has("G29") or has("BED_MESH_CALIBRATE"):
+        lint.err(where, "probes the bed every print. Mesh is probed once on a hot bed and loaded "
+                        "by START_PRINT (2026-11-09)")
+    if has("M92") or has("SET_ROTATION_DISTANCE"):
+        lint.err(where, "overrides E-steps; must stay 112 / rotation_distance 28.571 "
+                        "(downloaded tower had M92 E137, 2026-11-09)")
+    if has("START_PRINT"):
+        sp = next(l for l in up if l.startswith("START_PRINT"))
+        for p in ("BED=", "EXTRUDER="):
+            if p not in sp:
+                lint.err(where, f"START_PRINT without {p}: the macro falls back to its default temperature")
+    elif has("G28"):
+        g28 = next(i for i, l in enumerate(up) if l.startswith("G28"))
+        if not any(l.startswith("BED_MESH_PROFILE LOAD") for l in up[g28:]):
+            lint.err(where, "G28 without START_PRINT or `BED_MESH_PROFILE LOAD=default` after it: "
+                            "prints without the mesh (2026-11-10 phantom preset bug)")
+    else:
+        lint.err(where, "no START_PRINT (or G28): printer never homes")
+
+
+def lint_end_gcode(lint: Lint, where: str, lines: list[str]) -> None:
+    if not any(l.upper().startswith("END_PRINT") for l in lines if l):
+        lint.warn(where, "no END_PRINT: heaters/steppers shutdown lives in that macro")
 
 
 def lint_presets(lint: Lint) -> None:
@@ -221,6 +365,12 @@ def lint_presets(lint: Lint) -> None:
                 lint.err(where, "no start_gcode")
             else:
                 lint_start_gcode(lint, where, gcode_lines(ini["start_gcode"]))
+            lint_end_gcode(lint, where, gcode_lines(ini.get("end_gcode", "")))
+            if ini.get("gcode_flavor") != "klipper":
+                lint.err(where, f"gcode_flavor {ini.get('gcode_flavor')!r}; printer runs Klipper since 2026-12-23")
+            if "START_PRINT" in ini.get("start_gcode", "").upper() and ini.get("autoemit_temperature_commands") == "1":
+                lint.err(where, "autoemit_temperature_commands = 1: PrusaSlicer heats before START_PRINT, "
+                                "so the macro's order (bed, home, load mesh, then nozzle) is skipped")
             try:
                 if float(ini.get("retract_length", "0")) > 5:
                     lint.warn(where, f"retract_length {ini['retract_length']} > 5; geared extruder wants ~4 (2026-11-17)")
@@ -247,6 +397,8 @@ def lint_presets(lint: Lint) -> None:
                 except ValueError:
                     pass
         elif kind == "print":
+            if ini.get("gcode_label_objects", "firmware") != "firmware":
+                lint.warn(where, f"gcode_label_objects {ini['gcode_label_objects']!r}; 'firmware' lets Mainsail exclude a failed object")
             try:
                 ov = ini.get("infill_overlap", "25%")
                 if ov.endswith("%") and float(ov[:-1]) < 35:
@@ -271,8 +423,68 @@ def lint_presets(lint: Lint) -> None:
 
 
 def lint_repo_gcode(lint: Lint) -> None:
+    def lines(p: Path) -> list[str]:
+        return [l.split(";")[0].strip() for l in p.read_text().splitlines()]
     if START_GCODE.exists():
-        lint_start_gcode(lint, "gcode/start.gcode", [l.split(";")[0].strip() for l in START_GCODE.read_text().splitlines()])
+        lint_start_gcode(lint, "gcode/start.gcode", lines(START_GCODE))
+    if END_GCODE.exists():
+        lint_end_gcode(lint, "gcode/end.gcode", lines(END_GCODE))
+
+
+def lint_klipper_cfg(lint: Lint) -> None:
+    where = "klipper/printer.cfg"
+    if not KLIPPER_CFG.exists():
+        lint.err(where, "missing; the printer runs Klipper (2026-12-23)")
+        return
+    cfg = parse_klipper_cfg(KLIPPER_CFG.read_text())
+    ex = cfg.get("extruder", {})
+    try:
+        rd = float(ex.get("rotation_distance", "0"))
+        steps = float(ex.get("full_steps_per_rotation", "200")) * float(ex.get("microsteps", "16"))
+        if abs(steps / rd - E_STEPS) > 0.2:
+            lint.err(where, f"extruder rotation_distance {rd} = {steps / rd:.1f} steps/mm; geared extruder needs "
+                            f"{E_STEPS:.0f} (rotation_distance {steps / E_STEPS:.3f}, owner 2026-12-23)")
+    except (ValueError, ZeroDivisionError):
+        lint.err(where, "extruder rotation_distance missing or not a number")
+    fade = cfg.get("bed_mesh", {}).get("fade_end", "0")
+    try:
+        if float(fade) != 0:
+            lint.err(where, f"bed_mesh fade_end {fade}; must be 0. Fade made a live-tuned Z offset "
+                            "drift low and the nozzle plow ~1 mm up (2026-11-25, found again 2026-12-09)")
+    except ValueError:
+        pass
+    sp = cfg.get("gcode_macro START_PRINT", {}).get("gcode", "").upper()
+    if not sp:
+        lint.err(where, "no [gcode_macro START_PRINT]; the slicer start gcode calls it")
+    else:
+        i_home = sp.find("G28")
+        i_mesh = sp.find("BED_MESH_PROFILE LOAD")
+        if i_mesh < 0:
+            lint.err(where, "START_PRINT never loads a mesh (BED_MESH_PROFILE LOAD=default)")
+        elif i_home > i_mesh:
+            lint.err(where, "START_PRINT loads the mesh before G28; home first")
+        if "BED_MESH_CALIBRATE" in sp or "G29" in sp:
+            lint.err(where, "START_PRINT probes every print; load the saved mesh instead (2026-11-09)")
+    if "probe:z_virtual_endstop" not in cfg.get("stepper_z", {}).get("endstop_pin", ""):
+        lint.warn(where, "stepper_z endstop is not the CR Touch (probe:z_virtual_endstop)")
+    if "bed_mesh default" not in cfg:
+        lint.warn(where, "no saved mesh 'default' in SAVE_CONFIG: START_PRINT will stop with "
+                         "'Unknown profile'. Probe one (README > Klipper: level, mesh, Z offset)")
+    saved = save_block(KLIPPER_CFG.read_text())
+    for heater in ("extruder", "heater_bed"):
+        if f"#*# [{heater}]" not in saved:
+            lint.warn(where, f"no saved PID_CALIBRATE for {heater}; still on the example PID values")
+
+
+def lint_cfg_drift(lint: Lint) -> None:
+    if not mr_reachable():
+        lint.warn("drift", f"Pi not reachable at {HOST}; skipped printer.cfg comparison")
+        return
+    if not KLIPPER_CFG.exists():
+        return
+    if live_cfg_text() != KLIPPER_CFG.read_text():
+        lint.err("drift", "printer.cfg on the Pi differs from klipper/printer.cfg "
+                          "(SAVE_CONFIG on the Pi? `make cfg-pull`. Edited the repo? `make cfg-push`)")
 
 
 def lint_drift(lint: Lint) -> None:
@@ -294,23 +506,26 @@ def lint_audit(lint: Lint) -> None:
         return
     # presets changed in the working tree or index but no audit entry touched -> remind
     try:
-        r = subprocess.run(["git", "status", "--porcelain", "--", str(PRESETS), str(PRINTER_DIR / "gcode"), str(AUDIT)],
+        r = subprocess.run(["git", "status", "--porcelain", "--", str(PRESETS), str(PRINTER_DIR / "gcode"),
+                        str(KLIPPER_CFG.parent), str(AUDIT)],
                            capture_output=True, text=True, cwd=REPO)
     except FileNotFoundError:
         return
     lines = r.stdout.splitlines()
-    touched_presets = any("presets/" in l or "/gcode/" in l for l in lines)
+    touched_presets = any("presets/" in l or "/gcode/" in l or "/klipper/" in l for l in lines)
     touched_audit = any("AUDIT_LOG.md" in l for l in lines)
     if touched_presets and not touched_audit:
-        lint.err("audit", "presets/gcode changed but AUDIT_LOG.md not updated. `make log` first.")
+        lint.err("audit", "presets/gcode/printer.cfg changed but AUDIT_LOG.md not updated. `make log` first.")
 
 
 def cmd_check(args) -> int:
     lint = Lint()
     lint_repo_gcode(lint)
     lint_presets(lint)
+    lint_klipper_cfg(lint)
     if not args.no_drift:
         lint_drift(lint)
+        lint_cfg_drift(lint)
     if not args.no_audit:
         lint_audit(lint)
     for w in lint.warns:
@@ -326,62 +541,52 @@ def cmd_check(args) -> int:
 
 # ---------------------------------------------------------------- snapshot
 
-SNAPSHOT_CMDS = ["M115", "M503", "M420 V", "M851", "M92", "M221", "M301", "M900"]
-
-
 def cmd_snapshot(args) -> int:
-    try:
-        import serial  # type: ignore
-    except ImportError:
-        say("pyserial missing: pip install pyserial")
-        return 1
-    import time
-
-    port = args.port or SERIAL_PORT
-    if not Path(port).exists():
-        say(f"skipped: printer not on {port} (plug in USB, or set PRINTER_PORT=...)")
-        return 0  # optional step; never fail the workflow over an unplugged printer
-    say(f"opening {port} @ {SERIAL_BAUD} (printer must be idle, not printing from SD)")
-    s = serial.Serial(port, SERIAL_BAUD, timeout=1)
-    time.sleep(2)
-    s.reset_input_buffer()
-    out = [f"# snapshot {dt.datetime.now().isoformat(timespec='seconds')}  port={port}"]
-    for c in SNAPSHOT_CMDS:
-        s.write((c + "\n").encode())
-        buf, deadline = b"", time.time() + 4
-        while time.time() < deadline:
-            chunk = s.read(4096)
-            buf += chunk
-            if b"\nok" in buf or buf.endswith(b"ok\n") or buf.strip() == b"ok":
-                break
-        text = buf.decode(errors="replace").strip()
-        out.append(f"\n>>> {c}\n{text}")
-    s.close()
+    """Live Klipper state from Moonraker. Replaces the Marlin-era USB M503 dump
+    (last one: printer-state/marlin-final-2026-12-23.txt)."""
+    if not mr_reachable():
+        say(f"skipped: Pi not reachable at {HOST} (set PRINTER_HOST=... if it moved)")
+        return 0  # optional step; never fail the workflow over an offline printer
+    r = mr("/printer/objects/query?configfile=settings&bed_mesh&mcu&extruder&heater_bed&print_stats")["result"]["status"]
+    st = r["configfile"]["settings"]
+    info = mr("/printer/info")["result"]
+    ex, bed, probe = st.get("extruder", {}), st.get("heater_bed", {}), st.get("bltouch", {})
+    steps = float(ex.get("full_steps_per_rotation", 200)) * float(ex.get("microsteps", 16))
+    rd = float(ex.get("rotation_distance", 0) or 0)
+    mesh = r.get("bed_mesh", {})
+    out = [
+        f"# snapshot {dt.datetime.now().isoformat(timespec='seconds')}  host={HOST}",
+        f"klipper {info.get('software_version')}  state={info.get('state')}  mcu {r['mcu'].get('mcu_version')}",
+        f"print_stats: {r['print_stats'].get('state')}",
+        f"extruder rotation_distance {rd}  (= {steps / rd:.2f} steps/mm)" if rd else "extruder rotation_distance ?",
+        f"extruder PID  Kp {ex.get('pid_kp')}  Ki {ex.get('pid_ki')}  Kd {ex.get('pid_kd')}",
+        f"bed PID       Kp {bed.get('pid_kp')}  Ki {bed.get('pid_ki')}  Kd {bed.get('pid_kd')}",
+        f"probe offset  x {probe.get('x_offset')}  y {probe.get('y_offset')}  z_offset {probe.get('z_offset')}",
+        f"bed_mesh fade_end {st.get('bed_mesh', {}).get('fade_end')}  active profile {mesh.get('profile_name') or 'NONE'}",
+        f"saved mesh profiles: {', '.join(mesh.get('profiles', {})) or 'none'}",
+    ]
+    for name, prof in mesh.get("profiles", {}).items():
+        pts = prof.get("points", [])
+        flat = [v for row in pts for v in row]
+        out.append(f"\n[mesh {name}] rows front->back, range {max(flat) - min(flat):.3f} mm" if flat else f"\n[mesh {name}]")
+        out += ["  " + " ".join(f"{v:+.3f}" for v in row) for row in pts]
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     stamp = dt.date.today().isoformat()
-    dated = STATE_DIR / f"{stamp}.txt"
-    latest = STATE_DIR / "latest.txt"
+    dated, latest = STATE_DIR / f"{stamp}.txt", STATE_DIR / "latest.txt"
     body = "\n".join(out) + "\n"
     prev = latest.read_text() if latest.exists() else ""
     dated.write_text(body)
     latest.write_text(body)
     say(f"wrote {dated.relative_to(REPO)}")
     if prev:
-        diff = [l for l in difflib.unified_diff(
+        diff = list(difflib.unified_diff(
             [l for l in prev.splitlines() if not l.startswith("# snapshot")],
             [l for l in body.splitlines() if not l.startswith("# snapshot")],
-            "previous", "now", lineterm="", n=0)]
-        if diff:
-            say("changes since last snapshot:")
-            for l in diff:
-                say("    " + l)
-        else:
-            say("no change since last snapshot")
-    # headline facts
-    m = re.search(r"M92 .*?E(\d+(?:\.\d+)?)", body)
-    z = re.search(r"M851 X[-\d.]+ Y[-\d.]+ Z([-\d.]+)", body)
-    lev = re.search(r"Bed Leveling (ON|OFF)", body)
-    say(f"E-steps={m.group(1) if m else '?'}  Zoffset={z.group(1) if z else '?'}  leveling={lev.group(1) if lev else '?'}")
+            "previous", "now", lineterm="", n=0))
+        say("changes since last snapshot:" if diff else "no change since last snapshot")
+        for l in diff:
+            say("    " + l)
+    say("\n".join(out[3:7]))
     return 0
 
 
@@ -421,13 +626,20 @@ def main(argv=None) -> int:
     p.add_argument("--force", action="store_true", help="push even if PrusaSlicer is running")
     p.set_defaults(fn=cmd_push)
 
-    p = sub.add_parser("check", help="lint presets, gcode, drift and audit log")
+    p = sub.add_parser("cfg-pull", help="copy the Pi's printer.cfg into the repo")
+    p.set_defaults(fn=cmd_cfg_pull)
+
+    p = sub.add_parser("cfg-push", help="upload the repo's printer.cfg to the Pi")
+    p.add_argument("--force", action="store_true", help="overwrite even if the Pi has newer SAVE_CONFIG data")
+    p.add_argument("--restart", action="store_true", help="send RESTART after uploading")
+    p.set_defaults(fn=cmd_cfg_push)
+
+    p = sub.add_parser("check", help="lint presets, gcode, printer.cfg, drift and audit log")
     p.add_argument("--no-drift", action="store_true")
     p.add_argument("--no-audit", action="store_true")
     p.set_defaults(fn=cmd_check)
 
-    p = sub.add_parser("snapshot", help="dump printer EEPROM state over USB")
-    p.add_argument("--port")
+    p = sub.add_parser("snapshot", help="record live Klipper state from the Pi")
     p.set_defaults(fn=cmd_snapshot)
 
     p = sub.add_parser("log", help="append an AUDIT_LOG entry")
