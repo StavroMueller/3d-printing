@@ -7,7 +7,8 @@ into a deep groove, in, and down behind a shallow bar, the way a glass pane sits
 
 ## Status
 
-Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm square, 2.9 mm thick.
+**The owner chose the Specchio tile (no masks) for the door**; see its section below. The masked tile and its
+parts stay in the folder. Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm square, 2.9 mm thick.
 
 - `swing.py` searches every lift, depth and tilt of the slide in the cell's section. The slide goes in, and
   has to be lifted 2.1 mm before it can come out. The same holds for a mount 0.3 mm taller or 0.4 mm thicker.
@@ -18,7 +19,8 @@ Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm squ
 - Nothing stands behind the film: no diffuser, so both faces show the picture. From the rear the mount's
   back is seen through a 66 x 61 mm bevelled opening.
 - **Not measured, and needed before the frame is cut:** the door opening's width and height, and the heights
-  of the two hinge cutouts. The door is drawn 800 x 1789 mm (31.5 x 70.4 in). If the opening is a standard
+  of the two hinge cutouts. With Specchio the door is drawn 800 x 1841 mm (31.5 x 72.5 in); with the masked
+  tile, 800 x 1789 mm (31.5 x 70.4 in). If the opening is a standard
   80 in, the top hinge cutout may sit above this door's top.
 - Not measured: the mount's picture window (54 mm is an estimate; it sets the mask openings), how much the
   mounts vary, and how tight the keys press in.
@@ -28,7 +30,7 @@ Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm squ
 - A hinge screw and a rod hole at the same height would meet inside the 19 mm stile. Rod heights are in
   `facts.json`; check them against the hinge cutouts once those are measured.
 
-**Print the two proof plates first** and try real slides in them. The full set waits on that.
+**Print `specchio-proof.stl` first** and try real slides in it. The full set waits on that.
 
 ## Parts to print
 
@@ -107,9 +109,11 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
   The bottom row's ridge stands on the mid rail.
 - `swing.py specchio` runs the same search: the slide goes in and needs 2.1 mm of lift to come out.
 - A fingernail notch under each slide's foot is cut from the front only.
-- Not designed yet: a gel pane or blind for a cell with no slide. `instructions.png` shows the masked
-  version; for Specchio leave out the keys, and take the hole heights from `specchio-facts.json`
-  (1227, 1392, 1557 and 1722 mm, 19 mm behind the front face).
+- Not designed yet: a gel pane or blind for a cell with no slide.
+- `instructions.png` shows this tile. The rod holes are at 1227, 1392, 1557 and 1722 mm from the door's
+  bottom, 19 mm behind the front face (`specchio-facts.json`).
+- The stiles are 1841 mm, 12 mm longer than a 6 ft board: buy 8 ft boards.
+- `assembly.png` and `door.png` still show the masked tile.
 - `specchio-proof.stl` (a 1 x 2 tile and a 1 x 1 tile; 2 h 28 min, 50 g) tests the slide's fit, the rod hole
   and the ridge in its groove.
 

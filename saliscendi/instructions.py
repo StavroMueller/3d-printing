@@ -1,8 +1,8 @@
 """Wordless assembly instructions for the canvas door, as line drawings.
 
 Run:  python3 -I saliscendi/instructions.py     (writes instructions.png beside this file)
-The door is built face down: x across, y up the door, z up from the bench. Tiles are drawn simplified
-(plain openings, rod hole, key slots) so the lines stay readable.
+The door is built face down with the Specchio tile: x across, y up the door, z up from the bench. Tiles are
+drawn simplified (plain openings, rod hole, the ridge underneath) so the lines stay readable.
 """
 import os, sys
 import numpy as np, trimesh, matplotlib
@@ -13,16 +13,16 @@ from manifold3d import Manifold
 from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "corredo")]
-import cell, door, kit, render, saliscendi as s, swing
+import door, kit, render, saliscendi as s, specchio as sp, swing
 
-F = door.facts("tela")
+F = door.facts("tela", sp.LATTICE)
 (DOOR_W, DOOR_H), BETWEEN = F["door_mm"], F["between_stiles_mm"]
-TILE = 2 * cell.PITCH
-Z = door.REVEAL                                        # lattice's front face above the bench
+TILE_W, TILE_H = 2 * sp.PITCH_X, 2 * sp.PITCH
+Z = (door.FRAME_DEEP - sp.DEPTH) / 2                   # lattice's front face above the bench
 X0 = door.STILE + (BETWEEN - F["lattice_mm"][0]) / 2   # lattice's left edge
 MID_Y = door.BOTTOM_RAIL + door.CANVAS[1]
 ROD_LEN = F["cut_list_mm"]["1/4 in rods (4)"]
-ROD_Y, ROD_Z = cell.PITCH + door.ROD_Y, cell.ROD_Z     # the rod in a tile's own coordinates
+ROD_Y, ROD_Z = TILE_H / 2, sp.ROD_Z                    # the rod in a tile's own coordinates: through the middle web
 HOLES = F["rod_holes"]
 WHITE, GREY = 1.0, 0.72                                # grey marks the part each step adds
 
@@ -66,14 +66,11 @@ def line_art(scene, azimuth, elevation, pixel):
 
 # --- Parts ------------------------------------------------------------------------------------------
 def simple_tile():
-    """A tile with its detail left out: four openings, the rod hole, the key slots."""
-    body = Manifold.cube([TILE, TILE, cell.DEPTH])
-    hole = kit.slab(cell.REAR_X, cell.REAR_Y, cell.DEPTH + 2).translate([0, 0, -1])
-    slot = s.butterfly(s.KEY_FIT).extrude(s.KEY_DEEP + 1).translate([0, 0, cell.DEPTH - s.KEY_DEEP])
-    cut = [hole.translate([(c + .5) * cell.PITCH, (r + .5) * cell.PITCH, 0]) for c in (0, 1) for r in (0, 1)]
-    cut += [slot.translate([x, (r + .5) * cell.PITCH, 0]) for x in (0, TILE) for r in (0, 1)]
-    cut += [slot.rotate([0, 0, 90]).translate([(c + .5) * cell.PITCH, y, 0]) for y in (0, TILE) for c in (0, 1)]
-    cut.append(Manifold.cylinder(TILE + 2, s.ROD_HOLE / 2, s.ROD_HOLE / 2, 32).rotate([0, 90, 0]).translate([-1, ROD_Y, ROD_Z]))
+    """A tile with its detail left out: four openings, the rod hole, the ridge underneath."""
+    body = Manifold.cube([TILE_W, TILE_H, sp.DEPTH]) + sp.ridge(TILE_W - 6).translate([3, 0, 0])
+    hole = kit.slab(sp.OPEN_W, sp.MOUNT - sp.LIP_UP - sp.CATCH, sp.DEPTH + 2).translate([0, 0, -1])
+    cut = [hole.translate([(c + .5) * sp.PITCH_X, r * sp.PITCH + sp.SEAT - sp.SEAM_Y + sp.MOUNT / 2, 0]) for c in (0, 1) for r in (0, 1)]
+    cut.append(Manifold.cylinder(TILE_W + 2, s.ROD_HOLE / 2, s.ROD_HOLE / 2, 32).rotate([0, 90, 0]).translate([-1, ROD_Y, ROD_Z]))
     return body - Manifold.batch_boolean(cut, __import__("manifold3d").OpType.Add)
 
 
@@ -102,9 +99,9 @@ def canvas(layer, lift=0.0):
 
 def row(k, shift=0.0):
     """Tile row k of the lattice with its rod, where it sits in the door (or shifted along x)."""
-    y = F["row_line_mm"] + cell.SEAM_Y + k * TILE
+    y = F["row_line_mm"] + sp.SEAM_Y + k * TILE_H
     tile = simple_tile()
-    tiles = [tile.translate([X0 + c * TILE + shift, y, Z]) for c in range(door.COLS // 2)]
+    tiles = [tile.translate([X0 + c * TILE_W + shift, y, Z]) for c in range(door.COLS // 2)]
     return tiles, rod((DOOR_W - ROD_LEN) / 2 + shift).translate([0, y, Z])
 
 
@@ -176,37 +173,27 @@ def step_frame(ax):
 def step_thread(ax):
     """The rod goes through the hole in the middle rib of every tile in a row."""
     gap, tile = 34, simple_tile()
-    tiles = [tile.translate([c * (TILE + gap), 0, 0]) for c in range(5)]
+    tiles = [tile.translate([c * (TILE_W + gap), 0, 0]) for c in range(5)]
     start = -330
     image, p = line_art([(mesh(tiles), WHITE), (mesh(rod(start)), GREY)], -105, 42, pixel=0.55); show(ax, image, 3)
     arrow(ax, p, [start - 150, ROD_Y, ROD_Z], [start - 20, ROD_Y, ROD_Z])
-    ax.plot(*np.array([p([start + ROD_LEN, ROD_Y, ROD_Z]), p([5 * TILE + 4 * gap + 40, ROD_Y, ROD_Z])]).T, color="black", lw=2.5, ls=(0, (6, 5)))
-    note(ax, p, [2 * (TILE + gap) + TILE / 2, -70, 0], "5x tile, rear face up"); note(ax, p, [start + 80, ROD_Y + 75, ROD_Z], "1x rod")
-    close, q = line_art([(mesh(tile), WHITE), (mesh(rod(TILE + 22, 150)), GREY)], -28, 26, pixel=0.14)
-    inset, r0, c0 = detail(ax, (0.74, 0.40, 0.25), close, q([TILE, ROD_Y, ROD_Z]), 330)
-    tip, tail = q([TILE + 22, ROD_Y, ROD_Z]) - [c0, r0], q([TILE + 150, ROD_Y, ROD_Z]) - [c0, r0]
+    ax.plot(*np.array([p([start + ROD_LEN, ROD_Y, ROD_Z]), p([5 * TILE_W + 4 * gap + 40, ROD_Y, ROD_Z])]).T, color="black", lw=2.5, ls=(0, (6, 5)))
+    note(ax, p, [2 * (TILE_W + gap) + TILE_W / 2, -70, 0], "5x tile, rear face up, ridge toward the door's bottom"); note(ax, p, [start + 80, ROD_Y + 75, ROD_Z], "1x rod")
+    close, q = line_art([(mesh(tile), WHITE), (mesh(rod(TILE_W + 22, 150)), GREY)], -28, 26, pixel=0.14)
+    inset, r0, c0 = detail(ax, (0.74, 0.40, 0.25), close, q([TILE_W, ROD_Y, ROD_Z]), 330)
+    tip, tail = q([TILE_W + 22, ROD_Y, ROD_Z]) - [c0, r0], q([TILE_W + 150, ROD_Y, ROD_Z]) - [c0, r0]
     inset.annotate("", xy=tip + (tip - tail) * 0.05, xytext=tip + (tail - tip) * 0.55, arrowprops=dict(arrowstyle="-|>", lw=4, color="black", mutation_scale=28))
-    ax.text(0.865, 0.38, "the hole is in the tile's edge,\nin the middle rib", transform=ax.transAxes, fontsize=17, ha="center", va="top")
-
-
-def step_keys(ax):
-    tile = simple_tile()
-    key = s.key().rotate([180, 0, 0])
-    keys = [key.translate([TILE, (r + .5) * cell.PITCH, cell.DEPTH + 38]) for r in (0, 1)]
-    image, p = line_art([(mesh([tile, tile.translate([TILE, 0, 0])]), WHITE), (mesh(keys), GREY), (mesh(rod(-40, 2 * TILE + 80)), WHITE)], -112, 48, pixel=0.3); show(ax, image, 4)
-    for r in (0, 1):
-        arrow(ax, p, [TILE, (r + .5) * cell.PITCH, cell.DEPTH + 30], [TILE, (r + .5) * cell.PITCH, cell.DEPTH + 6])
-    note(ax, p, [TILE, -55, 0], "2x key at every joint\npress in flush")
+    ax.text(0.865, 0.38, "the hole is in the tile's edge,\nin the middle bar", transform=ax.transAxes, fontsize=17, ha="center", va="top")
 
 
 def step_rows(ax):
     frame = [stile(), rail(door.BOTTOM_RAIL, 0), rail(door.MID_RAIL, MID_Y), canvas(0), canvas(1)]
     shift = 95
     tiles, bar = row(0, shift)
-    image, p = line_art([(mesh(frame), WHITE), (mesh(tiles), WHITE), (mesh(bar), GREY)], *VIEW, pixel=1.3); show(ax, image, 5)
+    image, p = line_art([(mesh(frame), WHITE), (mesh(tiles), WHITE), (mesh(bar), GREY)], *VIEW, pixel=1.3); show(ax, image, 4)
     y = HOLES["heights_from_door_bottom_mm"][0]
     arrow(ax, p, [DOOR_W + shift + 90, y, 24], [DOOR_W + shift - 10, y, 24])
-    note(ax, p, [DOOR_W / 2 - 120, MID_Y - 230, 38], "4x\none row on another")
+    note(ax, p, [DOOR_W / 2 - 120, MID_Y - 230, 38], "4x\neach row's ridge sits in\nthe groove of the row below")
     piece = block(door.STILE, 150, door.FRAME_DEEP, [0, 0, 0]) - Manifold.cylinder(HOLES["depth_mm"] + 1, 3.5, 3.5, 24).rotate([0, 90, 0]).translate([door.STILE - HOLES["depth_mm"], 75, HOLES["from_front_face_mm"]])
     end = Manifold.cylinder(110, 3.175, 3.175, 24).rotate([0, 90, 0]).translate([door.STILE + 22, 75, HOLES["from_front_face_mm"]])
     close, q = line_art([(mesh(piece), WHITE), (mesh(end), GREY)], -30, 26, pixel=0.14)
@@ -219,7 +206,7 @@ def step_close(ax):
     frame = [stile(), rail(door.BOTTOM_RAIL, 0), rail(door.MID_RAIL, MID_Y), canvas(0), canvas(1)]
     lattice = [part for k in range(4) for part in row(k)[0]] + [row(k)[1] for k in range(4)]
     added = [stile(True, 90), rail(door.TOP_RAIL, DOOR_H - door.TOP_RAIL, (0, 90))]
-    image, p = line_art([(mesh(frame), WHITE), (mesh(lattice), WHITE), (mesh(added), GREY)], *VIEW, pixel=1.3); show(ax, image, 6)
+    image, p = line_art([(mesh(frame), WHITE), (mesh(lattice), WHITE), (mesh(added), GREY)], *VIEW, pixel=1.3); show(ax, image, 5)
     arrow(ax, p, [DOOR_W + 190, DOOR_H * 0.6, 19], [DOOR_W + 100, DOOR_H * 0.6, 19])
     arrow(ax, p, [DOOR_W / 2, DOOR_H + 190, 19], [DOOR_W / 2, DOOR_H + 100, 19])
     note(ax, p, [DOOR_W + 150, DOOR_H * 0.6 - 260, 19], "onto all\n4 rod ends")
@@ -227,36 +214,34 @@ def step_close(ax):
 
 def step_slide(ax):
     """Cut through one cell, front face on the left: up into the groove, in, and down behind the bar."""
-    plastic = np.array([(-30, 0), (cell.PITCH + 30, 0), (cell.PITCH + 30, cell.DEPTH), (-30, cell.DEPTH)])
+    plastic = np.array([(-30, 0), (sp.PITCH + 30, 0), (sp.PITCH + 30, sp.DEPTH), (-30, sp.DEPTH)])
     ax.add_patch(Polygon(plastic[:, ::-1], fc="0.72", ec="black", lw=2))
-    for offset in (-cell.PITCH, 0, cell.PITCH):
-        ax.add_patch(Polygon(np.array(cell.section_yz())[:, ::-1] + [0, offset], fc="white", ec="black", lw=2))
+    for offset in (-sp.PITCH, 0, sp.PITCH):
+        ax.add_patch(Polygon(np.array(sp.section_yz())[:, ::-1] + [0, offset], fc="white", ec="black", lw=2))
 
     def stack(lift, depth, tilt, **style):
-        """Mask and slide as one slab, in a pose from swing.py."""
-        outline = np.array(swing.pose(cell.MOUNT, cell.STACK, lift, depth, tilt).exterior.coords)
+        """The slide in a pose from swing.py."""
+        outline = np.array(swing.pose(sp.MOUNT, sp.STACK, lift, depth, tilt, sp).exterior.coords)
         ax.add_patch(Polygon(outline[:, ::-1], **style))
 
-    lifts, depths, tilts, free = swing.free_poses(cell.MOUNT, cell.STACK)
+    lifts, depths, tilts, free = swing.free_poses(sp.MOUNT, sp.STACK, sp)
     k, i = int(np.argmin(abs(tilts - 9))), int(np.argmin(abs(lifts - 2.4)))       # tipped 9 degrees, lifted into the groove
     j = np.flatnonzero(free[i, :, k])[-1]                                          # and as far in as it goes
     stack(lifts[i], depths[j], tilts[k], fc="0.35", ec="black", lw=2)
     stack(0, 0, 0, fc="none", ec="black", lw=2.5, ls="--")
     grab = dict(arrowstyle="-|>", lw=4, color="black", mutation_scale=28)
-    ax.annotate("", xy=(-14, 66), xytext=(-14, 40), arrowprops=grab); ax.text(-19, 53, "1", fontsize=26, fontweight="bold", ha="right", va="center")
-    ax.annotate("", xy=(2, 14), xytext=(-18, 14), arrowprops=grab); ax.text(-8, 20, "2", fontsize=26, fontweight="bold", ha="center")
-    ax.annotate("", xy=(cell.DEPTH + 10, 28), xytext=(cell.DEPTH + 10, 50), arrowprops=grab); ax.text(cell.DEPTH + 15, 39, "3", fontsize=26, fontweight="bold", va="center")
-    ax.text(-26, -14, "front", fontsize=15, ha="center"); ax.text(cell.DEPTH + 16, -14, "rear", fontsize=15, ha="center")
-    ax.text(cell.DEPTH + 4, cell.PITCH + 28, "mask in front,\nslide behind", fontsize=17, va="center")
-    ax.set_xlim(-45, cell.DEPTH + 40); ax.set_ylim(-22, cell.PITCH + 40); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
-    ax.text(0.03, 0.97, "7", transform=ax.transAxes, fontsize=54, fontweight="bold", va="top")
+    ax.annotate("", xy=(-16, 72), xytext=(-16, 46), arrowprops=grab); ax.text(-21, 59, "1", fontsize=26, fontweight="bold", ha="right", va="center")
+    ax.annotate("", xy=(0, 20), xytext=(-20, 20), arrowprops=grab); ax.text(-10, 26, "2", fontsize=26, fontweight="bold", ha="center")
+    ax.annotate("", xy=(sp.DEPTH + 10, 34), xytext=(sp.DEPTH + 10, 56), arrowprops=grab); ax.text(sp.DEPTH + 15, 45, "3", fontsize=26, fontweight="bold", va="center")
+    ax.text(-26, -14, "front", fontsize=15, ha="center"); ax.text(sp.DEPTH + 16, -14, "rear", fontsize=15, ha="center")
+    ax.set_xlim(-45, sp.DEPTH + 40); ax.set_ylim(-22, sp.PITCH + 40); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+    ax.text(0.03, 0.97, "6", transform=ax.transAxes, fontsize=54, fontweight="bold", va="top")
 
 
 def parts(ax):
     """What is on the bench before starting."""
-    lines = ["%dx  tile" % F["tiles"], "%dx  key" % F["keys"], "4x  1/4 in rod, %.0f mm" % ROD_LEN, "2x  stile, 1x2, %.0f mm" % DOOR_H,
-             "2x  rail, 2x2, %.0f mm" % BETWEEN, "1x  rail, 2x4, %.0f mm" % BETWEEN, "2x  canvas, 30 x 40 in", "12x  screw, 2-1/2 in", "2x  hinge, 3-1/2 in",
-             "%dx  mask" % F["cells"], "%dx  slide" % F["cells"]]
+    lines = ["%dx  tile" % F["tiles"], "4x  1/4 in rod, %.0f mm" % ROD_LEN, "2x  stile, 1x2, %.0f mm" % DOOR_H,
+             "2x  rail, 2x2, %.0f mm" % BETWEEN, "1x  rail, 2x4, %.0f mm" % BETWEEN, "2x  canvas, 30 x 40 in", "12x  screw, 2-1/2 in", "2x  hinge, 3-1/2 in", "%dx  slide" % F["cells"]]
     ax.text(0.08, 0.90, "\n".join(lines), transform=ax.transAxes, fontsize=24, va="top", linespacing=1.9)
     ax.set_xticks([]); ax.set_yticks([])
 
@@ -265,8 +250,9 @@ def main():
     fig = plt.figure(figsize=(30, 34)); grid = fig.add_gridspec(3, 4, height_ratios=[1.15, 0.62, 1.15])
     parts(fig.add_subplot(grid[0, 0])); step_drill(fig.add_subplot(grid[0, 1])); step_frame(fig.add_subplot(grid[0, 2:]))
     step_thread(fig.add_subplot(grid[1, :]))
-    step_keys(fig.add_subplot(grid[2, 0])); step_rows(fig.add_subplot(grid[2, 1])); step_close(fig.add_subplot(grid[2, 2])); step_slide(fig.add_subplot(grid[2, 3]))
-    fig.suptitle("SALISCENDI", fontsize=40, fontweight="bold", x=0.02, ha="left")
+    last = grid[2, :].subgridspec(1, 3)
+    step_rows(fig.add_subplot(last[0])); step_close(fig.add_subplot(last[1])); step_slide(fig.add_subplot(last[2]))
+    fig.suptitle("SALISCENDI · specchio tile", fontsize=40, fontweight="bold", x=0.02, y=0.995, ha="left")
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "instructions.png"), dpi=50, facecolor="white"); plt.close(fig)
 
 
