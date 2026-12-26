@@ -33,7 +33,7 @@ The store will crosscut the boards. Nothing needs ripping.
 ## Art store
 
 - [ ] 30 x 40 in stretched canvas, 3/4 in deep, 2: back to back they fill the frame's 38 mm, and each face
-      shows a painting. One is enough if the rear may show stretcher bars.
+      shows a painting. Check the depth on the label: deeper canvases will not fit.
 
 ## Theatre or photo supplier (optional)
 

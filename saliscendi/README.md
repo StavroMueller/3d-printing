@@ -22,8 +22,8 @@ Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm squ
   80 in, the top hinge cutout may sit above this door's top.
 - Not measured: the mount's picture window (54 mm is an estimate; it sets the mask openings), how much the
   mounts vary, and how tight the keys press in.
-- Assumed: two canvases, each 3/4 in deep, back to back, so each face shows a painting. The owner asked for
-  one canvas; one leaves stretcher bars showing on the rear face.
+- Two canvases stand back to back, so each face shows a painting (the owner's choice). Their 3/4 in depth is
+  assumed, not measured.
 - Not calculated: sag of the lattice and the load on the hinges. The lattice is about 1.9 kg before slides.
 - A hinge screw and a rod hole at the same height would meet inside the 19 mm stile. Rod heights are in
   `facts.json`; check them against the hinge cutouts once those are measured.
@@ -79,7 +79,7 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 - The stile is only 19 mm thick where the hinge screws go in. Use the 3/4 in screws, and a hardwood 1x2 on
   the hinge side.
 - Build it face down: bottom rail, hinge stile, canvases, mid rail; then a row of five tiles on its rod, keys
-  pressed in between, and so on up; then the top rail and the second stile. `assembly.png` shows the steps.
+  pressed in between, and so on up; then the top rail and the second stile. `instructions.png` shows the steps.
 
 `door.py` also holds `finestra`, the layout with slides from top to bottom (220 slides, 55 tiles).
 
@@ -120,6 +120,7 @@ From the designer's review of the first renders:
 - `swing.py`: the proof that a slide goes in and stays in.
 - `sheet.py`: `saliscendi.png` (the parts) and `door.png` (both layouts against the light, and both sections).
 - `assembly.py`: `assembly.png`, the door in 3D as it is built and as it stands.
+- `instructions.py`: `instructions.png`, the assembly as numbered line drawings. Start there to build it.
 - `print.toml`: proof and final slicing profiles; `make slice` (repo root) applies them.
 - `SHOPPING.md`: what to buy, and what is bought.
 
@@ -143,4 +144,8 @@ python3 -I saliscendi/sheet.py
 python3 -I saliscendi/assembly.py
 ```
 
-The last one takes about a minute; the others take seconds.
+```bash
+python3 -I saliscendi/instructions.py
+```
+
+The last two take about a minute each; the others take seconds.

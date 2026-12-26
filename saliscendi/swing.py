@@ -20,18 +20,21 @@ def section(back):
     return box(-30, 0, cell.PITCH + 30, cell.DEPTH).difference(void).union(box(-30, back, cell.PITCH + 30, cell.DEPTH))
 
 
+def pose(height, thick, lift, depth, tilt):
+    """The stack's outline in (y, z): lifted, pushed in by `depth`, its foot swung `tilt` degrees toward the viewer."""
+    turned = affinity.rotate(box(0, 0, height, thick), tilt, origin=(height, thick))
+    turned = affinity.translate(turned, -turned.bounds[0])
+    return affinity.translate(turned, cell.SEAT + lift + 0.03, cell.LIP + 0.03 + depth)
+
+
 def free_poses(height, thick):
     lifts = np.arange(0, 5.0, STEP_LIFT); depths = np.arange(-14, 3.0, STEP_DEPTH); tilts = np.arange(0, 20.1, STEP_TILT)
     plastic = section(cell.LEDGE_Z + cell.SIDE_GAP).buffer(-0.02); prepare(plastic)
-    stack = box(0, 0, height, thick)
     free = np.zeros((len(lifts), len(depths), len(tilts)), bool)
     for k, tilt in enumerate(tilts):                       # the foot swings out toward the viewer, the head stays in the groove
-        turned = affinity.rotate(stack, tilt, origin=(height, thick))
-        turned = affinity.translate(turned, -turned.bounds[0])
         for i, lift in enumerate(lifts):
             for j, depth in enumerate(depths):
-                pose = affinity.translate(turned, cell.SEAT + lift + 0.03, cell.LIP + 0.03 + depth)
-                free[i, j, k] = not plastic.intersects(pose)
+                free[i, j, k] = not plastic.intersects(pose(height, thick, lift, depth, tilt))
     return lifts, depths, tilts, free
 
 
