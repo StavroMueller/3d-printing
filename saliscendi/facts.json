@@ -1,0 +1,285 @@
+{
+ "doors": {
+  "finestra": {
+   "cells": 220,
+   "tiles": 55,
+   "keys": 188,
+   "lattice_mm": [
+    760.0,
+    1672.0
+   ],
+   "lattice_from_mm": 89.0,
+   "between_stiles_mm": 760.0,
+   "door_mm": [
+    812.0,
+    1799.0
+   ],
+   "door_in": [
+    32.0,
+    70.8
+   ],
+   "canvas_mm": null,
+   "cut_list_mm": {
+    "stiles (2)": [
+     26.0,
+     38.0,
+     1799.0
+    ],
+    "top rail": [
+     38.0,
+     38.0,
+     760.0
+    ],
+    "bottom rail": [
+     89.0,
+     38.0,
+     760.0
+    ],
+    "1/4 in rods (11)": 790.0
+   },
+   "rod_heights_from_door_bottom_mm": [
+    165.2,
+    317.1,
+    469.1,
+    621.1,
+    773.1,
+    925.1,
+    1077.2,
+    1229.2,
+    1381.2,
+    1533.2,
+    1685.2
+   ]
+  },
+  "tela": {
+   "cells": 80,
+   "tiles": 20,
+   "keys": 62,
+   "lattice_mm": [
+    760.0,
+    608.0
+   ],
+   "lattice_from_mm": 1143.0,
+   "between_stiles_mm": 762.0,
+   "door_mm": [
+    814.0,
+    1789.0
+   ],
+   "door_in": [
+    32.0,
+    70.4
+   ],
+   "canvas_mm": [
+    762.0,
+    1016.0
+   ],
+   "cut_list_mm": {
+    "stiles (2)": [
+     26.0,
+     38.0,
+     1789.0
+    ],
+    "top rail": [
+     38.0,
+     38.0,
+     762.0
+    ],
+    "bottom rail": [
+     89.0,
+     38.0,
+     762.0
+    ],
+    "mid rail": [
+     38.0,
+     38.0,
+     762.0
+    ],
+    "1/4 in rods (4)": 792.0
+   },
+   "rod_heights_from_door_bottom_mm": [
+    1219.2,
+    1371.2,
+    1523.2,
+    1675.2
+   ]
+  }
+ },
+ "parts": [
+  {
+   "part": "tile",
+   "material": "PETG",
+   "extents": [
+    151.9,
+    152.0,
+    24.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2043,
+   "unsupported_overhang_mm2": 949,
+   "solid_cm3": 124.7,
+   "solid_grams": 158,
+   "pieces": 1
+  },
+  {
+   "part": "key",
+   "material": "PETG",
+   "extents": [
+    8.0,
+    9.0,
+    5.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 56,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 0.3,
+   "solid_grams": 0,
+   "pieces": 1
+  },
+  {
+   "part": "cieco",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    4.5
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 4590,
+   "unsupported_overhang_mm2": 310,
+   "solid_cm3": 21.7,
+   "solid_grams": 28,
+   "pieces": 1
+  },
+  {
+   "part": "mask-quadra",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    1.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1852,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 3.2,
+   "solid_grams": 4,
+   "pieces": 1
+  },
+  {
+   "part": "mask-pende-a",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    1.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2202,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 3.7,
+   "solid_grams": 5,
+   "pieces": 1
+  },
+  {
+   "part": "mask-pende-b",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    1.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2205,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 3.7,
+   "solid_grams": 5,
+   "pieces": 1
+  },
+  {
+   "part": "mask-pende-c",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    1.6
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2247,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 3.8,
+   "solid_grams": 5,
+   "pieces": 1
+  },
+  {
+   "part": "pane-arco",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    4.5
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 1939,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 8.3,
+   "solid_grams": 11,
+   "pieces": 1
+  },
+  {
+   "part": "pane-raggio",
+   "material": "PETG",
+   "extents": [
+    70.0,
+    70.0,
+    4.5
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 2129,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 9.0,
+   "solid_grams": 11,
+   "pieces": 1
+  },
+  {
+   "part": "proof-1-lattice",
+   "material": "PETG",
+   "extents": [
+    170.7,
+    152.0,
+    24.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 3553,
+   "unsupported_overhang_mm2": 540,
+   "solid_cm3": 97.9,
+   "solid_grams": 124,
+   "pieces": 6
+  },
+  {
+   "part": "proof-2-fronts",
+   "material": "PETG",
+   "extents": [
+    145.0,
+    145.0,
+    4.5
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 8731,
+   "unsupported_overhang_mm2": 310,
+   "solid_cm3": 33.7,
+   "solid_grams": 43,
+   "pieces": 3
+  }
+ ]
+}

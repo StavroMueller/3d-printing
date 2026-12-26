@@ -9,6 +9,7 @@ itself lives in `ender3v2/`.
 | `ender3v2/` | Printer facts, Klipper `printer.cfg`, start/end G-code, PrusaSlicer presets (mirrored from the app), audit log of every change |
 | `trackball/` | Trifoglio trackball for the Ploopy Nano 2 |
 | `corredo/` | Corredo carry case and laptop stand |
+| `saliscendi/` | Saliscendi hinged screen for 6x6 slides |
 | `tools/` | `printlab.py`, the state-management tool behind the Makefile; `slice.py`, G-code without the PrusaSlicer window |
 
 ## Daily workflow
