@@ -43,7 +43,7 @@ There is no wood PLA preset in `ender3v2/presets` yet. The proof can be printed 
 
 ## Home Depot
 
-- [ ] 1x2 x 8 ft board, 2: the stiles, 2006 mm each. Fir if the store has it, else select pine: straight
+- [ ] 1x2 x 8 ft board, 2: the stiles, 2007.5 mm each. Fir if the store has it, else select pine: straight
       and free of knots. Not poplar, which goes blotchy and green under shellac.
 - [ ] Brown oil stain, half pint, and amber shellac, 1 quart, with a brush: stain first, then shellac, on the
       frame; shellac alone on the printed tiles. Try both on an offcut beside the door casing first.

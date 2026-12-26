@@ -30,6 +30,7 @@ class Lattice:
     rod_z: float          # rod centre behind the lattice's front face
     row_line: float       # the bottom row line above the rail the lattice stands on
     keys: bool            # tiles joined by bow-tie keys
+    foot: float = 0.0     # what the bottom row adds below its tiles' bodies (Specchio's ridge)
 
 
 MASKED = Lattice(cell.PITCH, cell.PITCH, cell.DEPTH, ROD_Y, cell.ROD_Z, -cell.SEAM_Y, True)   # a tile's bottom edge is half a web above its row line
@@ -37,7 +38,7 @@ MASKED = Lattice(cell.PITCH, cell.PITCH, cell.DEPTH, ROD_Y, cell.ROD_Z, -cell.SE
 
 def facts(layout, lattice=MASKED):
     rows, canvas = ROWS[layout], layout == "tela"
-    wide, tall = COLS * lattice.pitch_x, rows * lattice.pitch_y + max(0.0, lattice.row_line)
+    wide, tall = COLS * lattice.pitch_x, rows * lattice.pitch_y + lattice.foot
     between = max(wide, CANVAS[0]) if canvas else wide           # the canvas is 2 mm wider than ten cells
     lattice_from = BOTTOM_RAIL + (CANVAS[1] + MID_RAIL if canvas else 0)
     door_w, door_h = between + 2 * STILE, lattice_from + tall + TOP_RAIL

@@ -5,14 +5,14 @@
   "keys": 0,
   "lattice_mm": [
    760.0,
-   825.0
+   826.5
   ],
   "lattice_from_mm": 1143.0,
   "row_line_mm": 1139.75,
   "between_stiles_mm": 762.0,
   "door_mm": [
    800.0,
-   2006.0
+   2007.5
   ],
   "door_in": [
    31.5,
@@ -26,7 +26,7 @@
    "stiles (2), 1x2": [
     19.0,
     38.0,
-    2006.0
+    2007.5
    ],
    "top rail, 2x2": [
     38.0,
@@ -55,11 +55,11 @@
    "depth_mm": 12.0,
    "from_front_face_mm": 19.0,
    "heights_from_door_bottom_mm": [
-    1227.0,
-    1392.0,
-    1557.0,
-    1722.0,
-    1887.0
+    1226.8,
+    1391.8,
+    1556.8,
+    1721.8,
+    1886.8
    ]
   }
  },
@@ -74,10 +74,10 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 4075,
-   "unsupported_overhang_mm2": 810,
-   "solid_cm3": 56.6,
-   "solid_grams": 72,
+   "bed_contact_mm2": 4163,
+   "unsupported_overhang_mm2": 728,
+   "solid_cm3": 57.2,
+   "solid_grams": 73,
    "pieces": 1
   },
   {
@@ -90,10 +90,10 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 3057,
-   "unsupported_overhang_mm2": 437,
-   "solid_cm3": 43.6,
-   "solid_grams": 55,
+   "bed_contact_mm2": 3123,
+   "unsupported_overhang_mm2": 374,
+   "solid_cm3": 44.1,
+   "solid_grams": 56,
    "pieces": 2
   }
  ]

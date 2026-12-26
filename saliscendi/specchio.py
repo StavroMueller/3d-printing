@@ -31,11 +31,11 @@ PITCH_X = cell.PITCH
 PITCH = SEAT + MOUNT + ROOM           # row pitch: 82.5
 DEPTH = LEDGE_Z + ROOM + CATCH + 0.7  # the rear top bar slopes back 4.7 mm at 45 degrees, then a 0.7 mm land
 SEAM_Y = SEAT / 2     # tiles meet in the middle of a web
-ROD_Y, ROD_Z = SEAT / 2, DEPTH / 2    # the rod runs through the middle of the middle web
-SCOOP, SCOOP_BELOW = 22.0, 1.5        # fingernail notch under the slide's foot, from the front
+SCOOP, SCOOP_BELOW = 22.0, 0.5        # fingernail notch under the slide's foot, from the front
+ROD_Y, ROD_Z = (SEAT - SCOOP_BELOW) / 2, DEPTH / 2    # the rod: midway between the scoop above it and the cell below, 1.05 mm of plastic each way
 TONGUE = 1.5          # a ridge under each tile sits in a groove on top of the tile below, so rows cannot hinge on their rods
 
-LATTICE = door.Lattice(PITCH_X, PITCH, DEPTH, ROD_Y, ROD_Z, TONGUE - SEAM_Y, False)
+LATTICE = door.Lattice(PITCH_X, PITCH, DEPTH, ROD_Y, ROD_Z, TONGUE - SEAM_Y, False, foot=TONGUE)
 
 
 def section_yz():
