@@ -72,9 +72,11 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 | Top rail | 2x2 | 38 x 38 | 762 |
 | Mid rail, under the slides | 2x2 | 38 x 38 | 762 |
 | Bottom rail | 2x4 on edge | 89 x 38 | 762 |
-| Rods, 5 | 1/4 in steel | | 786 |
+| Rods, 5 | 1/4 in hardwood dowel | | 786 |
 
 - Two screws through the stile into each rail end, with glue. Drill the stile first.
+- The rods are hardwood dowels (the owner's choice: nobody leans on this door). Steel of the same diameter
+  fits the same holes and is about twenty times stiffer.
 - Each row of tiles is threaded on one rod through its middle rib. Rod holes in the stiles: 7 mm, 12 mm deep,
   19 mm behind the front face, at 1227, 1392, 1557, 1722 and 1887 mm from the door's bottom (Specchio).
 - The canvases are 2 mm wider than ten cells, so the lattice has 1 mm of air each side.

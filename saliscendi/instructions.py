@@ -241,7 +241,7 @@ def step_slide(ax):
 
 def parts(ax):
     """What is on the bench before starting."""
-    lines = ["%dx  tile" % F["tiles"], "%dx  1/4 in rod, %.0f mm" % (RODS, ROD_LEN), "2x  stile, 1x2, %.0f mm" % DOOR_H,
+    lines = ["%dx  tile" % F["tiles"], "%dx  1/4 in dowel rod, %.0f mm" % (RODS, ROD_LEN), "2x  stile, 1x2, %.0f mm" % DOOR_H,
              "2x  rail, 2x2, %.0f mm" % BETWEEN, "1x  rail, 2x4, %.0f mm" % BETWEEN, "2x  canvas, 30 x 40 in", "12x  screw, 2-1/2 in", "2x  hinge, 3-1/2 in", "%dx  slide" % F["cells"]]
     ax.text(0.08, 0.90, "\n".join(lines), transform=ax.transAxes, fontsize=24, va="top", linespacing=1.9)
     ax.set_xticks([]); ax.set_yticks([])

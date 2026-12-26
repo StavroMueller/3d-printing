@@ -15,15 +15,15 @@ US dollars before tax. "Listed" prices come from web search results on 2026-12-2
 | Matte black PLA, 1 kg | 2 | 20 | 40 | listed, typical of several brands |
 | 1x2 x 8 ft poplar board | 2 | 11.79 | 23.58 | listed, Home Depot |
 | 2x2 x 8 ft furring strip | 1 | 4 | 4 | guess |
-| 1/4 in x 36 in steel rod | 5 | 4.93 | 24.65 | listed, Home Depot |
+| 1/4 in x 36 in hardwood dowel | 5 | 1.50 | 7.50 | guess |
 | 3-1/2 in square-corner hinge | 2 | 3.82 | 7.64 | listed, Home Depot |
 | #8 x 2-1/2 in screws, box | 1 | 9 | 9 | guess |
 | Wood glue | 1 | 5 | 5 | guess |
 | 9/32 in drill bit | 1 | 6 | 6 | guess |
 | 30 x 40 in canvas, 3/4 in deep | 2 | 35 | 70 | guess |
-| **Total** | | | **about 190** | |
+| **Total** | | | **about 175** | |
 
-Optional: a third spool, 20; a hacksaw, about 12 (guess). The 2x4 is already owned.
+Optional: a third spool, 20. The 2x4 is already owned.
 
 ## Filament
 
@@ -43,11 +43,11 @@ There is no matte PLA preset in `ender3v2/presets` yet. The proof plates can be 
       Hardwood (oak or poplar) for the hinge side at least.
 - [ ] 2x2 x 8 ft, 1: the top and mid rails, 762 mm each.
 - [ ] 2x4, 762 mm of it: the bottom rail. Already owned.
-- [ ] 1/4 in x 36 in plain steel round rod, 5 (store SKU 725602): cut to 786 mm.
+- [ ] 1/4 in x 36 in hardwood dowel (oak or poplar), 5, plus 1 spare: cut to 786 mm with any hand saw.
+      Pick straight ones. Dowels vary in diameter: try one in the proof tile's hole before buying the rest.
 - [ ] 3-1/2 in door hinges, square corner, 2: to match the two cutouts in the door frame.
 - [ ] #8 x 2-1/2 in wood screws, 12, and wood glue: stile into rail ends.
 - [ ] 9/32 in drill bit: the rod holes. A 1/8 in bit for the screw holes.
-- [ ] Hacksaw, if none is owned: the rods.
 
 The store will crosscut the boards. Nothing needs ripping.
 
@@ -57,6 +57,9 @@ The store will crosscut the boards. Nothing needs ripping.
       shows a painting. Check the depth on the label: deeper canvases will not fit.
 
 ## Dropped
+
+- Steel rods: nobody leans on this door, so hardwood dowels carry the rows. They cut with a hand saw and
+  take about 1 kg off the door. A 1/4 in steel rod (store SKU 725602) fits the same holes if a row flexes.
 
 - Masks, keys and gel panes: the owner chose the Specchio tile, which shows the bare slide on both faces.
 
