@@ -41,6 +41,19 @@ RIGID = {"silk", "petg"}  # a project's [rigid] section covers these; [tpu] cove
 META = re.compile(r"^(inherits|compatible_\w+|\w*_settings_id|\w*_vendor|printer_model|printer_variant|default_\w+_profile)$")
 CLIP_STRIP = 8.0  # mm at the bed's front and back that the glass clips may reach (clips: 10 mm onto a 235 mm glass)
 FILAMENT_AREA = math.pi * (1.75 / 2) ** 2  # mm2
+# The slicer binary: $PRUSA_SLICER, else `prusa-slicer` on PATH (Linux, the agent's container),
+# else the macOS app's own CLI (it slices headlessly; no window opens).
+MAC_APPS = [Path("/Applications/Original Prusa Drivers/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"),
+            Path("/Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"),
+            Path.home() / "Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"]
+
+
+def slicer_binary() -> str | None:
+    import os
+    env = os.environ.get("PRUSA_SLICER")
+    if env:
+        return env if Path(env).exists() or shutil.which(env) else None
+    return shutil.which("prusa-slicer") or next((str(a) for a in MAC_APPS if a.exists()), None)
 
 
 def read_preset(kind: str, name: str) -> dict[str, str]:
@@ -82,7 +95,7 @@ def run_slicer(config: dict[str, str], stl: Path, gcode: Path) -> str:
     (x0, x1), (y0, y1) = bed_limits(config)
     centre = f"{(x0 + x1) / 2:g},{(y0 + y1) / 2:g}"
     done = subprocess.run(
-        ["prusa-slicer", "--export-gcode", "--center", centre, "--load", f.name, "--output", str(gcode), str(stl)],
+        [slicer_binary(), "--export-gcode", "--center", centre, "--load", f.name, "--output", str(gcode), str(stl)],
         capture_output=True, text=True)
     Path(f.name).unlink()
     if done.returncode or not gcode.exists():
@@ -152,8 +165,8 @@ def main() -> int:
     ap.add_argument("--for", dest="profile", required=True, choices=("proof", "final"), help="proof: fast fit test. final: the one to keep")
     ap.add_argument("stl", nargs="+", type=Path)
     args = ap.parse_args()
-    if not shutil.which("prusa-slicer"):
-        sys.exit("prusa-slicer is not installed (apt-get install prusa-slicer)")
+    if not slicer_binary():
+        sys.exit("no PrusaSlicer CLI found: install the PrusaSlicer app (macOS), apt-get install prusa-slicer (Linux), or set PRUSA_SLICER=/path/to/binary")
 
     preset = merged_config(args.mat)
     cap = float(preset["filament_max_volumetric_speed"])

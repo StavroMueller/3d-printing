@@ -233,3 +233,14 @@ Format: **date** — change — *why* — **result** — lesson.
 - *Why:* Last Klipper bring-up step; the Marlin value was a starting point only
 - **Result:** Owner: looks right. Calipers: 0.27 mm for a 0.3 mm layer (slightly squished, as intended).
 - Lesson: PROBE_CALIBRATE's Z already includes the current offset: Z 0 means the old offset was right. The paper check landed within 0.01 of the live-tuned value on smooth glass.
+
+## 2026-12-26 — Silk PLA to 220 C from a temperature tower
+- Overture Silk PLA Gold 0.6: temperature and first layer 230 -> 220 C; notes updated. New tools/temp_tower.py + make temp-tower (two pillars, groove and tab count per band). slice.py finds the macOS PrusaSlicer app's CLI.
+- *Why:* Stringing on the coupons. 230 C was set to fix bonding that was really E-steps at 93.
+- **Result:** Tower 230/225/220/215/210 printed on Klipper: no strings in any band, fingernail test fine in all. 220 picked as the middle with margin. Plate 1 and coupon 11 resliced at 220 (proof: 7h30m/110 g and 1h05m/13 g).
+- Lesson: With E-steps 112 on Klipper the old stringing did not come back even at 230 C; the cause was the Marlin-era setup, not heat.
+
+## 2026-12-26 — Silk PLA: no glue
+- Silk preset notes and README: bare smooth glass, no glue stick
+- *Why:* Owner: adhesion is fine without glue
+- **Result:** Plate 1 and coupon 11 resliced and re-uploaded (notes only, G-code moves unchanged)

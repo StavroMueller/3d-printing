@@ -123,7 +123,7 @@ Textured glass needs the nozzle ~0.05–0.1 mm closer than smooth glass.
 - Clean with dish soap and running water only. Simple Green, vinegar and alcohol all left a
   surfactant film that killed adhesion. Alcohol alone is not a cleaner.
 - 0.6 nozzle needs first-layer width ≥ nozzle (0.7 mm). First layer 15 mm/s, fan off 3 layers.
-- PLA sticks to either side bare.
+- PLA sticks to either side bare, no glue (owner, 2026-12-26: silk PLA on smooth glass).
 
 ## Filament
 
