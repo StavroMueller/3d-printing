@@ -7,8 +7,8 @@ Quantities come from `facts.json`; prices and stock were not checked.
 
 ## Filament
 
-- [ ] Matte black PLA, 1.75 mm: 4 spools of 1 kg. The door needs about 3.0 kg (tiles 2.4, masks 0.4, keys
-      and proofs 0.2); the fourth spool covers failed prints and gel panes.
+- [ ] Matte black PLA, 1.75 mm: 3 spools of 1 kg. The door needs about 2.5 kg (tiles 1.9, masks 0.4, keys
+      and proofs 0.2); the rest covers failed prints and gel panes.
 
 Why matte black: the lattice is the lead line, so it should be dark and should not shine against the film.
 Matte hides layer lines on both faces, and PLA is stiffer than PETG, so the lattice sags less. Any dark,

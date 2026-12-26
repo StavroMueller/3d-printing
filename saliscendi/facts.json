@@ -54,7 +54,7 @@
    "rod_holes": {
     "diameter_mm": 7.0,
     "depth_mm": 12.0,
-    "from_front_face_mm": 25.5,
+    "from_front_face_mm": 23.8,
     "heights_from_door_bottom_mm": [
      1217.7,
      1369.7,
@@ -109,7 +109,7 @@
    "rod_holes": {
     "diameter_mm": 7.0,
     "depth_mm": 12.0,
-    "from_front_face_mm": 25.5,
+    "from_front_face_mm": 23.8,
     "heights_from_door_bottom_mm": [
      163.7,
      315.6,
@@ -133,29 +133,29 @@
    "extents": [
     151.9,
     152.0,
-    24.0
+    20.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 2043,
    "unsupported_overhang_mm2": 949,
-   "solid_cm3": 126.5,
-   "solid_grams": 161,
+   "solid_cm3": 84.0,
+   "solid_grams": 107,
    "pieces": 1
   },
   {
    "part": "key",
    "material": "PETG",
    "extents": [
-    8.0,
+    6.4,
     9.0,
     5.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 56,
+   "bed_contact_mm2": 45,
    "unsupported_overhang_mm2": 0,
-   "solid_cm3": 0.3,
+   "solid_cm3": 0.2,
    "solid_grams": 0,
    "pieces": 1
   },
@@ -277,14 +277,14 @@
    "extents": [
     170.7,
     152.0,
-    24.0
+    20.0
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 3553,
+   "bed_contact_mm2": 3519,
    "unsupported_overhang_mm2": 540,
-   "solid_cm3": 99.3,
-   "solid_grams": 126,
+   "solid_cm3": 67.4,
+   "solid_grams": 86,
    "pieces": 6
   },
   {

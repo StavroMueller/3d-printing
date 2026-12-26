@@ -15,8 +15,7 @@ SEAM = 0.15                                # gap between neighbouring tiles, tak
 SCOOP = 22.0                               # fingertip notch through the lower bar and the web, so a nail gets under the slide itself
 SCOOP_BELOW = 1.5                          # how far the notch drops below the slide's foot
 ROD_HOLE = 6.9                             # clearance for a 1/4 in (6.35 mm) rod
-ROD_Z = 18.5
-KEY_WAIST, KEY_WING, KEY_REACH, KEY_DEEP, KEY_FIT = 5.0, 9.0, 4.0, 5.0, 0.15
+KEY_WAIST, KEY_WING, KEY_REACH, KEY_DEEP, KEY_FIT = 5.0, 9.0, 3.2, 5.0, 0.15
 MASK = 70.0                                # masks run a hair under the slide so the slide sets the fit
 MASK_BEVEL = 0.8
 PANE_RIM, PANE_T, GEL_SEAT = 3.0, cell.MASK_T + cell.MOUNT_T, 0.4   # a gel pane is as thick as mask plus slide
@@ -68,7 +67,7 @@ def tile(cols, rows):
     cut += [g.mirror([0, 0, 1]).translate([0, 0, DEPTH]) for g in cut[-(cols + rows + 2):]]      # the same lines on the rear face
     cut += [slot.translate([x, (r + .5) * PITCH, 0]) for x in (0, w) for r in range(rows)]
     cut += [slot.rotate([0, 0, 90]).translate([(c + .5) * PITCH, y + cell.SEAM_Y, 0]) for y in (0, h) for c in range(cols)]
-    cut += [Manifold.cylinder(w + 2, ROD_HOLE / 2, ROD_HOLE / 2, 48).rotate([0, 90, 0]).translate([-1, r * PITCH + door.ROD_Y, ROD_Z]) for r in range(1, rows)]
+    cut += [Manifold.cylinder(w + 2, ROD_HOLE / 2, ROD_HOLE / 2, 48).rotate([0, 90, 0]).translate([-1, r * PITCH + door.ROD_Y, cell.ROD_Z]) for r in range(1, rows)]
     return body - Manifold.batch_boolean(cut, OpType.Add)
 
 

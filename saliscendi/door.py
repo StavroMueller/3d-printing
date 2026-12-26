@@ -15,7 +15,7 @@ ROWS = {"tela": 8, "finestra": 22}        # tela: window over the canvas. finest
 ROD_Y = (cell.REAR_Y1 + cell.REAR_Y0 - cell.PITCH) / 2   # rod height above a row line: the middle of the rear rib
 ROD_INTO_STILE = 12.0                     # leaves 7 mm of the 19 mm stile outside the hole
 REVEAL = (FRAME_DEEP - cell.DEPTH) / 2    # the frame stands this far proud of the lattice on each face
-ROD_FROM_FRONT = REVEAL + 18.5            # rod centre behind the frame's front face
+ROD_FROM_FRONT = REVEAL + cell.ROD_Z            # rod centre behind the frame's front face
 HINGES = {"count": 2, "leaf_in": 3.5, "corners": "square"}   # the owner's door frame: two 3.5 x 1 in cutouts, heights not yet measured
 
 

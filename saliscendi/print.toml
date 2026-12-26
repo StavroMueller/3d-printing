@@ -15,5 +15,9 @@ layer_height = 0.2         # the bevels and the V lines on the viewer's face are
 perimeters = 3             # bars, webs and ribs under 4 mm come out as solid wall loops
 fill_density = "15%"       # only the 15 mm rear ribs have infill at all
 
+[final.rigid."*tile*"]
+layer_height = 0.3         # the lattice is nearly all wall loops, so time follows the layer count: 4 h 37 min a tile, not 5 h 57 min
+                           # the 1 mm bevels and V lines come out in three steps, not five; delete this section to go back
+
 [final.rigid."*mask*"]
 perimeters = 2             # 1.6 mm sheets: walls only round the opening, the rest is solid layers anyway

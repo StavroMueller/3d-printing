@@ -12,7 +12,7 @@ STACK = MASK_T + MOUNT_T
 
 # --- The lattice --------------------------------------------------------------------------------
 PITCH = 76.0
-DEPTH = 24.0          # front to back; sits inside a 25.4 mm (1 in) square tube frame
+DEPTH = 20.0          # front to back: the rod's rib sets it
 LIP = 3.0             # thickness of the front bars that hold the stack in
 GROOVE = 5.2          # front-to-back room behind the bars: the 4.5 stack plus 0.7 to swing (swing.py)
 LEDGE_Z = LIP + GROOVE
@@ -26,9 +26,10 @@ CATCH = 2.0           # how far the upper bar hangs down in front of a seated sl
 BEVEL = 1.0           # 45 degree nose on every front edge
 
 REAR_BEVEL = 1.0      # the rear face is seen too: its openings get the same 45 degree edge
-REAR = 61.0           # clear square at the back, centred on the slide
-REAR_Y0 = SEAT + (MOUNT - REAR) / 2
-REAR_Y1 = REAR_Y0 + REAR
+REAR_X, REAR_Y = 66.0, 61.0   # clear opening at the back, centred on the slide: what is left is the upright and level ribs
+REAR_Y0 = SEAT + (MOUNT - REAR_Y) / 2
+REAR_Y1 = REAR_Y0 + REAR_Y
+ROD_Z = 14.8          # rod centre behind the front face, in the level rib
 
 
 def section_yz():
@@ -42,6 +43,6 @@ def section_yz():
 
 def section_xz():
     """The opening cut on a horizontal plane, as (x, z) points. The sides have no lips, so two thumbs reach the slide."""
-    mid, w, r = PITCH / 2, OPEN_W / 2, REAR / 2
+    mid, w, r = PITCH / 2, OPEN_W / 2, REAR_X / 2
     right = [(w + BEVEL / 2, 0), (w, BEVEL / 2), (w, LEDGE_Z), (r, LEDGE_Z + w - r), (r, DEPTH - REAR_BEVEL), (r + REAR_BEVEL, DEPTH)]
     return [(mid + x, z) for x, z in right] + [(mid - x, z) for x, z in reversed(right)]

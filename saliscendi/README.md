@@ -16,7 +16,7 @@ Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm squ
 - The scoop is cut through the lower bar and the web, so a fingernail gets under the slide's own edge, not
   only the mask's. Whether a fingertip fits well enough is for the proof to say.
 - Nothing stands behind the film: no diffuser, so both faces show the picture. From the rear the mount's
-  back is seen through a 61 mm bevelled opening.
+  back is seen through a 66 x 61 mm bevelled opening.
 - **Not measured, and needed before the frame is cut:** the door opening's width and height, and the heights
   of the two hinge cutouts. The door is drawn 800 x 1789 mm (31.5 x 70.4 in). If the opening is a standard
   80 in, the top hinge cutout may sit above this door's top.
@@ -24,7 +24,7 @@ Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm squ
   mounts vary, and how tight the keys press in.
 - Assumed: two canvases, each 3/4 in deep, back to back, so each face shows a painting. The owner asked for
   one canvas; one leaves stretcher bars showing on the rear face.
-- Not calculated: sag of the lattice and the load on the hinges. The lattice is about 2.4 kg before slides.
+- Not calculated: sag of the lattice and the load on the hinges. The lattice is about 1.9 kg before slides.
 - A hinge screw and a rod hole at the same height would meet inside the 19 mm stile. Rod heights are in
   `facts.json`; check them against the hinge cutouts once those are measured.
 
@@ -36,18 +36,18 @@ Viewer's face on the bed, supports off. `SHOPPING.md` says which filament and ho
 
 | File | What | For the door | Final print, each (PETG) |
 |---|---|---|---|
-| `saliscendi-tile.stl` | 2 x 2 cells of lattice, 152 x 152 x 24 mm | 20 | about 7.5 h, 122 g |
-| `saliscendi-key.stl` | bow-tie that locks two tiles together from the rear | 62 | 4 min |
+| `saliscendi-tile.stl` | 2 x 2 cells of lattice, 152 x 152 x 20 mm | 20 | 4 h 37 min, 96 g |
+| `saliscendi-key.stl` | bow-tie that locks two tiles together from the rear | 62 | 3 min |
 | `saliscendi-mask-quadra.stl` | square mask, shows the whole picture | one mask per slide, any mix: 80 | 19 min, 5 g |
 | `saliscendi-mask-pende-a/b/c.stl` | leaning masks, crop up to 5 mm a side; each turns four ways | | 19 min, 5 g |
 | `saliscendi-pane-arco.stl`, `-pane-raggio.stl` | tracery for a cell with coloured gel and no slide | optional | 37 min, 10 g |
 | `saliscendi-cieco.stl` | blind: closes a cell | optional | 1 h, 18 g |
 
-Tiles are about 150 hours and 2.4 kg; masks about 25 hours and 0.4 kg. These are sliced figures for one piece
+Tiles are about 92 hours and 1.9 kg; masks about 25 hours and 0.4 kg. These are sliced figures for one piece
 multiplied up, not a limit.
 
 Proof plates: `saliscendi-proof-1-lattice.stl` (a 1 x 2 tile, a 1 x 1 tile, three keys, a square mask;
-4 h 35 min, 92 g) tests the slide's fit, the rod hole and the key joint. `saliscendi-proof-2-fronts.stl`
+3 h 45 min, 73 g) tests the slide's fit, the rod hole and the key joint. `saliscendi-proof-2-fronts.stl`
 (a leaning mask, a gel pane, a blind; 1 h 43 min, 34 g) tests what goes in front of the film.
 
 ## What to check on the proof
@@ -62,7 +62,7 @@ Proof plates: `saliscendi-proof-1-lattice.stl` (a 1 x 2 tile, a 1 x 1 tile, thre
 
 ## The frame: stock lumber, crosscuts only
 
-No ripping. The frame is 38 mm deep; the 24 mm lattice sits in the middle of that, 7 mm back from each face.
+No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of that, 9 mm back from each face.
 
 | Piece | Stock | Section, mm | Length, mm |
 |---|---|---|---|
@@ -74,7 +74,7 @@ No ripping. The frame is 38 mm deep; the 24 mm lattice sits in the middle of tha
 
 - Two screws through the stile into each rail end, with glue. Drill the stile first.
 - Each row of tiles is threaded on one rod through its middle rib. Rod holes in the stiles: 7 mm, 12 mm deep,
-  25.5 mm behind the front face, at 1217.7, 1369.7, 1521.7 and 1673.7 mm from the door's bottom.
+  23.8 mm behind the front face, at 1217.7, 1369.7, 1521.7 and 1673.7 mm from the door's bottom.
 - The canvases are 2 mm wider than ten cells, so the lattice has 1 mm of air each side.
 - The stile is only 19 mm thick where the hinge screws go in. Use the 3/4 in screws, and a hardwood 1x2 on
   the hinge side.
@@ -82,6 +82,24 @@ No ripping. The frame is 38 mm deep; the 24 mm lattice sits in the middle of tha
   pressed in between, and so on up; then the top rail and the second stile. `assembly.png` shows the steps.
 
 `door.py` also holds `finestra`, the layout with slides from top to bottom (220 slides, 55 tiles).
+
+## Print speed
+
+The tile was reworked for print time on 2026-12-26. Each row is one PETG slice of the whole tile.
+
+| Step | Time | Filament | Kept |
+|---|---|---|---|
+| Start: 24 mm deep, 15 mm ribs, 0.2 mm layers | 7 h 35 min | 122 g | |
+| 20 mm deep: the rod moved as far forward as its rib allows | 6 h 15 min | 98 g | yes |
+| Upright ribs 15 to 10 mm (rear opening 66 mm wide), smaller keys | 5 h 57 min | 94 g | yes |
+| Front bars 3.0 to 2.4 mm | 6 h 01 min | 96 g | no: slower, the rear grows to fill the depth |
+| Level ribs 15 to 12 mm | 5 h 48 min | 90 g | no: 10 minutes for a 1.3 mm wall beside the key |
+| 0.3 mm layers, 3 walls | 4 h 37 min | 96 g | yes, in `print.toml` |
+| 0.3 mm layers, 2 walls, 10 % infill | 4 h 11 min | 84 g | no: ribs stop being solid |
+
+Not done, because it changes the hardware: a 3/16 in rod in place of 1/4 in lets the tile be 17.6 mm deep,
+4 h 02 min and 82 g. The rod would be about three times less stiff. Masks at 0.3 mm layers would take 14
+minutes each, not 19; they are left at 0.2 mm for the bevel beside the film.
 
 ## Composing it
 
