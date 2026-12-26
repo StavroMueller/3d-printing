@@ -8,14 +8,13 @@ MOUNT = 70.3          # slide mount, square, measured by the owner
 MOUNT_T = 2.9         # its thickness, measured by the owner
 WINDOW = 54.0         # its picture window: ESTIMATE, not measured
 MASK_T = 1.6          # the loose printed mask in front of the mount
-DIFFUSER_T = 0.3      # frosted film behind the mount
-STACK = MASK_T + MOUNT_T + DIFFUSER_T
+STACK = MASK_T + MOUNT_T
 
 # --- The lattice --------------------------------------------------------------------------------
 PITCH = 76.0
 DEPTH = 24.0          # front to back; sits inside a 25.4 mm (1 in) square tube frame
 LIP = 3.0             # thickness of the front bars that hold the stack in
-GROOVE = 5.5          # front-to-back room behind the bars: the 4.8 stack plus 0.7 to swing (swing.py)
+GROOVE = 5.2          # front-to-back room behind the bars: the 4.5 stack plus 0.7 to swing (swing.py)
 LEDGE_Z = LIP + GROOVE
 SIDE_GAP = 0.35       # clearance each side of the mount
 OPEN_W = MOUNT + 2 * SIDE_GAP

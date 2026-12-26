@@ -106,7 +106,7 @@ def mask(name):
 def pane(lines):
     """A gel pane: tracery the full depth of mask plus slide, with a shallow seat behind for a 63 mm square of gel.
 
-    No slide goes in it; the frosted film behind keeps the gel in its seat.
+    No slide goes in it. The gel is held in its seat by a dab of glue or tape at two corners.
     """
     face = kit.rounded_rect(58, 58, 0.5)
     seat = kit.slab(MASK - 2 * PANE_RIM, MASK - 2 * PANE_RIM, 1, 0.5).translate([0, 0, PANE_T - GEL_SEAT])

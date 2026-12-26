@@ -40,7 +40,7 @@ def draw_door(ax, layout, rng):
     ax.set_title("%s: %d slides, %d tiles\n%d x %d mm (%.1f x %.1f in)" % (layout, f["cells"], f["tiles"], *f["door_mm"], *f["door_in"]), fontsize=12)
     for col in range(door.COLS):
         for row in range(rows):
-            centre = np.array([x0 + (col + .5) * PITCH, y0 + row * PITCH + cell.SEAT + cell.MOUNT / 2])
+            centre = np.array([x0 + (col + .5) * PITCH, f["row_line_mm"] + row * PITCH + cell.SEAT + cell.MOUNT / 2])
             ring = np.hypot(col - 4.5, row - (rows - 7.5))          # a rose of arcs high in the door, rays along the foot
             if rows > 8 and 2.2 < ring < 3.6:
                 name, colour = "arco", GELS[1]
@@ -60,10 +60,10 @@ def draw_section(ax, outline, stack_at, title, across):
     ax.add_patch(Rectangle((-8, 0), PITCH + 16, cell.DEPTH, fc="#8a63c9", ec="none"))
     ax.add_patch(Polygon(outline, fc="white", ec="none"))
     z = cell.LIP + 0.05
-    for thick, colour, label in ((cell.MASK_T, PLASTIC, "mask"), (cell.MOUNT_T, "#9aa0a6", "slide mount"), (cell.DIFFUSER_T, "#5fb0e8", "frosted film")):
+    for thick, colour, label in ((cell.MASK_T, PLASTIC, "mask"), (cell.MOUNT_T, "#9aa0a6", "slide mount")):
         ax.add_patch(Rectangle((stack_at, z), cell.MOUNT, thick, fc=colour, ec="none", label=label)); z += thick
     ax.set_xlim(-8, PITCH + 8); ax.set_ylim(cell.DEPTH + 2, -2); ax.set_aspect("equal")
-    ax.set_xlabel(across); ax.set_ylabel("mm back from the front face"); ax.set_title(title, fontsize=13); ax.legend(loc="lower center", ncol=3, fontsize=8)
+    ax.set_xlabel(across); ax.set_ylabel("mm back from the front face"); ax.set_title(title, fontsize=13); ax.legend(loc="lower center", ncol=2, fontsize=8)
 
 
 def main():
