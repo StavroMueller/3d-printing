@@ -1,0 +1,99 @@
+{
+ "door": {
+  "cells": 80,
+  "tiles": 20,
+  "keys": 0,
+  "lattice_mm": [
+   760.0,
+   660.0
+  ],
+  "lattice_from_mm": 1143.0,
+  "row_line_mm": 1139.75,
+  "between_stiles_mm": 762.0,
+  "door_mm": [
+   800.0,
+   1841.0
+  ],
+  "door_in": [
+   31.5,
+   72.5
+  ],
+  "canvas_mm": [
+   762.0,
+   1016.0
+  ],
+  "cut_list_mm": {
+   "stiles (2), 1x2": [
+    19.0,
+    38.0,
+    1841.0
+   ],
+   "top rail, 2x2": [
+    38.0,
+    38.0,
+    762.0
+   ],
+   "bottom rail, 2x4": [
+    89.0,
+    38.0,
+    762.0
+   ],
+   "mid rail, 2x2": [
+    38.0,
+    38.0,
+    762.0
+   ],
+   "1/4 in rods (4)": 786.0
+  },
+  "hinges": {
+   "count": 2,
+   "leaf_in": 3.5,
+   "corners": "square"
+  },
+  "rod_holes": {
+   "diameter_mm": 7.0,
+   "depth_mm": 12.0,
+   "from_front_face_mm": 19.0,
+   "heights_from_door_bottom_mm": [
+    1227.0,
+    1392.0,
+    1557.0,
+    1722.0
+   ]
+  }
+ },
+ "parts": [
+  {
+   "part": "specchio-tile",
+   "material": "PETG",
+   "extents": [
+    151.9,
+    166.5,
+    12.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 4075,
+   "unsupported_overhang_mm2": 810,
+   "solid_cm3": 56.6,
+   "solid_grams": 72,
+   "pieces": 1
+  },
+  {
+   "part": "specchio-proof",
+   "material": "PETG",
+   "extents": [
+    156.7,
+    166.5,
+    12.0
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 3057,
+   "unsupported_overhang_mm2": 437,
+   "solid_cm3": 43.6,
+   "solid_grams": 55,
+   "pieces": 2
+  }
+ ]
+}

@@ -4,6 +4,7 @@ Two layouts share one frame: slides over a 30 x 40 in painting canvas (the one b
 Both faces are seen. The lattice sits in the middle of the frame's depth, and two canvases stand back to back, so each
 face shows a painting and nobody sees a stretcher bar.
 """
+from dataclasses import dataclass
 import cell
 
 COLS = 10                                 # cells across; even, because a tile is 2 x 2
@@ -19,22 +20,39 @@ ROD_FROM_FRONT = REVEAL + cell.ROD_Z            # rod centre behind the frame's 
 HINGES = {"count": 2, "leaf_in": 3.5, "corners": "square"}   # the owner's door frame: two 3.5 x 1 in cutouts, heights not yet measured
 
 
-def facts(layout):
+@dataclass
+class Lattice:
+    """What the frame needs to know about a tile design."""
+    pitch_x: float
+    pitch_y: float
+    depth: float
+    rod_y: float          # rod centre above the row line through the middle of a tile
+    rod_z: float          # rod centre behind the lattice's front face
+    row_line: float       # the bottom row line above the rail the lattice stands on
+    keys: bool            # tiles joined by bow-tie keys
+
+
+MASKED = Lattice(cell.PITCH, cell.PITCH, cell.DEPTH, ROD_Y, cell.ROD_Z, -cell.SEAM_Y, True)   # a tile's bottom edge is half a web above its row line
+
+
+def facts(layout, lattice=MASKED):
     rows, canvas = ROWS[layout], layout == "tela"
-    wide, tall = COLS * cell.PITCH, rows * cell.PITCH
+    wide, tall = COLS * lattice.pitch_x, rows * lattice.pitch_y + max(0.0, lattice.row_line)
     between = max(wide, CANVAS[0]) if canvas else wide           # the canvas is 2 mm wider than ten cells
     lattice_from = BOTTOM_RAIL + (CANVAS[1] + MID_RAIL if canvas else 0)
     door_w, door_h = between + 2 * STILE, lattice_from + tall + TOP_RAIL
-    row_line = lattice_from - cell.SEAM_Y                        # a tile's bottom edge is half a web above its row line
+    row_line = lattice_from + lattice.row_line
+    reveal = (FRAME_DEEP - lattice.depth) / 2
     cuts = {"stiles (2), 1x2": [STILE, FRAME_DEEP, door_h], "top rail, 2x2": [TOP_RAIL, FRAME_DEEP, between], "bottom rail, 2x4": [BOTTOM_RAIL, FRAME_DEEP, between]}
     if canvas:
         cuts["mid rail, 2x2"] = [MID_RAIL, FRAME_DEEP, between]
     cuts["1/4 in rods (%d)" % (rows // 2)] = between + 2 * ROD_INTO_STILE
     return {
-        "cells": COLS * rows, "tiles": COLS * rows // 4, "keys": (COLS // 2) * (rows // 2 - 1) * 2 + (rows // 2) * (COLS // 2 - 1) * 2,
+        "cells": COLS * rows, "tiles": COLS * rows // 4,
+        "keys": ((COLS // 2) * (rows // 2 - 1) * 2 + (rows // 2) * (COLS // 2 - 1) * 2) if lattice.keys else 0,
         "lattice_mm": [wide, tall], "lattice_from_mm": lattice_from, "row_line_mm": row_line, "between_stiles_mm": between,
         "door_mm": [door_w, door_h], "door_in": [round(door_w / 25.4, 1), round(door_h / 25.4, 1)],
         "canvas_mm": list(CANVAS) if canvas else None, "cut_list_mm": cuts, "hinges": HINGES,
-        "rod_holes": {"diameter_mm": 7.0, "depth_mm": ROD_INTO_STILE, "from_front_face_mm": ROD_FROM_FRONT,
-                      "heights_from_door_bottom_mm": [round(row_line + (2 * i + 1) * cell.PITCH + ROD_Y, 1) for i in range(rows // 2)]},
+        "rod_holes": {"diameter_mm": 7.0, "depth_mm": ROD_INTO_STILE, "from_front_face_mm": round(reveal + lattice.rod_z, 1),
+                      "heights_from_door_bottom_mm": [round(row_line + (2 * i + 1) * lattice.pitch_y + lattice.rod_y, 1) for i in range(rows // 2)]},
     }

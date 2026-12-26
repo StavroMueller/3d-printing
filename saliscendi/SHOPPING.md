@@ -15,6 +15,8 @@ Matte hides layer lines on both faces, and PLA is stiffer than PETG, so the latt
 non-glossy filament works; nothing in the design depends on the colour. PLA softens near 55 C, so it is the
 wrong choice if the door will stand in strong sun behind glass; then buy black PETG.
 
+If the door is built with the Specchio tile (no masks), it needs about 1.6 kg: 2 spools.
+
 There is no matte PLA preset in `ender3v2/presets` yet. The proof plates can be printed now in PETG.
 
 ## Home Depot

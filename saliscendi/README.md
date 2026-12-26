@@ -83,6 +83,36 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 
 `door.py` also holds `finestra`, the layout with slides from top to bottom (220 slides, 55 tiles).
 
+## Specchio: the version without masks
+
+`specchio.py` is a second tile for the same frame and the same rods. The bare slide stands in the middle of a
+12 mm lattice and shows on both faces. No masks, no keys. Modelled and sliced; nothing printed.
+
+| | Saliscendi (masked) | Specchio |
+|---|---|---|
+| Printed parts for the door | 20 tiles, 62 keys, 80 masks | 20 tiles |
+| Tile | 152 x 152 x 20 mm, 4 h 37 min, 96 g | 152 x 166.5 x 12 mm, 3 h 21 min, 69 g |
+| Whole door | about 117 h, 2.3 kg | about 67 h, 1.4 kg |
+| Row pitch | 76 mm | 82.5 mm |
+| Door | 800 x 1789 mm (70.4 in) | 800 x 1841 mm (72.5 in) |
+| What frames the picture | the mask's opening | the mount's own border |
+
+- The two faces are close, not mirrors. The front prints on the bed, so its bars are square: one above the
+  slide, one below. At the rear anything that overlaps the slide must grow at 45 degrees, so the rear has a
+  sloped bar above and a 1.5 mm flare at each side, and no bar below. The front shows 71.0 x 66.3 mm of each
+  mount, the rear 68.0 x 68.3 mm.
+- The rod runs inside the web the slides stand on, in the middle of the lattice's depth and of the stile's.
+  That web is 9.5 mm thick to hold it, which is why the rows are 82.5 mm apart.
+- A ridge under each tile sits in a groove on top of the tile below, so rows cannot hinge on their rods.
+  The bottom row's ridge stands on the mid rail.
+- `swing.py specchio` runs the same search: the slide goes in and needs 2.1 mm of lift to come out.
+- A fingernail notch under each slide's foot is cut from the front only.
+- Not designed yet: a gel pane or blind for a cell with no slide. `instructions.png` shows the masked
+  version; for Specchio leave out the keys, and take the hole heights from `specchio-facts.json`
+  (1227, 1392, 1557 and 1722 mm, 19 mm behind the front face).
+- `specchio-proof.stl` (a 1 x 2 tile and a 1 x 1 tile; 2 h 28 min, 50 g) tests the slide's fit, the rod hole
+  and the ridge in its groove.
+
 ## Print speed
 
 The tile was reworked for print time on 2026-12-26. Each row is one PETG slice of the whole tile.
@@ -117,7 +147,8 @@ From the designer's review of the first renders:
 - `cell.py`: every dimension of the slide and of the opening that holds it.
 - `saliscendi.py`: the tile, key, masks, panes and blind; writes the STLs, the proof plates and `facts.json`.
 - `door.py`: cell counts, the frame's cut list, rod holes, the hinge cutouts.
-- `swing.py`: the proof that a slide goes in and stays in.
+- `swing.py`: the proof that a slide goes in and stays in, for either tile.
+- `specchio.py`: the tile without masks; writes `specchio-*.stl`, `specchio.png` and `specchio-facts.json`.
 - `sheet.py`: `saliscendi.png` (the parts) and `door.png` (both layouts against the light, and both sections).
 - `assembly.py`: `assembly.png`, the door in 3D as it is built and as it stands.
 - `instructions.py`: `instructions.png`, the assembly as numbered line drawings. Start there to build it.

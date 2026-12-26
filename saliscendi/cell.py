@@ -17,6 +17,7 @@ LIP = 3.0             # thickness of the front bars that hold the stack in
 GROOVE = 5.2          # front-to-back room behind the bars: the 4.5 stack plus 0.7 to swing (swing.py)
 LEDGE_Z = LIP + GROOVE
 SIDE_GAP = 0.35       # clearance each side of the mount
+BACK_STOP = LEDGE_Z + SIDE_GAP   # where the side flares stop the stack going back
 OPEN_W = MOUNT + 2 * SIDE_GAP
 
 SEAT = 3.0            # the web a slide stands on; its underside is the roof of the cell below
