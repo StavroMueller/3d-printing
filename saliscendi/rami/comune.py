@@ -153,3 +153,122 @@ def sheet(path, title, panels):
         thing(ax) if kind == "draw" else ax.imshow(thing)
     fig.suptitle(title, fontsize=25); fig.tight_layout()
     fig.savefig(path, dpi=55, bbox_inches="tight", facecolor="white"); plt.close(fig)
+
+
+# --- Added for the Nuvola iterations (cumulo, foglia, mattone); nothing above this line was changed --------------
+def come_out_lift(height, thick, c, drop=9.0):
+    """swing.py's pose search, but the foot may also drop below the seat once it is in front of the lattice (swing.py
+    stops at the seat line, so it cannot judge a catch deeper than about 2.5 mm). Returns the smallest lift that lets the
+    stack reach clear air in front of the face, or None if it can never come out, so can never go in."""
+    from collections import deque
+    from itertools import product
+    from shapely import prepare
+    lifts = np.arange(-drop, 5.0, swing.STEP_LIFT); depths = np.arange(-14, 3.0, swing.STEP_DEPTH); tilts = np.arange(0, 20.1, swing.STEP_TILT)
+    plastic = swing.section(c).buffer(-0.02); prepare(plastic)
+    free = np.zeros((len(lifts), len(depths), len(tilts)), bool); out = np.zeros_like(free)
+    for (i, lift), (j, depth), (k, tilt) in product(enumerate(lifts), enumerate(depths), enumerate(tilts)):
+        p = swing.pose(height, thick, lift, depth, tilt, c)
+        out[i, j, k] = p.bounds[3] < 0.0                  # every point of the stack is in front of the face
+        free[i, j, k] = out[i, j, k] or not plastic.intersects(p)
+    seat = (int(np.argmin(abs(lifts))), int(np.argmin(abs(depths))), 0)
+    assert free[seat], "the seated slide touches plastic"
+    steps = [s for s in product((-1, 0, 1), repeat=3) if any(s)]
+    for cap in range(seat[0], len(lifts)):                # allow a little more lift each time
+        seen, todo = {seat}, deque([seat])
+        while todo:
+            at = todo.popleft()
+            if out[at]:
+                return float(lifts[cap])
+            for s in steps:
+                n = (at[0] + s[0], at[1] + s[1], at[2] + s[2])
+                if 0 <= n[0] <= cap and 0 <= n[1] < free.shape[1] and 0 <= n[2] < free.shape[2] and free[n] and n not in seen:
+                    seen.add(n); todo.append(n)
+    return None
+
+
+def come_out_report(c, name):
+    """The three mounts of swing_report, through come_out_lift. Prints and returns the lines."""
+    lines = []
+    for label, h, t in (("as measured", c.MOUNT, c.STACK), ("0.3 mm taller", c.MOUNT + 0.3, c.STACK), ("0.4 mm thicker", c.MOUNT, c.STACK + 0.4)):
+        lift = come_out_lift(h, t, c)
+        lines.append(f"{label:15s} {h:.1f} x {t:.1f}: " + ("DOES NOT GO IN" if lift is None else f"goes in; {lift:.2f} mm of lift needed to come out"))
+        print("come-out", name, lines[-1])
+    return lines
+
+
+def cloud(pitch_x, wide, ease, n=28):
+    """A cloud lift across one cell as (x, t): t goes 0 to 1 along an S-curve `ease` long, stays at 1 for `wide`, and comes back."""
+    x0 = pitch_x / 2 - wide / 2 - ease
+    xs = np.linspace(x0, pitch_x - x0, 2 * n + 1)
+    ramp = np.clip(np.minimum(xs - x0, pitch_x - x0 - xs) / ease, 0, 1)
+    return xs, (1 - np.cos(np.pi * ramp)) / 2
+
+
+def cloud_cut(lift, base, rise, profile, depth):
+    """Cut a cloud lift into a bar edge at y = base in a lattice of this depth. lift: (xs, ts) from cloud().
+    profile(y_edge, grow) lists the (y, z) points of the cut at one x; grow is the 45 degree bevel, signed like rise."""
+    from manifold3d import OpType
+    xs, ts = lift
+    away = base - np.sign(rise)                   # a point on the open side of the edge
+    strips = []
+    for i in range(len(xs) - 1):
+        points = [(x, y, z) for x, t in ((xs[i], ts[i]), (xs[i + 1], ts[i + 1])) for y, z in profile(base + rise * t, np.sign(rise) * specchio.BEVEL)]
+        points += [(x, away, z) for x in (xs[i], xs[i + 1]) for z in (-0.01, depth + 0.01)]
+        strips.append(Manifold.hull_points(points))
+    return Manifold.batch_boolean(strips, OpType.Add)
+
+
+def square_peg(side, head, proud, tip, depth):
+    """A square peg for a lattice of this depth. Prints head down; the pillowed head shows in front, the chamfered tip behind."""
+    top = proud + depth + tip
+    return (frustum(head - 1.6, head, 0, 0.8) + frustum(head, head, 0.8, proud)
+            + frustum(side, side, proud - 0.01, top - 0.6) + frustum(side, side - 1.2, top - 0.6, top))
+
+
+def clash_report(name, tiles, loose):
+    """Volume each loose thing (label, solid) shares with the tiles round it, in mm3. Prints and returns the worst."""
+    everything = Manifold.batch_boolean(list(tiles), __import__("manifold3d").OpType.Add)
+    worst = {}
+    for label, solid in loose:
+        worst[label] = max(worst.get(label, 0.0), kit.clash(everything, solid))
+    for label, v in worst.items():
+        print("clash %s: %s against the tiles: %.3f mm3 %s" % (name, label, v, "OK" if v < 0.5 else "CLASH"))
+    return worst
+
+
+def field_drawer(tiles, centres, plane_z, wood=None):
+    """A field(ax, x0, y0, rear) for draw_door and the close views. tiles: (solid, x, y) as seen from the front; centres: the
+    slides; plane_z: the slide's front face behind the lattice's front face; wood(x0, y0, rear): patches drawn on top."""
+    seen = {}
+
+    def faces(solid, rear):
+        if (id(solid), rear) not in seen:
+            seen[id(solid), rear] = layers(solid, plane_z, rear)
+        return seen[id(solid), rear]
+
+    def field(ax, x0=0.0, y0=0.0, rear=False):
+        placed = [(*faces(solid, rear), x, y) for solid, x, y in tiles]
+        draw_field(ax, placed, centres, rear, wood(x0, y0, rear) if wood else (), (x0, y0))
+    return field
+
+
+def peg_patches(joints, x0, y0, rear, head, shank):
+    """Pegs on a flat view: the head on the front face, the tip on the rear."""
+    size = shank if rear else head
+    return [Rectangle((x0 + (FIELD_W - x if rear else x) - size / 2, y0 + y - size / 2), size, size, facecolor=PRINT * 0.45,
+                      edgecolor=WOOD * 1.6, linewidth=0.6, zorder=9) for x, y in joints]
+
+
+def close_view(field, rear, box=(60, 400, 70, 350)):
+    """A flat close view of part of the field against daylight."""
+    def draw(ax):
+        field(ax, rear=rear); ax.set_xlim(box[0], box[1]); ax.set_ylim(box[2], box[3]); ax.set_aspect("equal")
+        ax.add_patch(Rectangle((box[0], box[2]), box[1] - box[0], box[3] - box[2], facecolor=LIGHT, zorder=0))
+    return draw
+
+
+def shot_groups(groups, front_up=False, depth=0.0, wide=0.0, azimuth=-62, elevation=50, pixel=0.3):
+    """shot() for any mix of parts. groups: (solids, colour, gloss)."""
+    turn = (lambda m: m.rotate([0, 180, 0]).translate([wide, 0, depth])) if front_up else (lambda m: m)
+    scene = [(trimesh.util.concatenate([kit.to_mesh(turn(s)) for s in solids]), colour, gloss) for solids, colour, gloss in groups if solids]
+    return render.render(scene, azimuth, elevation, pixel)
