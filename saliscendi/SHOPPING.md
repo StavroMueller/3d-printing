@@ -1,9 +1,29 @@
 # Saliscendi shopping list
 
 For the canvas layout, sized for a 32 x 80 in door opening (assumed standard, not measured): 100 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
-The door is built with the Specchio tile (no masks, no keys). Quantities come from `specchio-facts.json`; prices and stock were not checked.
+The door is built with the Specchio tile (no masks, no keys). Quantities come from `specchio-facts.json`; stock was not checked.
 
 **Wait before buying the lumber and hinges:** the door opening and the hinge cutout heights are not measured yet.
+
+## Cost
+
+US dollars before tax. "Listed" prices come from web search results on 2026-12-26 and may be out of date;
+"guess" prices were not looked up.
+
+| Item | Qty | Each | Total | Price is |
+|---|---|---|---|---|
+| Matte black PLA, 1 kg | 2 | 20 | 40 | listed, typical of several brands |
+| 1x2 x 8 ft poplar board | 2 | 11.79 | 23.58 | listed, Home Depot |
+| 2x2 x 8 ft furring strip | 1 | 4 | 4 | guess |
+| 1/4 in x 36 in steel rod | 5 | 4.93 | 24.65 | listed, Home Depot |
+| 3-1/2 in square-corner hinge | 2 | 3.82 | 7.64 | listed, Home Depot |
+| #8 x 2-1/2 in screws, box | 1 | 9 | 9 | guess |
+| Wood glue | 1 | 5 | 5 | guess |
+| 9/32 in drill bit | 1 | 6 | 6 | guess |
+| 30 x 40 in canvas, 3/4 in deep | 2 | 35 | 70 | guess |
+| **Total** | | | **about 190** | |
+
+Optional: a third spool, 20; a hacksaw, about 12 (guess). The 2x4 is already owned.
 
 ## Filament
 
