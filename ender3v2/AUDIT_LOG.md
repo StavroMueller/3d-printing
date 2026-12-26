@@ -244,3 +244,8 @@ Format: **date** — change — *why* — **result** — lesson.
 - Silk preset notes and README: bare smooth glass, no glue stick
 - *Why:* Owner: adhesion is fine without glue
 - **Result:** Plate 1 and coupon 11 resliced and re-uploaded (notes only, G-code moves unchanged)
+
+## 2026-12-26 — G-code named for the material it is sliced in
+- slice.py drops the STL's design material (plate-PETG-1) from the G-code name when slicing in another material
+- *Why:* Owner: a silk proof file named PETG is misleading
+- **Result:** compasso-plate-1-silk-proof.gcode, compasso-test-11-knocks-plate-silk-proof.gcode; PETG-named copies removed from the Pi

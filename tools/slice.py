@@ -3,7 +3,8 @@
 
     python3 -I tools/slice.py --mat silk --for proof part.stl [more.stl ...]
 
-One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>-<proof|final>.gcode.
+One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>-<proof|final>.gcode
+(the STL's design material, as in plate-PETG-1, is dropped when slicing in another material).
 Settings come in two layers: the printer, print and filament presets in ender3v2/presets
 (how this printer prints this filament), then the project's own print.toml, found in the
 STL's folder or the nearest one above it (how this object should be printed). Each
@@ -151,6 +152,15 @@ def off_bed(r: dict, bed_x, bed_y) -> bool:
     return r["x"][0] < bed_x[0] or r["x"][1] > bed_x[1] or r["y"][0] < bed_y[0] or r["y"][1] > bed_y[1]
 
 
+def gcode_stem(stem: str, material: str) -> str:
+    """Drop the STL's design material (compasso-plate-PETG-1) when slicing it in another one,
+    so a silk proof is not named PETG: compasso-plate-1."""
+    parts = stem.split("-")
+    if material.lower() not in (p.lower() for p in parts):
+        parts = [p for p in parts if p.upper() not in {"PETG", "TPU", "PLA"}]
+    return "-".join(parts)
+
+
 def slice_and_read(config: dict[str, str], stl: Path, gcode: Path) -> tuple[dict, list[str]]:
     output = run_slicer(config, stl, gcode)
     lines = [line.strip() for line in output.splitlines() if line.strip()]
@@ -174,7 +184,7 @@ def main() -> int:
     bad = 0
     bed_x, bed_y = bed_limits(preset)
     for stl in args.stl:
-        gcode = OUT / f"{stl.stem}-{args.mat}-{args.profile}.gcode"
+        gcode = OUT / f"{gcode_stem(stl.stem, args.mat)}-{args.mat}-{args.profile}.gcode"
         project, source = project_settings(stl, args.mat, args.profile)
         unknown = sorted(set(project) - set(preset))
         if unknown:
