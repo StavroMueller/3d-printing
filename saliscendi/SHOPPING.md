@@ -1,14 +1,14 @@
 # Saliscendi shopping list
 
-For the canvas layout: 80 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
+For the canvas layout, sized for a 32 x 80 in door opening (assumed standard, not measured): 100 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
 The door is built with the Specchio tile (no masks, no keys). Quantities come from `specchio-facts.json`; prices and stock were not checked.
 
 **Wait before buying the lumber and hinges:** the door opening and the hinge cutout heights are not measured yet.
 
 ## Filament
 
-- [ ] Matte black PLA, 1.75 mm: 2 spools of 1 kg. The door needs about 1.5 kg (20 Specchio tiles at 69 g
-      as sliced in PETG, plus the proof); the rest covers failed prints.
+- [ ] Matte black PLA, 1.75 mm: 2 spools of 1 kg cover it; a third gives room for failed prints. The door
+      needs about 1.8 kg (25 Specchio tiles at 69 g as sliced in PETG, plus the proof).
 
 Why matte black: the lattice is the lead line, so it should be dark and should not shine against the film.
 Matte hides layer lines on both faces, and PLA is stiffer than PETG, so the lattice sags less. Any dark,
@@ -19,11 +19,11 @@ There is no matte PLA preset in `ender3v2/presets` yet. The proof plates can be 
 
 ## Home Depot
 
-- [ ] 1x2 x 8 ft board, 2: the stiles, 1841 mm each. A 6 ft board (1829 mm) is 12 mm too short.
+- [ ] 1x2 x 8 ft board, 2: the stiles, 2006 mm each.
       Hardwood (oak or poplar) for the hinge side at least.
 - [ ] 2x2 x 8 ft, 1: the top and mid rails, 762 mm each.
 - [ ] 2x4, 762 mm of it: the bottom rail. Already owned.
-- [ ] 1/4 in x 36 in plain steel round rod, 4 (store SKU 725602): cut to 786 mm.
+- [ ] 1/4 in x 36 in plain steel round rod, 5 (store SKU 725602): cut to 786 mm.
 - [ ] 3-1/2 in door hinges, square corner, 2: to match the two cutouts in the door frame.
 - [ ] #8 x 2-1/2 in wood screws, 12, and wood glue: stile into rail ends.
 - [ ] 9/32 in drill bit: the rod holes. A 1/8 in bit for the screw holes.

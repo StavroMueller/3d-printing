@@ -19,14 +19,14 @@ parts stay in the folder. Modelled and sliced; nothing printed. The owner measur
 - Nothing stands behind the film: no diffuser, so both faces show the picture. From the rear the mount's
   back is seen through a 66 x 61 mm bevelled opening.
 - **Not measured, and needed before the frame is cut:** the door opening's width and height, and the heights
-  of the two hinge cutouts. With Specchio the door is drawn 800 x 1841 mm (31.5 x 72.5 in); with the masked
-  tile, 800 x 1789 mm (31.5 x 70.4 in). If the opening is a standard
-  80 in, the top hinge cutout may sit above this door's top.
+  of the two hinge cutouts. The door is drawn for a standard 32 x 80 in opening, which is assumed: with
+  Specchio 800 x 2006 mm (31.5 x 79.0 in), ten rows of slides; with the masked tile, 800 x 1941 mm (31.5 x 76.4 in).
+  The top rod hole is 1887 mm up, near where a top hinge usually sits.
 - Not measured: the mount's picture window (54 mm is an estimate; it sets the mask openings), how much the
   mounts vary, and how tight the keys press in.
 - Two canvases stand back to back, so each face shows a painting (the owner's choice). Their 3/4 in depth is
   assumed, not measured.
-- Not calculated: sag of the lattice and the load on the hinges. The lattice is about 1.9 kg before slides.
+- Not calculated: sag of the lattice and the load on the hinges. The Specchio lattice is about 1.7 kg before slides.
 - A hinge screw and a rod hole at the same height would meet inside the 19 mm stile. Rod heights are in
   `facts.json`; check them against the hinge cutouts once those are measured.
 
@@ -45,7 +45,7 @@ Viewer's face on the bed, supports off. `SHOPPING.md` says which filament and ho
 | `saliscendi-pane-arco.stl`, `-pane-raggio.stl` | tracery for a cell with coloured gel and no slide | optional | 37 min, 10 g |
 | `saliscendi-cieco.stl` | blind: closes a cell | optional | 1 h, 18 g |
 
-Tiles are about 92 hours and 1.9 kg; masks about 25 hours and 0.4 kg. These are sliced figures for one piece
+For the masked tile: tiles are about 116 hours and 2.4 kg; masks about 32 hours and 0.5 kg. These are sliced figures for one piece
 multiplied up, not a limit.
 
 Proof plates: `saliscendi-proof-1-lattice.stl` (a 1 x 2 tile, a 1 x 1 tile, three keys, a square mask;
@@ -68,15 +68,15 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 
 | Piece | Stock | Section, mm | Length, mm |
 |---|---|---|---|
-| Stiles, 2 | 1x2 on edge | 19 x 38 | 1789 |
+| Stiles, 2 | 1x2 on edge | 19 x 38 | 2006 (Specchio) |
 | Top rail | 2x2 | 38 x 38 | 762 |
 | Mid rail, under the slides | 2x2 | 38 x 38 | 762 |
 | Bottom rail | 2x4 on edge | 89 x 38 | 762 |
-| Rods, 4 | 1/4 in steel | | 786 |
+| Rods, 5 | 1/4 in steel | | 786 |
 
 - Two screws through the stile into each rail end, with glue. Drill the stile first.
 - Each row of tiles is threaded on one rod through its middle rib. Rod holes in the stiles: 7 mm, 12 mm deep,
-  23.8 mm behind the front face, at 1217.7, 1369.7, 1521.7 and 1673.7 mm from the door's bottom.
+  19 mm behind the front face, at 1227, 1392, 1557, 1722 and 1887 mm from the door's bottom (Specchio).
 - The canvases are 2 mm wider than ten cells, so the lattice has 1 mm of air each side.
 - The stile is only 19 mm thick where the hinge screws go in. Use the 3/4 in screws, and a hardwood 1x2 on
   the hinge side.
@@ -92,11 +92,11 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 
 | | Saliscendi (masked) | Specchio |
 |---|---|---|
-| Printed parts for the door | 20 tiles, 62 keys, 80 masks | 20 tiles |
+| Printed parts for the door | 25 tiles, 80 keys, 100 masks | 25 tiles |
 | Tile | 152 x 152 x 20 mm, 4 h 37 min, 96 g | 152 x 166.5 x 12 mm, 3 h 21 min, 69 g |
-| Whole door | about 117 h, 2.3 kg | about 67 h, 1.4 kg |
+| Whole door | about 152 h, 2.9 kg | about 84 h, 1.7 kg |
 | Row pitch | 76 mm | 82.5 mm |
-| Door | 800 x 1789 mm (70.4 in) | 800 x 1841 mm (72.5 in) |
+| Door | 800 x 1941 mm (76.4 in) | 800 x 2006 mm (79.0 in) |
 | What frames the picture | the mask's opening | the mount's own border |
 
 - The two faces are close, not mirrors. The front prints on the bed, so its bars are square: one above the
@@ -110,9 +110,9 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 - `swing.py specchio` runs the same search: the slide goes in and needs 2.1 mm of lift to come out.
 - A fingernail notch under each slide's foot is cut from the front only.
 - Not designed yet: a gel pane or blind for a cell with no slide.
-- `instructions.png` shows this tile. The rod holes are at 1227, 1392, 1557 and 1722 mm from the door's
+- `instructions.png` shows this tile. The rod holes are at 1227, 1392, 1557, 1722 and 1887 mm from the door's
   bottom, 19 mm behind the front face (`specchio-facts.json`).
-- The stiles are 1841 mm, 12 mm longer than a 6 ft board: buy 8 ft boards.
+- The stiles are 2006 mm: cut them from 8 ft boards.
 - `assembly.png` and `door.png` still show the masked tile.
 - `specchio-proof.stl` (a 1 x 2 tile and a 1 x 1 tile; 2 h 28 min, 50 g) tests the slide's fit, the rod hole
   and the ridge in its groove.

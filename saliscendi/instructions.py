@@ -16,12 +16,13 @@ sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "corredo")]
 import door, kit, render, saliscendi as s, specchio as sp, swing
 
 F = door.facts("tela", sp.LATTICE)
+RODS = len(F["rod_holes"]["heights_from_door_bottom_mm"])   # one rod to a row of tiles
 (DOOR_W, DOOR_H), BETWEEN = F["door_mm"], F["between_stiles_mm"]
 TILE_W, TILE_H = 2 * sp.PITCH_X, 2 * sp.PITCH
 Z = (door.FRAME_DEEP - sp.DEPTH) / 2                   # lattice's front face above the bench
 X0 = door.STILE + (BETWEEN - F["lattice_mm"][0]) / 2   # lattice's left edge
 MID_Y = door.BOTTOM_RAIL + door.CANVAS[1]
-ROD_LEN = F["cut_list_mm"]["1/4 in rods (4)"]
+ROD_LEN = F["between_stiles_mm"] + 2 * door.ROD_INTO_STILE
 ROD_Y, ROD_Z = TILE_H / 2, sp.ROD_Z                    # the rod in a tile's own coordinates: through the middle web
 HOLES = F["rod_holes"]
 WHITE, GREY = 1.0, 0.72                                # grey marks the part each step adds
@@ -193,7 +194,7 @@ def step_rows(ax):
     image, p = line_art([(mesh(frame), WHITE), (mesh(tiles), WHITE), (mesh(bar), GREY)], *VIEW, pixel=1.3); show(ax, image, 4)
     y = HOLES["heights_from_door_bottom_mm"][0]
     arrow(ax, p, [DOOR_W + shift + 90, y, 24], [DOOR_W + shift - 10, y, 24])
-    note(ax, p, [DOOR_W / 2 - 120, MID_Y - 230, 38], "4x\neach row's ridge sits in\nthe groove of the row below")
+    note(ax, p, [DOOR_W / 2 - 120, MID_Y - 230, 38], "%dx\neach row's ridge sits in\nthe groove of the row below" % RODS)
     piece = block(door.STILE, 150, door.FRAME_DEEP, [0, 0, 0]) - Manifold.cylinder(HOLES["depth_mm"] + 1, 3.5, 3.5, 24).rotate([0, 90, 0]).translate([door.STILE - HOLES["depth_mm"], 75, HOLES["from_front_face_mm"]])
     end = Manifold.cylinder(110, 3.175, 3.175, 24).rotate([0, 90, 0]).translate([door.STILE + 22, 75, HOLES["from_front_face_mm"]])
     close, q = line_art([(mesh(piece), WHITE), (mesh(end), GREY)], -30, 26, pixel=0.14)
@@ -204,12 +205,12 @@ def step_rows(ax):
 
 def step_close(ax):
     frame = [stile(), rail(door.BOTTOM_RAIL, 0), rail(door.MID_RAIL, MID_Y), canvas(0), canvas(1)]
-    lattice = [part for k in range(4) for part in row(k)[0]] + [row(k)[1] for k in range(4)]
+    lattice = [part for k in range(RODS) for part in row(k)[0]] + [row(k)[1] for k in range(RODS)]
     added = [stile(True, 90), rail(door.TOP_RAIL, DOOR_H - door.TOP_RAIL, (0, 90))]
     image, p = line_art([(mesh(frame), WHITE), (mesh(lattice), WHITE), (mesh(added), GREY)], *VIEW, pixel=1.3); show(ax, image, 5)
     arrow(ax, p, [DOOR_W + 190, DOOR_H * 0.6, 19], [DOOR_W + 100, DOOR_H * 0.6, 19])
     arrow(ax, p, [DOOR_W / 2, DOOR_H + 190, 19], [DOOR_W / 2, DOOR_H + 100, 19])
-    note(ax, p, [DOOR_W + 150, DOOR_H * 0.6 - 260, 19], "onto all\n4 rod ends")
+    note(ax, p, [DOOR_W + 150, DOOR_H * 0.6 - 260, 19], "onto all\n%d rod ends" % RODS)
 
 
 def step_slide(ax):
@@ -240,7 +241,7 @@ def step_slide(ax):
 
 def parts(ax):
     """What is on the bench before starting."""
-    lines = ["%dx  tile" % F["tiles"], "4x  1/4 in rod, %.0f mm" % ROD_LEN, "2x  stile, 1x2, %.0f mm" % DOOR_H,
+    lines = ["%dx  tile" % F["tiles"], "%dx  1/4 in rod, %.0f mm" % (RODS, ROD_LEN), "2x  stile, 1x2, %.0f mm" % DOOR_H,
              "2x  rail, 2x2, %.0f mm" % BETWEEN, "1x  rail, 2x4, %.0f mm" % BETWEEN, "2x  canvas, 30 x 40 in", "12x  screw, 2-1/2 in", "2x  hinge, 3-1/2 in", "%dx  slide" % F["cells"]]
     ax.text(0.08, 0.90, "\n".join(lines), transform=ax.transAxes, fontsize=24, va="top", linespacing=1.9)
     ax.set_xticks([]); ax.set_yticks([])
