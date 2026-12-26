@@ -1,8 +1,8 @@
 # Rami: branches of the door
 
 Three side designs for an Arts and Crafts bungalow with dark shellacked fir trim. Each changes the slide
-holder itself. None replaces Specchio, the tile the door is built with. Modelled and checked; not sliced, not
-printed, and none has a proof plate or print profile yet.
+holder itself. None replaces Specchio, the tile the door is built with. Modelled and checked; nothing printed. Only Nuvola
+is sliced and has a proof plate.
 
 Each generator writes its STLs and one picture here:
 
@@ -24,6 +24,14 @@ python3 -I saliscendi/rami/nuvola.py
 
 Specchio's tile is 57.2 cm3. All tiles are one solid, fit the bed and need no supports. In all three the slide
 goes in by the same lift and drop, and the pose search gives the same result: 2.1 mm of lift to come out.
+
+## Where the owner stands
+
+- Likes Nuvola. It is sliced (PETG): tile 3 h 21 min, 68 g; peg 8 min, 0.7 g; the door is about 86 h and
+  1.7 kg. `nuvola-proof.stl` (a 1 x 2 tile, a 1 x 1 tile and two pegs; 2 h 36 min, 50 g) tests the slide's
+  fit, both lifts, the rod hole, the ridge in its groove and a peg at a seam.
+- Does not want Piolo's ten dowels.
+- Specchio is still the door until the owner says otherwise.
 
 ## Unproven
 

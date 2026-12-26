@@ -11,7 +11,7 @@ from manifold3d import Manifold, OpType
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comune
 from comune import door, kit, specchio
-from saliscendi import ROD_HOLE, SEAM, groove, prism
+from saliscendi import ROD_HOLE, SEAM, groove, prism, row
 from specchio import (BACK_STOP, BEVEL, LEDGE_Z, LIP, LIP_UP, MOUNT, PITCH, PITCH_X, ROD_Y, ROOM, SCOOP_BELOW, SEAM_Y, SEAT,
                       STACK, TONGUE)
 
@@ -143,7 +143,8 @@ def picture(path, one, a_peg):
 
 def main():
     one, a_peg = tile(2, 2), peg()
-    facts = [comune.export("nuvola-tile", one), comune.export("nuvola-peg", a_peg)]
+    proof = row([tile(1, 2), tile(1, 1), a_peg, a_peg])       # proof: slide fit, both lifts, rod hole, ridge in groove, a peg at a seam
+    facts = [comune.export("nuvola-tile", one), comune.export("nuvola-peg", a_peg), comune.export("nuvola-proof", proof)]
     comune.swing_report(sys.modules[__name__])
     print("door", door_facts())
     picture(os.path.join(comune.HERE, "nuvola.png"), one, a_peg)
