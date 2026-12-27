@@ -249,3 +249,13 @@ Format: **date** — change — *why* — **result** — lesson.
 - slice.py drops the STL's design material (plate-PETG-1) from the G-code name when slicing in another material
 - *Why:* Owner: a silk proof file named PETG is misleading
 - **Result:** compasso-plate-1-silk-proof.gcode, compasso-test-11-knocks-plate-silk-proof.gcode; PETG-named copies removed from the Pi
+
+## 2026-12-26 — Compasso plate 1 proof printed in silk PLA
+- Printed compasso-plate-1-silk-proof.gcode (220 C, bed 60 soaked 10 min, bare smooth glass)
+- *Why:* Fit proof of the organizer before PETG
+- **Result:** Done in ~7h55m, no errors. Came off the glass cleanly once cool. Plate 2 proof sliced (12h05m, 176 g) and uploaded
+
+## 2026-12-27 — Tree supports for the handle grip only
+- corredo/print.toml: support_material = 1 for *handle-grip* (proof and final); plate 3 sliced without its grip half, grip sliced alone with supports
+- *Why:* Plate 2 proof: the grip half's screw pockets printed as loose strands. Blanket supports on whole plates spread off the bed and towered under tray rims
+- **Result:** Grip alone 1h12m/16 g, trees inside both counterbores (to z 6.6) and a low skirt under the bed-face chamfer. Plate 3 without grip 9h14m/130 g. Both uploaded, not printed

@@ -12,6 +12,11 @@ fill_density = "10%"
 top_solid_layers = 4
 bottom_solid_layers = 3
 
+[proof.rigid."*handle-grip*"]
+support_material = 1       # tree supports (printer preset: organic, build plate only, past 50 degrees). The grip half's screw pockets came out
+                           # as loose strands without them (plate 2 proof, 2026-12-27). Not for whole plates: trees spread off the full bed
+                           # and tower under the trays' rims, which print fine bare. Print the grip halves on their own.
+
 [proof.tpu]
 # No changes. These parts are thin, so fewer walls and less infill saved no time when sliced (2026-12-21).
 
@@ -21,6 +26,9 @@ perimeters = 4             # corner posts, seam flanges and all handle parts und
 fill_density = "25%"       # only the thick ramps and lands have infill at all; a little more carries knocks into the walls
 top_solid_layers = 7       # 1.4 mm
 bottom_solid_layers = 6    # the 1.2 mm floor: all of it solid
+
+[final.rigid."*handle-grip*"]
+support_material = 1       # as in proof
 
 [final.tpu]
 # No changes. The Overture TPU preset was written for these nests, runners and keel strips.
