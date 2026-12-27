@@ -122,7 +122,7 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 
 ## Branches: `rami/`
 
-Three side designs for an Arts and Crafts house, by the designer. They do not replace Specchio. See
+Side designs by the designer, kept as a record: the owner tried them and went back to Specchio. See
 `rami/README.md`.
 
 ## Print speed

@@ -1,5 +1,8 @@
 # Rami: branches of the door
 
+**Kept as a record.** On 2026-12-27 the owner looked at all of these and went back to Specchio: "this
+experiment was fun but the original design is better. save the forks." Nothing here is being built.
+
 Three side designs for an Arts and Crafts bungalow with dark shellacked fir trim. Each changes the slide
 holder itself. None replaces Specchio, the tile the door is built with. Modelled and checked; nothing printed. Only Nuvola
 is sliced and has a proof plate.
