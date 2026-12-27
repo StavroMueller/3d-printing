@@ -82,6 +82,8 @@ hearth tile. Foglia and Cumulo combine: one tile, one peg, one pane.
 
 ## Third round: Squadra, out of an argument
 
+**Dead as drawn:** it needs a 24 x 48 in canvas, and the owner's 30 x 40 in canvas is not negotiable.
+
 The owner had a critic argue with the designer, who "isn't thinking outside the box enough". The critic's
 point: shrunk to a thumbnail, every branch above is the same square of slides over a canvas. The result is
 `squadra.py`. Modelled and checked; not sliced, not printed.
@@ -105,3 +107,25 @@ Unproven: loading rests on `come_out_lift`, as for Cumulo. The post is 15 tiles 
 screws into brittle wood-fill. The beam's lowest row has no rod. The lit panes are a guess. The designer's
 own reading: the L reads at once; the stepped corner is a modest pale notch; the upright dowel shows only
 from the rear; the deep rear face is an arm's-length effect.
+
+## Fourth round: Scandola, depth
+
+The owner: "what about using depth as a design element? No reason the slides have to exist on the same
+plane." `scandola.py` keeps the 30 x 40 in canvases, the frame, 100 slides and 5 dowels. Modelled and
+checked; not sliced, not printed.
+
+- Every second row of slides sits 13 mm deeper inside a 26 mm tile. Front rows are 9.3 mm behind the frame's
+  front face, deep rows 22.3 mm. Nothing stands proud of the frame.
+- Each face is the cast of the other: a row that is deep from the front lies just under the rear face.
+- One tile kind (25 of them, 86.6 cm3 each; Nuvola's is 55.6) and 16 pegs.
+- A deep cell's front is a well as wide as the slide, its floor and roof sloped so the slide tilts in and a
+  finger reaches the scoop. Both pose searches pass for both rows.
+- Straight on in flat light it is the same picture as Nuvola. The depth shows as five dark and five light
+  bands under light from above, and from an angle. The rear, with full-width shelves and troughs, is the
+  stronger face.
+- Why 13 mm and not more: the wells and the cloud lifts both cut into the 16.7 mm bar between rows, and
+  1.9 mm of flat bar is left at mid-cell. Two deep rows cannot be vertical neighbours.
+
+Unproven: a fingernail reaching 16 mm into a well. The thin bar and the deep uprights in brittle wood-fill.
+Under an overhead lamp about 16 mm of the top of each deep slide is in shadow. Not built: a chequer of deep
+and front cells (also one tile kind), and a profile stepped across the door (three kinds).

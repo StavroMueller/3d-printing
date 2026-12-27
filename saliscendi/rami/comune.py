@@ -156,14 +156,14 @@ def sheet(path, title, panels):
 
 
 # --- Added for the Nuvola iterations (cumulo, foglia, mattone); nothing above this line was changed --------------
-def come_out_lift(height, thick, c, drop=9.0):
+def come_out_lift(height, thick, c, drop=9.0, reach=14.0):
     """swing.py's pose search, but the foot may also drop below the seat once it is in front of the lattice (swing.py
     stops at the seat line, so it cannot judge a catch deeper than about 2.5 mm). Returns the smallest lift that lets the
     stack reach clear air in front of the face, or None if it can never come out, so can never go in."""
     from collections import deque
     from itertools import product
     from shapely import prepare
-    lifts = np.arange(-drop, 5.0, swing.STEP_LIFT); depths = np.arange(-14, 3.0, swing.STEP_DEPTH); tilts = np.arange(0, 20.1, swing.STEP_TILT)
+    lifts = np.arange(-drop, 5.0, swing.STEP_LIFT); depths = np.arange(-reach, 3.0, swing.STEP_DEPTH); tilts = np.arange(0, 20.1, swing.STEP_TILT)   # reach: how far forward the stack may travel (a deep-set slide needs more)
     plastic = swing.section(c).buffer(-0.02); prepare(plastic)
     free = np.zeros((len(lifts), len(depths), len(tilts)), bool); out = np.zeros_like(free)
     for (i, lift), (j, depth), (k, tilt) in product(enumerate(lifts), enumerate(depths), enumerate(tilts)):
