@@ -79,3 +79,29 @@ keep the frame, the 800 x 2007.5 mm door and 5 dowels. Modelled and checked; not
 
 The designer would build Foglia panes on Cumulo tiles, and drop Mattone unless the door should read as
 hearth tile. Foglia and Cumulo combine: one tile, one peg, one pane.
+
+## Third round: Squadra, out of an argument
+
+The owner had a critic argue with the designer, who "isn't thinking outside the box enough". The critic's
+point: shrunk to a thumbnail, every branch above is the same square of slides over a canvas. The result is
+`squadra.py`. Modelled and checked; not sliced, not printed.
+
+- **The figure.** A post of slides two cells wide stands at the hinge stile from the floor to the mid rail.
+  A beam of slides ten wide and seven rows deep crosses the top. One painting fills the angle.
+- **The corner.** In the beam's two lowest rows the photographs stop short of the far stile (five, then
+  eight), and seven lithophane panes take the rest: one ginkgo branch drawn across all seven.
+- **Counts.** 93 slides, 7 panes, 36 tiles (15 beam 2 x 2, 5 beam 2 x 1, 15 post 2 x 1, 1 plinth), 12 pegs,
+  4 dowels (3 across the beam, 1 upright in the post). 12 STLs and a proof plate. Door 800 x 2001.2 mm.
+- **The cell** is Cumulo's, 20.5 mm deep, with openings that widen toward the rear face.
+- **What it costs the owner.** One 24 x 48 in canvas a face in place of 30 x 40 in, with a 2x2 filler under
+  it. Seven screws through the stiles into printed holes. One hole in the bottom rail for the upright dowel.
+- **`HINGE`** in `squadra.py` is "left" or "right"; the door and the panes mirror with it.
+- **`squadra-tones.json`** gives a darkness from 0 to 1 for each of the 93 cells, to sort negatives against:
+  darkest in the post and at the corner, lightest at the far low end of the beam.
+- **Heights on the hinge stile**, from the door's bottom, to check against the hinge cutouts: rod holes at
+  1550.4, 1715.4 and 1880.4 mm; screws at 351.1, 598.6, 846.1, 1093.6, 1341.1 and 1463.1 mm.
+
+Unproven: loading rests on `come_out_lift`, as for Cumulo. The post is 15 tiles on one dowel and five
+screws into brittle wood-fill. The beam's lowest row has no rod. The lit panes are a guess. The designer's
+own reading: the L reads at once; the stepped corner is a modest pale notch; the upright dowel shows only
+from the rear; the deep rear face is an arm's-length effect.
