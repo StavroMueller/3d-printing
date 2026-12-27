@@ -126,6 +126,42 @@ checked; not sliced, not printed.
 - Why 13 mm and not more: the wells and the cloud lifts both cut into the 16.7 mm bar between rows, and
   1.9 mm of flat bar is left at mid-cell. Two deep rows cannot be vertical neighbours.
 
+**Defect, found later by the designer and not fixed:** the rod hole breaks into the roof of each deep well
+over the width of the cloud lift (about 0.5 mm by arithmetic). Do not print Scandola as it is; Scacchiera's
+two-piece lift cut is the fix.
+
 Unproven: a fingernail reaching 16 mm into a well. The thin bar and the deep uprights in brittle wood-fill.
 Under an overhead lamp about 16 mm of the top of each deep slide is in shadow. Not built: a chequer of deep
 and front cells (also one tile kind), and a profile stepped across the door (three kinds).
+
+## Fifth round: Scacchiera and Bugnato
+
+The owner asked for the chequer, then: "you could tilt each piece diagonally from corner to corner to make
+bubbly 3d shapes. you're not being creative enough". Both keep the 30 x 40 in canvases, the frame, 100
+slides, 5 dowels and one tile kind. Modelled and checked; not sliced, not printed.
+
+| | Scacchiera | Bugnato |
+|---|---|---|
+| Idea | deep and front cells alternate both ways, planes 19 mm apart | each slide is turned 16.9 degrees about its diagonal; four make a pyramid, one to a tile |
+| Tile | 152 x 166.5 x 32 mm, 135.8 cm3 | 152 x 170.8 x 39.7 mm, 125.6 cm3 |
+| Pegs | 16 | none; printed tongues key the rows |
+| Relief | 19 mm between planes, all inside the frame | 33 mm from hollow to peak; the 25 peaks stand 2 mm proud of the frame's front face |
+| Rear face | the cast of the front | flat, with 25 square funnels |
+| Prints | front face down | rear face down, pyramid up |
+| Lift to take a slide out | 2.05 mm | 1.53 mm |
+
+- **Scacchiera.** Straight on in flat light it is Nuvola. Under a lamp it becomes a chequer of wells and
+  flush cells, on both faces. Half the slides sit at the bottom of 22 mm wells: finger reach is worse than
+  Scandola's, and a 45 degree lamp shades 25 mm of each deep slide.
+- **Bugnato.** In a tile the two upper slides lean back on a ledge and the two lower ones lean forward
+  against a sloped catch. The way in and out was searched in the facet's own axes and replayed in 3D against
+  the tile and its neighbours. Within 60 mm of the stiles and top rail the surface stays inside the frame.
+  Foreshortening is 4.3 percent along the fall line.
+- **Bugnato, unproven.** The gravity hold is reasoned, not simulated, and has less margin than Nuvola's. A
+  forward-leaning slide can knock back up to 4 mm at its head. The 17 degree faces print in visible
+  terraces. Walls 2.4 mm thick and up to 40 mm tall in brittle wood-fill. The proud peaks against a door
+  stop.
+- **The designer's reading.** Bugnato is the bolder one: the slides stop being a plane. Close up and from an
+  angle it is plainly a field of pyramids; from straight on at door scale it reads as slides alternating
+  lighter and darker, quieter than the close views. Its rear is the weaker face. Print `bugnato-proof.stl`
+  first.
