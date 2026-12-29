@@ -1,0 +1,14 @@
+# How the Striscia (120 film strip) parts are sliced. Laid over the printer's presets by `make slice`.
+# Keys are PrusaSlicer setting names.
+
+[proof.rigid]
+layer_height = 0.3
+perimeters = 3             # the cradle's hooks and the spool's core wall are 2 to 4 mm: wall loops only
+fill_density = "15%"
+brim_width = 5             # the spool is a 17 x 19 mm column 70 mm tall, and the roller touches the bed on a 1 mm line
+
+[final.rigid]
+layer_height = 0.2
+perimeters = 3
+fill_density = "15%"
+brim_width = 5

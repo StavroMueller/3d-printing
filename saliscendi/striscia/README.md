@@ -29,6 +29,10 @@ twist on their own judgement of their film; `presa/PROVA.md` has not been report
 PLA was delivered the same day: one cradle and spool (`curva/curva-proof.stl`), one grip roller
 (`presa/presa-rullo.stl`), one fin segment (`luce/pinna-mezzo.stl`). Final G-code waits on the proof.
 
+`prova.py` writes `striscia-proof.stl`, the plate to hang one strip: two cradles, two spools, three rollers
+(one spare). Sliced in silk PLA with `print.toml` here: 4 h 4 min, 50 g, 5 mm brim. Needs two 3/8 in.-16 x
+2-1/2 in. hex bolts. The slicer warns of a floating part: the 24 mm2 roof in the grip's hood.
+
 ## Open, by the engineers' own account
 
 - The twist: a half-twist is not a shape film takes without strain; it will wrinkle or facet a little. Untried.
