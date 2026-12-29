@@ -1,0 +1,39 @@
+=== the engineer's own checks, re-run (no export) ===
+presa-pettine          PETG  171.0 x   15.3 x   9.0  bed:OK     overhang      0 mm2   10.5 cm3  <=   13 g solid  pieces 1
+presa-montante         PETG   14.0 x   65.9 x   3.0  bed:OK     overhang      0 mm2    0.7 cm3  <=    1 g solid  pieces 1
+presa-testata          PETG   38.4 x   20.0 x  73.5  bed:OK     overhang     21 mm2   18.5 cm3  <=   24 g solid  pieces 1
+presa-cimasa           PETG   38.4 x   20.0 x  15.3  bed:OK     overhang     21 mm2    4.9 cm3  <=    6 g solid  pieces 1
+pieces 127
+zone 762.0 x 826.5; 11 strips at pitch 73.5; rail 15.3 tall; stack 823.8 (gap 2.7 under the top rail)
+chord V to V 742.0; 13 spans of 57.08; segment 171.23; notch 7.6 long in a 3.0 blade
+film  780.0: ripple +- 8.30 mm (frame face at +-19), crossing angle 25.4 deg, smallest radius  42.9 mm, end thrust 0.098 N
+film  790.0: ripple +- 9.35 mm (frame face at +-19), crossing angle 28.4 deg, smallest radius  38.8 mm, end thrust 0.096 N
+film  820.0: ripple +-12.01 mm (frame face at +-19), crossing angle 35.7 deg, smallest radius  32.0 mm, end thrust 0.091 N
+film  850.0: ripple +-14.23 mm (frame face at +-19), crossing angle 41.4 deg, smallest radius  28.5 mm, end thrust 0.086 N
+film  852.5: ripple +-14.41 mm (frame face at +-19), crossing angle 41.8 deg, smallest radius  28.3 mm, end thrust 0.086 N
+film 60.70 wide: top edge 1.30 mm up in its notch (2.10 spare above when lifted 1.6); picture clear of the rail below by 1.15, of the rail above by 1.05
+film 61.70 wide: top edge 2.30 mm up in its notch (1.10 spare above when lifted 1.6); picture clear of the rail below by 1.65, of the rail above by 0.55
+film 61.89 wide: top edge 2.49 mm up in its notch (0.91 spare above when lifted 1.6); picture clear of the rail below by 1.74, of the rail above by 0.46
+film through printed parts (4 lengths x 2 widths x 2 phases x resting and lifted): worst shared volume 1.1861 mm3
+  the same without the last 0.5 mm of each end (a square 0.12 mm end in a perfectly sharp V): 0.0000 mm3
+film 790: nearest the film's centre line comes to a post's middle plane 9.32 mm (post face at 1.5)
+film 850: nearest the film's centre line comes to a post's middle plane 14.19 mm (post face at 1.5)
+printed parts against each other in two courses: shared volume 0.0000 mm3
+picture band 742 x 56.0 = 41552 mm2 per strip; seen square on, rails cover 0.0 mm2, posts 896.0 mm2 (2.16 %), end columns 672.0 mm2 (1.62 %, the first and last 6 mm of the strip)
+
+=== lead's independent elastica (shooting, no elliptic integrals) ===
+film 790: mine  angle 28.4 deg, ripple 9.35, radius 38.8, thrust 0.096 N | his 28.4, 9.35, 38.8, 0.096
+film 850: mine  angle 41.4 deg, ripple 14.24, radius 28.5, thrust 0.086 N | his 41.4, 14.23, 28.5, 0.086
+
+=== what the owner sees and does ===
+rails: 12 x 15.3 = 183.6 mm of the 826.5 mm height is dark rail square on (22 %); windows 11 x 58.2
+ripple +-9.4 to +-14.2 over a 57.1 mm half-wave: seen square on the film's projected length is the chord; nothing of the wave shows but shading
+node operations to load the door: 11 strips x 12 nodes = 132 lift-swing-drops, each into a notch 7.6 mm long
+picture margin: with a 56.0 picture centred the rail above clears it by 0.55 mm on the widest film; a 57 mm gate or 0.6 mm off centre puts picture behind the rail
+lift needed 1.6; narrowest film is held by 1.30 mm at the top: a 1.20 mm rise of the strip (or sag of a rail) frees its foot
+one rail out of plane: ribbed section I = 397 mm4, bare blade at each joint I = 34 mm4 (the rib stops 10 mm short of the ends; the joint itself is a press key with 0.15 clearance)
+  a 0.5 N touch at mid-span of a 742 mm rail held only at its ends: 3.6 mm if it were one ribbed piece (E 3000), 41 mm if bare blade; the real jointed rail lies between and hinges at three keys
+posts: 3.2 x 3.0 mm section, 59.7 long, 55 of them
+if a strip keeps a curl of radius 30 mm, the ripple's own radius is 28 to 39 mm: curl/ripple curvature ratio 0.95 to 1.29 (the equal alternating waves assume 0)
+if a strip keeps a curl of radius 60 mm, the ripple's own radius is 28 to 39 mm: curl/ripple curvature ratio 0.47 to 0.65 (the equal alternating waves assume 0)
+if a strip keeps a curl of radius 120 mm, the ripple's own radius is 28 to 39 mm: curl/ripple curvature ratio 0.24 to 0.32 (the equal alternating waves assume 0)

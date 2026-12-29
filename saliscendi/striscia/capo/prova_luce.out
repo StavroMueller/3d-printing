@@ -1,0 +1,50 @@
+=== the engineer's own checks, re-run (no export) ===
+luce-lama-piede-a      PETG  207.8 x   38.0 x   5.2  bed:OK     overhang    332 mm2   38.6 cm3  <=   49 g solid  pieces 1
+luce-lama-piede-b      PETG  207.8 x   38.0 x   5.2  bed:OK     overhang    332 mm2   38.6 cm3  <=   49 g solid  pieces 1
+luce-lama-mezzo        PETG  209.2 x   38.0 x   5.2  bed:OK     overhang    307 mm2   38.7 cm3  <=   49 g solid  pieces 1
+luce-lama-testa-a      PETG  207.8 x   38.0 x   5.2  bed:OK     overhang    392 mm2   38.3 cm3  <=   49 g solid  pieces 1
+luce-lama-testa-b      PETG  207.8 x   38.0 x   5.2  bed:OK     overhang    392 mm2   38.3 cm3  <=   49 g solid  pieces 1
+luce-testata           PETG   38.0 x   46.2 x  57.9  bed:OK     overhang      0 mm2   46.1 cm3  <=   59 g solid  pieces 1
+luce-distanziale       PETG   11.0 x   11.0 x  57.9  bed:OK     overhang      0 mm2    3.3 cm3  <=    4 g solid  pieces 1
+pieces 100, 2678 cm3 solid
+one middle STL: segment 1 of an 'a' fin, turned over, against segment 1 of a 'b' fin: 0.0041 mm3 differ
+one middle STL: segment 1 of an 'a' fin, turned over, against segment 2 of an 'a' fin: 0.0038 mm3 differ
+lengths {'rail_to_turn_mm': 786.0, 'turn_arc_mm': 29.8, 'return_leg_mm': 95.0, 'track_mm': 910.8, 'junction_above_rail_along_track_mm': 55.7, 'branch_mm_inside_fin': 36.7, 'smallest_radius_wave_mm': 359.2, 'smallest_radius_track_mm': 9.5, 'smallest_radius_branch_mm': 45.0}
+film 790: fills rail to turn (786.0) and runs 4.0 mm on (turn 4.0, then 0.0 down the return leg); while loading its head stops 65.1 mm short of the blind end
+film 820: fills rail to turn (786.0) and runs 34.0 mm on (turn 29.8, then 4.2 down the return leg); while loading its head stops 35.1 mm short of the blind end
+film 850: fills rail to turn (786.0) and runs 64.0 mm on (turn 29.8, then 34.2 down the return leg); while loading its head stops 5.1 mm short of the blind end
+edges: groove 2.17 deep; widest film has 0.50 mm of play; narrowest film pushed hard to one side keeps 0.67 mm in the other groove; web where two grooves cross 0.87 mm
+clash bay 4 (A) settled 790                film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 4 (A) settled 850                film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 4 (A) tail at the junction, 850  film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 4 (A) half loaded                film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 5 (B) settled 790                film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 5 (B) settled 850                film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 5 (B) tail at the junction, 850  film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash bay 5 (B) half loaded                film 61.7 wide: printed parts 0.0000 mm3, dowels and frame 0.0000 mm3
+clash: worst of 24 cases (two bays, four poses, widest centred and narrowest hard left and right): 0.0000 mm3 OK
+clash: printed parts against dowels and frame: 0.000 mm3
+clash: fins against header blocks and tubes (fins 4 and 5): 0.000 mm3
+bare light: 97074 lines through a bay's section tried (slopes -70 to 70 degrees, every 0.5 mm of height); 0 pass without meeting film or header
+
+=== lead's independent figures ===
+track, rail to turn, by quadrature: 785.99 mm (script 786.0); smallest radius of the wave S^2/(pi^2 A) = 359.2 mm; steepest tilt 10.4 deg
+the wave uses 5.99 mm of surplus over its 721.9 mm height: the curve absorbs none of the film's length; the U-turn does
+strip 790: 4.0 mm of its top end is in or past the R 9.5 turn; everything above y = 780 (4.0 mm of strip) is behind the header block
+strip 820: 34.0 mm of its top end is in or past the R 9.5 turn; everything above y = 780 (34.0 mm of strip) is behind the header block
+strip 850: 64.0 mm of its top end is in or past the R 9.5 turn; everything above y = 780 (64.0 mm of strip) is behind the header block
+  12 frames of 56 with 2 to 8 mm gaps run 694 to 760 mm: an 850 strip has 90 to 156 mm of blank shared by its two ends, an 820 strip 60 to 126.
+  So a picture reaches the R 9.5 turn, and goes out of sight, whenever the upper blank end is shorter than the figure above.
+fin segment piede    : 0.87 mm web over   7.2 mm2 in 2 patches; largest patch 4.8 mm2
+fin segment mezzo    : 0.87 mm web over   9.7 mm2 in 2 patches; largest patch 4.8 mm2
+fin segment mezzo (2): 0.87 mm web over   9.7 mm2 in 2 patches; largest patch 4.8 mm2
+fin segment testa    : 0.87 mm web over   8.2 mm2 in 2 patches; largest patch 4.8 mm2
+groove floor (3.03 mm left under ONE groove, 1.3 mm wide) runs the whole fin: 1242 mm2 per face
+fin section for bending across the door: 5.2 thick; at a groove 3.03; tongue 8.0 x 1.5 x 3.2 at each joint
+square on: dowel tubes 11 mm dia cross every strip at y = [103.1, 309.4, 515.6] -> 33 mm of each strip has a bar 12 mm behind or before it (4.2 % of 780)
+square on: fins 5.2 of every 63.07 mm (8.2 %); header band 46.5 mm of 826.5 (5.6 %)
+picture against the fin: clear 57.87, picture 56 -> 0.93 mm each side centred; narrowest film hard over: 0.18 mm on one side
+stack across the door: 13 fins + 12 header blocks/tubes = 25 printed faces in series must total 762.0 mm; engagement to lose on the narrowest film: 0.67 mm in a bay
+push estimate (lead's, E 4000, 0.13 thick, friction 0.3; NOT a test): strip weighs 0.087 N; turning through 2.4 rad of groove multiplies the push by 2.1;
+  bending the head into the R 9.5 turn takes about EI/(2R^2) = 0.25 N more, times 2.6 for the half-turn's friction; the film panel between its grooves buckles at about 0.57 N
+bed: longest part 209.2 mm on a 220 mm bed (brief: about 200)

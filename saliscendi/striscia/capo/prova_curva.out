@@ -1,0 +1,65 @@
+=== the engineer's own checks, re-run (no export) ===
+--- kit.check_part (print orientation; grams are for PETG density, PLA is 2 % lighter) ---
+curva-culla            PETG   76.6 x   36.0 x  43.2  bed:OK     overhang      0 mm2   10.7 cm3  <=   14 g solid  pieces 1
+curva-rocchetto        PETG   14.0 x   14.0 x  78.7  bed:OK     overhang      0 mm2   10.0 cm3  <=   13 g solid  pieces 1
+--- clashes (mm3 shared; 0 means clear) ---
+film against every cradle and spool: 0.000
+film against the frame and canvas:   0.000
+film against the next strip's film:  0.000
+printed parts against the frame:     0.000
+spool against its own cradle, seated hanging / standing: 0.000 / 0.000
+spool sliding out of the hanging cradle (lift 4.5, then out through the mouth): worst clash 0.000
+spool sliding out of the standing cradle (lift 4.5, then out through the mouth): worst clash 0.000
+seated spool pushed straight out without lifting: blocked, shares 18.7 mm3 with the cheeks after 1 mm
+cradle and spool against the next strip's: 0.000
+--- depth ---
+printed parts reach z = -18.45 to 18.45; the frame's faces are at +-19.0
+strip 1: film stays inside the frame (reaches 16.0 of 19.0); nearest stile 13.3 mm
+strip 2: film stands 12.7 mm proud of each face between y = 55 and 618 (208 mm below the top rail, 55 above the mid rail); nearest stile 104 mm
+strip 3: film stands 12.7 mm proud of each face between y = 91 and 654 (172 mm below the top rail, 91 above the mid rail); nearest stile 188 mm
+strip 4: film stands 12.7 mm proud of each face between y = 163 and 726 (100 mm below the top rail, 163 above the mid rail); nearest stile 272 mm
+strip 5: film stands 12.7 mm proud of each face between y = 194 and 742 (84 mm below the top rail, 194 above the mid rail); nearest stile 350 mm
+strip 6: film stands 12.7 mm proud of each face between y = 163 and 726 (100 mm below the top rail, 163 above the mid rail); nearest stile 272 mm
+strip 7: film stands 12.7 mm proud of each face between y = 91 and 654 (172 mm below the top rail, 91 above the mid rail); nearest stile 188 mm
+strip 8: film stands 12.7 mm proud of each face between y = 55 and 618 (208 mm below the top rail, 55 above the mid rail); nearest stile 104 mm
+strip 9: film stays inside the frame (reaches 16.0 of 19.0); nearest stile 13.3 mm
+--- lengths ---
+a 790 mm strip: 765 between the cores, 11.2 in each slit, 2.6 left over = 0.03 turns on each spool
+a 820 mm strip: 765 between the cores, 11.2 in each slit, 32.6 left over = 0.36 turns on each spool
+a 850 mm strip: 765 between the cores, 11.2 in each slit, 62.6 left over = 0.70 turns on each spool
+half-twist drawn as a helicoid: centre line 765.36 mm, edge 771.81 mm (0.84 % longer). Film does not stretch like that:
+  if it stayed a helicoid with no pull on it, edge strain +0.54 %, centre -0.27 % (twist^2 w^2 / 12 and / 24), and the cores 2.0 mm closer
+  the same for the outer strips' 34 degree lean: edge strain +0.019 %
+smallest film radius: 5.0 mm at the leader's tip in the slit, 7.0 mm wound on the core; twisted film: saddle of radius 244 mm
+strips 9, pitch 84, margins to the stiles 14.1 mm (film) and 4.8 mm (spool foot)
+
+=== lead's independent figures ===
+helicoid, closed form: twist rate 0.00411 rad/mm; edge longer than axis by 0.799 % (script, with the 7.25 offset: 0.84)
+centre-line compression if helicoid and no pull: 0.268 %; plate-buckling strain scale (t/w)^2*pi^2/3 = 0.00146 % -> ratio 183x
+ridge radius scale if it facets, t^(1/3) w^(2/3): 7.9 mm (order of magnitude only)
+square on, between the cores: film covers 52.1 % of the 762 mm width, bare daylight 47.9 %
+strip 1: mean projected width 99 % of the strip; 0 % of its length seen under half width, 0 % under a quarter
+strip 2: mean projected width 64 % of the strip; 33 % of its length seen under half width, 16 % under a quarter
+strip 5: mean projected width 65 % of the strip; 32 % of its length seen under half width, 16 % under a quarter
+inner seven: 33 % of length under half width = 4.0 frames of 12
+film to a 5.2 mm fin standing midway between strips: nearest 7.7 mm (ideal helicoid, no slack)
+film reaches |z| = 31.7; a fin that hides it with 3 mm to spare is 69 mm deep (frame 38)
+  strip 5,  20 mm above the lower core tangent: film z from -13.6 to -0.6
+  strip 5,  40 mm above the lower core tangent: film z from -11.1 to -3.3
+  strip 5,  60 mm above the lower core tangent: film z from -8.6 to -5.9
+  strip 5, 100 mm above the lower core tangent: film z from -11.1 to -3.3
+  strip 5, 150 mm above the lower core tangent: film z from -17.0 to 3.3
+spool neck: 7 mm hexagon, 42 mm2, layer lines across it, 5.6 mm long, carrying a 79 mm column
+slit: 1.0 wide, tip radius 5.0 mm (a 120 spool core is about 5.9); lip outside the slit at its root about 1.5 mm
+pieces: 18 cradles + 18 spools, 36 screws; turns of leader on the film itself: up to 0.70
+
+=== slack, humidity, and the fins the lead proposes ===
+a strip 0.1 mm longer than the distance between its cores can belly 5.4 mm sideways at mid-height (flat strip; the twist takes up to 2 mm first)
+a strip 0.5 mm longer than the distance between its cores can belly 12.0 mm sideways at mid-height (flat strip; the twist takes up to 2 mm first)
+a strip 1.0 mm longer than the distance between its cores can belly 16.9 mm sideways at mid-height (flat strip; the twist takes up to 2 mm first)
+a strip 3.0 mm longer than the distance between its cores can belly 29.3 mm sideways at mid-height (flat strip; the twist takes up to 2 mm first)
+humidity: 0.3 % of 765 mm (the figure presa.py assumes) is 2.3 mm: fixed cores swing between that much slack and that much pull
+slack that keeps the belly under the 7.7 mm to a mid-way fin: 0.21 mm
+a spool weighs at most 13 g solid: hung free on the film it pulls about 0.13 N
+fins between strips: 8, at x = [87, 171, 255, 339, 423, 507, 591, 675] from the left stile (nearest stile 87 mm; brief keeps proud parts 60 mm off)
+with fins 69 deep: at a waist the open gap each side of the edge-on film is about 32 mm, so no straight line passes more than 25 degrees off square (38 deep: 40)

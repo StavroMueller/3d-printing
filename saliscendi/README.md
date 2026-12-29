@@ -123,7 +123,11 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 - `specchio-proof.stl` (a 1 x 2 tile and a 1 x 1 tile; 2 h 29 min, 50 g) tests the slide's fit, the rod hole
   and the ridge in its groove.
 
-## Branches: `rami/`
+## Branches
+
+`striscia/` is a side study of a door top that takes whole strips of 120 film: see `striscia/README.md`.
+Untried; it does not replace this door.
+: `rami/`
 
 Side designs by the designer, kept as a record: the owner tried them and went back to Specchio. See
 `rami/README.md`.

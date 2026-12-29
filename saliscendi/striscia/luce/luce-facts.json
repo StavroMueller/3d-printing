@@ -1,0 +1,213 @@
+{
+ "parts": [
+  {
+   "part": "luce-lama-piede-a",
+   "material": "PETG",
+   "extents": [
+    205.8,
+    38.0,
+    5.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 6959,
+   "unsupported_overhang_mm2": 328,
+   "solid_cm3": 38.4,
+   "solid_grams": 49,
+   "pieces": 1,
+   "count": 7
+  },
+  {
+   "part": "luce-lama-piede-b",
+   "material": "PETG",
+   "extents": [
+    205.8,
+    38.0,
+    5.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 6959,
+   "unsupported_overhang_mm2": 328,
+   "solid_cm3": 38.4,
+   "solid_grams": 49,
+   "pieces": 1,
+   "count": 6
+  },
+  {
+   "part": "luce-lama-mezzo",
+   "material": "PETG",
+   "extents": [
+    207.2,
+    38.0,
+    5.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 6989,
+   "unsupported_overhang_mm2": 306,
+   "solid_cm3": 38.6,
+   "solid_grams": 49,
+   "pieces": 1,
+   "count": 26
+  },
+  {
+   "part": "luce-lama-testa-a",
+   "material": "PETG",
+   "extents": [
+    205.8,
+    38.0,
+    5.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 6847,
+   "unsupported_overhang_mm2": 399,
+   "solid_cm3": 37.9,
+   "solid_grams": 48,
+   "pieces": 1,
+   "count": 7
+  },
+  {
+   "part": "luce-lama-testa-b",
+   "material": "PETG",
+   "extents": [
+    205.8,
+    38.0,
+    5.2
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 6847,
+   "unsupported_overhang_mm2": 399,
+   "solid_cm3": 37.9,
+   "solid_grams": 48,
+   "pieces": 1,
+   "count": 6
+  },
+  {
+   "part": "luce-testata",
+   "material": "PETG",
+   "extents": [
+    38.0,
+    41.7,
+    57.5
+   ],
+   "fits_bed": true,
+   "on_bed_z0": true,
+   "bed_contact_mm2": 839,
+   "unsupported_overhang_mm2": 0,
+   "solid_cm3": 48.2,
+   "solid_grams": 61,
+   "pieces": 1,
+   "count": 12
+  }
+ ],
+ "lengths": {
+  "rail_to_turn_mm": 785.9,
+  "turn_arc_mm": 39.3,
+  "return_leg_mm": 88.0,
+  "track_mm": 913.2,
+  "junction_above_rail_along_track_mm": 56.1,
+  "branch_mm_inside_fin": 34.7,
+  "smallest_radius_wave_mm": 281.8,
+  "smallest_radius_track_mm": 12.5,
+  "smallest_radius_branch_mm": 45.0
+ },
+ "worst_film_clash_mm3": 1.530242946246041e-15,
+ "edge_shadow_mm2": 57.599999999999454,
+ "bare_lines": 0,
+ "seen": [
+  [
+   0,
+   "near crest",
+   0,
+   0,
+   100
+  ],
+  [
+   0,
+   "mid plane",
+   0,
+   0,
+   100
+  ],
+  [
+   0,
+   "far crest",
+   0,
+   0,
+   100
+  ],
+  [
+   30,
+   "near crest",
+   4,
+   34,
+   62
+  ],
+  [
+   30,
+   "mid plane",
+   19,
+   19,
+   62
+  ],
+  [
+   30,
+   "far crest",
+   34,
+   4,
+   62
+  ],
+  [
+   45,
+   "near crest",
+   7,
+   59,
+   34
+  ],
+  [
+   45,
+   "mid plane",
+   33,
+   33,
+   34
+  ],
+  [
+   45,
+   "far crest",
+   59,
+   7,
+   34
+  ],
+  [
+   60,
+   "near crest",
+   12,
+   88,
+   0
+  ],
+  [
+   60,
+   "mid plane",
+   57,
+   43,
+   0
+  ],
+  [
+   60,
+   "far crest",
+   100,
+   0,
+   0
+  ]
+ ],
+ "door_mm": [
+  800.0,
+  2096.5
+ ],
+ "rod_holes_from_door_bottom_mm": [
+  2047.0
+ ]
+}
