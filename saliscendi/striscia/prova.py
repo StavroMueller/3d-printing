@@ -36,8 +36,21 @@ def plate() -> trimesh.Trimesh:
     spools = trimesh.util.concatenate([spools, second])
     return stacked_in_y([cradle, cradle, spools, roller, roller, roller])
 
+def picture() -> None:
+    """Three views of the plate as it sits on the bed, and one of the parts as they go together."""
+    import sys
+    sys.path.insert(0, str(HERE.parents[1] / "corredo"))
+    import render
+
+    brown = (0.45, 0.30, 0.18)
+    scene = [(plate(), brown, 0.3)]
+    render.sheet(HERE / "striscia-proof.png", "Striscia test plate: 2 cradles, 2 spools, 3 rollers, as they sit on the bed",
+                 [("from the front left", scene, -55, 30), ("from the rear right", scene, 125, 30), ("from above", scene, -90, 89)],
+                 columns=3, pixel=0.12)
+
 
 if __name__ == "__main__":
     mesh = plate()
     mesh.export(HERE / "striscia-proof.stl")
     print("striscia-proof: %.1f x %.1f x %.1f mm on the bed, %d pieces" % (*mesh.extents, len(mesh.split())))
+    picture()
