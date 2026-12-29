@@ -28,7 +28,7 @@ film, accepted a punching guide, and said the pictures need not sit centred. Tob
   by the comb. Amara's fins are unchanged.
 - Test plate: `tenda/tenda-proof.stl` (2 holders, 2 seats, 2 templates), sliced with `tenda/print.toml`
   (no brim: a brim would run into the 1 mm slots beside the spring leaves). Test boards go 826.5 mm apart.
-- Untried: nothing printed, no film punched. Assumed: a single round 1/4 in. punch. Open points are listed in
+- Untried: nothing printed, no film punched. The owner confirmed on 2026-12-29 that their punch makes a single round 1/4 in. hole. Open points are listed in
   `tenda/NOTES.md` (PLA relaxing over years, 0.7 mm leaves in wood-fill, one screw holding comb and holder).
 - `curva/`'s cradle and spool, `presa/presa-rullo.stl`, `prova.py` and `striscia-proof.stl` are the rejected
   holder, kept for the record. Do not print them.
