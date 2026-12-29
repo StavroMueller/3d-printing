@@ -8,7 +8,7 @@ into a deep groove, in, and down behind a shallow bar, the way a glass pane sits
 ## Status
 
 **The owner chose the Specchio tile (no masks) for the door**; see its section below. The masked tile and its
-parts stay in the folder. Modelled and sliced; nothing printed. The owner measured the mount: 70.30 mm square, 2.9 mm thick.
+parts stay in the folder. The proof plate is printed; the tiles are not. The owner measured the mount: 70.30 mm square, 2.9 mm thick.
 
 - `swing.py` searches every lift, depth and tilt of the slide in the cell's section. The slide goes in, and
   has to be lifted 2.1 mm before it can come out. The same holds for a mount 0.3 mm taller or 0.4 mm thicker.
@@ -30,7 +30,8 @@ parts stay in the folder. Modelled and sliced; nothing printed. The owner measur
 - A hinge screw and a rod hole at the same height would meet inside the 19 mm stile. Rod heights are in
   `facts.json`; check them against the hinge cutouts once those are measured.
 
-**Print `specchio-proof.stl` first** and try real slides in it. The full set waits on that.
+**Proof passed.** On 2026-12-29 the owner printed `specchio-proof.stl` in silk PLA: "it actually works pretty
+well. Feels nice and solid." Not yet tried: a proof in wood-fill PLA, which is more brittle.
 
 ## Parts to print
 
