@@ -22,8 +22,8 @@ US dollars before tax. "Listed" prices come from web search results on 2026-12-2
 | #8 x 2-1/2 in screws, box | 1 | 9 | 9 | guess |
 | Wood glue | 1 | 5 | 5 | guess |
 | 9/32 in drill bit | 1 | 6 | 6 | guess |
-| 30 x 40 in canvas, 3/4 in deep | 2 | 35 | 70 | guess |
-| **Total** | | | **about 215** | |
+| 30 x 40 in canvas | 2 | 0 | 0 | already owned |
+| **Total** | | | **about 145** | |
 
 Optional: a third spool, about 28. The 2x4 is already owned.
 
@@ -57,10 +57,10 @@ There is no wood PLA preset in `ender3v2/presets` yet. The proof can be printed 
 
 The store will crosscut the boards. Nothing needs ripping.
 
-## Art store
+## Already owned
 
-- [ ] 30 x 40 in stretched canvas, 3/4 in deep, 2: back to back they fill the frame's 38 mm, and each face
-      shows a painting. Check the depth on the label: deeper canvases will not fit.
+- [x] 30 x 40 in stretched canvas, 2: the owner has them. Not yet measured: their depth. The frame is drawn
+      for 3/4 in (19 mm) each, back to back in its 38 mm; deeper canvases will stand proud of the frame.
 
 ## Dropped
 
