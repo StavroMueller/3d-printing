@@ -6,7 +6,9 @@
 > 632 mm, in a window 650 x 906 mm, held by lattice strip screwed to the frame on both faces. Dowel holes in
 > the frame sides at 122, 287, 452, 617 and 782 mm from the frame's bottom. Worked by hand, not yet in
 > `door.py`; the drawings, `instructions.png` and `SHOPPING.md` below still show the built frame with canvases.
-> Not measured: the slab's true width and thickness (35 mm assumed).
+> The slab is a Steves & Sons flush hollow-core unfinished hardwood door, model N62FHFADAC99; its listing,
+> pasted by the owner, gives the actual size as 1-3/8 x 32 x 80 in. Not measured: the width of its solid edges.
+> The opening also measured 32 in wide, so the slab needs trimming or the opening re-measuring.
 
 
 A hinged screen the size of a door: printed lattice tiles that hold 6x6 slide mounts above a 30 x 40 in painted
