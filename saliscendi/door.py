@@ -9,7 +9,9 @@ import cell
 
 COLS = 10                                 # cells across; even, because a tile is 2 x 2
 STILE, FRAME_DEEP = 19.0, 38.0            # stiles: 1x2 boards (19 x 38) on edge
-TOP_RAIL, MID_RAIL, BOTTOM_RAIL = 38.0, 38.0, 89.0   # top and mid: 2x2 (38 x 38). bottom: a 2x4 lying on its edge
+OPENING_TALL = 83 * 25.4                 # the owner measured an old door's opening: 83 in. The width is still assumed, 32 in
+BOTTOM_2X4S = 2                           # 2x4s stacked on edge as the bottom rail; the second one takes the door to the opening's height
+TOP_RAIL, MID_RAIL, BOTTOM_RAIL = 38.0, 38.0, BOTTOM_2X4S * 89.0   # top and mid: 2x2 (38 x 38)
 CANVAS = (762.0, 1016.0)                  # 30 x 40 in stretched canvas, upright
 CANVAS_DEEP, CANVASES = 19.0, 2           # 3/4 in deep, two back to back (the owner's choice); the depth is assumed
 ROWS = {"tela": 10, "finestra": 22}       # tela: window over the canvas, sized for a 32 x 80 in opening. finestra: all window
@@ -44,7 +46,7 @@ def facts(layout, lattice=MASKED):
     door_w, door_h = between + 2 * STILE, lattice_from + tall + TOP_RAIL
     row_line = lattice_from + lattice.row_line
     reveal = (FRAME_DEEP - lattice.depth) / 2
-    cuts = {"stiles (2), 1x2": [STILE, FRAME_DEEP, door_h], "top rail, 2x2": [TOP_RAIL, FRAME_DEEP, between], "bottom rail, 2x4": [BOTTOM_RAIL, FRAME_DEEP, between]}
+    cuts = {"stiles (2), 1x2": [STILE, FRAME_DEEP, door_h], "top rail, 2x2": [TOP_RAIL, FRAME_DEEP, between], "bottom rail, 2x4 (%d, stacked)" % BOTTOM_2X4S: [89.0, FRAME_DEEP, between]}
     if canvas:
         cuts["mid rail, 2x2"] = [MID_RAIL, FRAME_DEEP, between]
     cuts["1/4 in rods (%d)" % (rows // 2)] = between + 2 * ROD_INTO_STILE
@@ -52,7 +54,7 @@ def facts(layout, lattice=MASKED):
         "cells": COLS * rows, "tiles": COLS * rows // 4,
         "keys": ((COLS // 2) * (rows // 2 - 1) * 2 + (rows // 2) * (COLS // 2 - 1) * 2) if lattice.keys else 0,
         "lattice_mm": [wide, tall], "lattice_from_mm": lattice_from, "row_line_mm": row_line, "between_stiles_mm": between,
-        "door_mm": [door_w, door_h], "door_in": [round(door_w / 25.4, 1), round(door_h / 25.4, 1)],
+        "door_mm": [door_w, door_h], "opening_tall_mm": round(OPENING_TALL, 1), "gap_top_and_floor_mm": round(OPENING_TALL - door_h, 1), "door_in": [round(door_w / 25.4, 1), round(door_h / 25.4, 1)],
         "canvas_mm": list(CANVAS) if canvas else None, "cut_list_mm": cuts, "hinges": HINGES,
         "rod_holes": {"diameter_mm": 7.0, "depth_mm": ROD_INTO_STILE, "from_front_face_mm": round(reveal + lattice.rod_z, 1),
                       "heights_from_door_bottom_mm": [round(row_line + (2 * i + 1) * lattice.pitch_y + lattice.rod_y, 1) for i in range(rows // 2)]},

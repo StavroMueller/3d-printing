@@ -19,8 +19,9 @@ parts stay in the folder. The proof plate is printed; the tiles are not. The own
 - Nothing stands behind the film: no diffuser, so both faces show the picture. From the rear the mount's
   back is seen through a 66 x 61 mm bevelled opening.
 - **Not measured, and needed before the frame is cut:** the door opening's width and height, and the heights
-  of the two hinge cutouts. The door is drawn for a standard 32 x 80 in opening, which is assumed: with
-  Specchio 800 x 2007.5 mm (31.5 x 79.0 in), ten rows of slides; with the masked tile, 800 x 1941 mm (31.5 x 76.4 in).
+  of the two hinge cutouts. The owner measured an old door's opening in the same house: 83 in (2108 mm) tall. The
+  width is still assumed, 32 in. With Specchio the door is 800 x 2096.5 mm (31.5 x 82.5 in), ten rows of slides,
+  which leaves 11.7 mm to share between the head and the floor.
   The top rod hole is 1887 mm up, near where a top hinge usually sits.
 - Not measured: the mount's picture window (54 mm is an estimate; it sets the mask openings), how much the
   mounts vary, and how tight the keys press in.
@@ -69,17 +70,17 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 
 | Piece | Stock | Section, mm | Length, mm |
 |---|---|---|---|
-| Stiles, 2 | 1x2 on edge | 19 x 38 | 2007.5 (Specchio) |
+| Stiles, 2 | 1x2 on edge | 19 x 38 | 2096.5 (Specchio) |
 | Top rail | 2x2 | 38 x 38 | 762 |
 | Mid rail, under the slides | 2x2 | 38 x 38 | 762 |
-| Bottom rail | 2x4 on edge | 89 x 38 | 762 |
+| Bottom rail, 2 stacked | 2x4 on edge | 89 x 38 each | 762 |
 | Rods, 5 | 1/4 in hardwood dowel | | 786 |
 
 - Two screws through the stile into each rail end, with glue. Drill the stile first.
 - The rods are hardwood dowels (the owner's choice: nobody leans on this door). Steel of the same diameter
   fits the same holes and is about twenty times stiffer.
 - Each row of tiles is threaded on one rod through its middle rib. Rod holes in the stiles: 7 mm, 12 mm deep,
-  19 mm behind the front face, at 1227, 1392, 1557, 1722 and 1887 mm from the door's bottom (Specchio).
+  19 mm behind the front face, at 1316, 1481, 1646, 1811 and 1976 mm from the door's bottom (Specchio).
 - The canvases are 2 mm wider than ten cells, so the lattice has 1 mm of air each side.
 - The stile is only 19 mm thick where the hinge screws go in. Use the 3/4 in screws, and a hardwood 1x2 on
   the hinge side.
@@ -99,7 +100,7 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 | Tile | 152 x 152 x 20 mm, 4 h 37 min, 96 g | 152 x 166.5 x 12 mm, 3 h 20 min, 70 g |
 | Whole door | about 152 h, 2.9 kg | about 84 h, 1.7 kg |
 | Row pitch | 76 mm | 82.5 mm |
-| Door | 800 x 1941 mm (76.4 in) | 800 x 2007.5 mm (79.0 in) |
+| Door | 800 x 2030 mm (79.9 in) | 800 x 2096.5 mm (82.5 in) |
 | What frames the picture | the mask's opening | the mount's own border |
 
 - The two faces are close, not mirrors. The front prints on the bed, so its bars are square: one above the
@@ -114,9 +115,12 @@ No ripping. The frame is 38 mm deep; the 20 mm lattice sits in the middle of tha
 - A fingernail notch under each slide's foot is cut from the front only. It reaches 0.5 mm below the foot, and the
   rod sits 0.25 mm low in its web, so 1.05 mm of plastic stands on each side of the rod hole.
 - Not designed yet: a gel pane or blind for a cell with no slide.
-- `instructions.png` shows this tile. The rod holes are at 1227, 1392, 1557, 1722 and 1887 mm from the door's
+- `instructions.png` shows this tile. The rod holes are at 1316, 1481, 1646, 1811 and 1976 mm from the door's
   bottom, 19 mm behind the front face (`specchio-facts.json`).
-- The stiles are 2007.5 mm: cut them from 8 ft boards.
+- The stiles are 2096.5 mm: cut them from 8 ft boards.
+- The bottom rail is two 2x4s stacked, 178 mm in all. The second one is what takes the door from 79 in to
+  the 83 in opening without a new printed part. A single row of slides more (82.5 mm) would also fit, with
+  18 mm of gap, but it needs a one-row tile that no rod passes through.
 - `assembly.png` and `door.png` still show the masked tile.
 - `specchio-proof.stl` (a 1 x 2 tile and a 1 x 1 tile; 2 h 29 min, 50 g) tests the slide's fit, the rod hole
   and the ridge in its groove.

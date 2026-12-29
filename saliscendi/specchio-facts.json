@@ -7,16 +7,18 @@
    760.0,
    826.5
   ],
-  "lattice_from_mm": 1143.0,
-  "row_line_mm": 1139.75,
+  "lattice_from_mm": 1232.0,
+  "row_line_mm": 1228.75,
   "between_stiles_mm": 762.0,
   "door_mm": [
    800.0,
-   2007.5
+   2096.5
   ],
+  "opening_tall_mm": 2108.2,
+  "gap_top_and_floor_mm": 11.7,
   "door_in": [
    31.5,
-   79.0
+   82.5
   ],
   "canvas_mm": [
    762.0,
@@ -26,14 +28,14 @@
    "stiles (2), 1x2": [
     19.0,
     38.0,
-    2007.5
+    2096.5
    ],
    "top rail, 2x2": [
     38.0,
     38.0,
     762.0
    ],
-   "bottom rail, 2x4": [
+   "bottom rail, 2x4 (2, stacked)": [
     89.0,
     38.0,
     762.0
@@ -55,11 +57,11 @@
    "depth_mm": 12.0,
    "from_front_face_mm": 19.0,
    "heights_from_door_bottom_mm": [
-    1226.8,
-    1391.8,
-    1556.8,
-    1721.8,
-    1886.8
+    1315.8,
+    1480.8,
+    1645.8,
+    1810.8,
+    1975.8
    ]
   }
  },

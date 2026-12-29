@@ -1,6 +1,6 @@
 # Saliscendi shopping list
 
-For the canvas layout, sized for a 32 x 80 in door opening (assumed standard, not measured): 100 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
+For the canvas layout, sized for an opening 83 in tall (measured by the owner on an old door) and 32 in wide (assumed): 100 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
 The door is built with the Specchio tile (no masks, no keys). Quantities come from `specchio-facts.json`; stock was not checked.
 
 **Wait before buying the lumber and hinges:** the door opening and the hinge cutout heights are not measured yet.
@@ -43,16 +43,16 @@ There is no wood PLA preset in `ender3v2/presets` yet. The proof can be printed 
 
 ## Home Depot
 
-- [ ] 1x2 x 8 ft board, 2: the stiles, 2007.5 mm each. Fir if the store has it, else select pine: straight
+- [ ] 1x2 x 8 ft board, 2: the stiles, 2096.5 mm each. Fir if the store has it, else select pine: straight
       and free of knots. Not poplar, which goes blotchy and green under shellac.
 - [ ] Brown oil stain, half pint, and amber shellac, 1 quart, with a brush: stain first, then shellac, on the
       frame; shellac alone on the printed tiles. Try both on an offcut beside the door casing first.
 - [ ] 2x2 x 8 ft, 1: the top and mid rails, 762 mm each.
-- [ ] 2x4, 762 mm of it: the bottom rail. Already owned.
+- [ ] 2x4, two lengths of 762 mm: the bottom rail, stacked. Already owned.
 - [ ] 1/4 in x 36 in hardwood dowel (oak or poplar), 5, plus 1 spare: cut to 786 mm with any hand saw.
       Pick straight ones. Dowels vary in diameter: try one in the proof tile's hole before buying the rest.
 - [ ] 3-1/2 in door hinges, square corner, 2: to match the two cutouts in the door frame.
-- [ ] #8 x 2-1/2 in wood screws, 12, and wood glue: stile into rail ends.
+- [ ] #8 x 2-1/2 in wood screws, 16, and wood glue: stile into rail ends.
 - [ ] 9/32 in drill bit: the rod holes. A 1/8 in bit for the screw holes.
 
 The store will crosscut the boards. Nothing needs ripping.
