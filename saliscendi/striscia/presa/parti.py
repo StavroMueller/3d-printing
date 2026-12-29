@@ -18,12 +18,12 @@ from manifold3d import Manifold, CrossSection, OpType
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SALISCENDI = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [SALISCENDI, os.path.join(os.path.dirname(SALISCENDI), "corredo")]
-import door, kit, specchio
+sys.path[:0] = [os.path.dirname(HERE), SALISCENDI, os.path.join(os.path.dirname(SALISCENDI), "corredo")]
+import kit, porta
 
-_facts = door.facts("tela", specchio.LATTICE)
-ZONE_W, ZONE_H = _facts["between_stiles_mm"], _facts["lattice_mm"][1]      # 762 x 826.5
-HALF_DEEP = door.FRAME_DEEP / 2                                            # 19
+ZONE_W, ZONE_H = porta.ZONE_W, porta.ZONE_H      # 594 x 826.5: the opening inside the frame in the slab's window
+HALF_DEEP = porta.HALF_DEEP                      # 19: the frame's faces
+PERSIANA_W = 762.0                               # the old built door's zone; only the 63 mm Persiana comb still uses it
 
 # --- The comb -----------------------------------------------------------------------------------
 COMB_T = 4.0                     # plate thickness: everything on a rail now stands this much off it
@@ -56,11 +56,13 @@ ANVIL_R = 7.0                    # the core the film bears on: Ines's 7.0, and t
 CORE_LEN = 62.4                  # Ines's: film width plus 0.7
 HOOD_ARC = 95.0                  # degrees of core under the hood
 LIP_GAP, BACK_GAP = 0.7, 3.6     # the channel under the hood: at its lip and at its back
-HOOD_T = 1.8                     # hood wall: three 0.6 mm lines
+HOOD_T = 1.8                     # hood wall at its back, where it is thinnest: three 0.6 mm lines
+HOOD_R = ANVIL_R + BACK_GAP + HOOD_T   # 12.4: the hood's outer face is one arc about the axis, so film can wind over it
+NOSE_R = ANVIL_R                 # 7.0: the rounding where wound film climbs from the ramp onto the hood, at its back
+LIP_KEEP = 12.0                  # degrees: wound film must end this far short of the hood's lip, whose outer corner is square
 ROLLER = 2.6                     # the loose printed pin
-TAIL_SLOT = 1.2                  # left open at the back of the hood for a ragged or taped end to stick out
-FLANGE_T = 1.6                   # a flange at each end carries the hood
-ROLLER_PORT = 3.1                # hole in the top flange to drop the roller in
+FLANGE_T = 1.6                   # the flange the spool stands on, and the same length of plain section at the other end
+FLANGE_R = 11.5                  # the lower flange is a disc: a wide foot on the bed, and the floor of the channel
 
 # --- Film and plastic, as assumed --------------------------------------------------------------------
 FILM_W, FILM_T = 61.7, 0.13      # widest strip; base plus emulsion (Ines's figure)
@@ -126,7 +128,7 @@ def turned_over(solid):
     return solid.rotate([180, 0, 0]).translate([0, 0, FIN_T])
 
 
-MIRRORED_STUBS = False           # True: fins right of the middle are turned over, and the mid rail needs 3 comb STLs, not 5
+MIRRORED_STUBS = True            # fins right of the middle are turned half round, so the two end combs of a rail are mirror images
 
 
 def fin_side(x_fin):
@@ -190,7 +192,7 @@ def comb(x0, x1, sockets=(), cradle_seats=(), hold="stub", screws=()):
     for x in screws:
         cut.append(upright(x, 0, SCREW_HOLE / 2, -1, COMB_T + 1))
         cut.append(upright(x, 0, SCREW_HOLE / 2, COMB_T - (SCREW_HEAD - SCREW_HOLE) / 2, COMB_T + 0.01, taper=SCREW_HEAD / 2))
-    solid = (plate + union(add)) ^ block(0, ZONE_W, -1, 100, -HALF_DEEP, HALF_DEEP) if add else plate   # a hold at a stile loses what would be in the stile
+    solid = (plate + union(add)) ^ block(x0, x1, -1, 100, -HALF_DEEP, HALF_DEEP) if add else plate      # a seat that spans a cut leaves each segment its own pegs
     return solid - union(cut) if cut else solid
 
 
@@ -199,39 +201,46 @@ def under_top_rail(bottom_style):
     return bottom_style.rotate([180, 0, 0]).translate([0, ZONE_H, 0])
 
 
-# Ines's round 1 cradle angles (curva.strips and curva.holders), degrees, strip 0 at the left. A base plate looks the
-# same turned half round, so the bottom angles are taken modulo 180.
-TOP_ANGLES = [17.0, 17.0, 8.5, -8.5, 12.0, 8.5, -8.5, -17.0, -17.0]
-BOTTOM_ANGLES = [-17.0, 17.0, 8.5, -8.5, 17.0, 8.5, -8.5, -17.0, 17.0]
-
-
 def layout_84():
-    """The merged design: fins, strips and where the comb is cut."""
-    return {"pitch": 84.0, "fins": [87.0 + 84 * i for i in range(8)], "strips": [45.0 + 84 * i for i in range(9)],
-            "cuts": [0.0, 178.0, 346.0, 416.0, 584.0, ZONE_W], "names": ["capo", "mezzo", "centro", "mezzo", "capo"]}
+    """The merged design in the slab's window: strips and fins from porta.py, and where each rail's comb is cut.
+    Three segments of 198 mm a rail. The cuts fall under the third and fifth cradles, between a cradle's screw and its
+    outer pegs, so those two cradles bridge a joint and line the segments up."""
+    third = ZONE_W / 3
+    return {"pitch": porta.PITCH, "fins": porta.fin_x(), "strips": porta.strip_x(), "width": ZONE_W,
+            "cuts": [0.0, third, 2 * third, ZONE_W], "names": ["capo", "centro", "capo"]}
 
 
 def layout_63():
-    """Persiana, the fallback: thirteen fins and no cradles."""
-    pitch = (ZONE_W - FIN_T) / 12
+    """Persiana, the fallback: thirteen fins and no cradles. BUILT FOR THE OLD 762 mm ZONE, not for the slab's window."""
+    pitch = (PERSIANA_W - FIN_T) / 12
     fins = [FIN_T / 2 + pitch * i for i in range(13)]
     mid = lambda i: fins[i] + pitch / 2
-    return {"pitch": pitch, "fins": fins, "strips": [], "cuts": [0.0, mid(1), mid(4), mid(7), mid(10), ZONE_W], "names": ["capo", "mezzo", "mezzo", "mezzo", "capo"]}
+    return {"pitch": pitch, "fins": fins, "strips": [], "width": PERSIANA_W,
+            "cuts": [0.0, mid(1), mid(4), mid(7), mid(10), PERSIANA_W], "names": ["capo", "mezzo", "mezzo", "mezzo", "capo"]}
+
+
+def cradle_angles():
+    """The angles the assembly uses, strip 1 first: (top rail, mid rail). They are Ines's, from curva/curva.py."""
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "curva"))
+    import curva
+    return curva.comb_angles()
 
 
 def rail_combs(layout, hold, angles=None, top=False):
-    """The five segments for one rail, as bottom-style solids (use under_top_rail to place the top ones).
+    """The segments for one rail, as bottom-style solids (use under_top_rail to place the top ones).
     A top comb is built with its angles reversed, because it is turned over to hang."""
     out = []
+    reach = PEG_ALONG + PEG                                   # a cradle's pegs stand within this of its centre
     for a, b in zip(layout["cuts"][:-1], layout["cuts"][1:]):
         inside = lambda x: a < x < b
         fins = [x for x in layout["fins"] if inside(x)]
-        seats = [(x, (-1 if top else 1) * angles[i]) for i, x in enumerate(layout["strips"]) if inside(x)] if angles else []
+        seats = [(x, (-1 if top else 1) * angles[i]) for i, x in enumerate(layout["strips"]) if a - reach < x < b + reach] if angles else []
         if seats:
-            screws = [seats[0][0] - SEAT_SCREW, seats[-1][0] + SEAT_SCREW]
+            screws = [x + side * SEAT_SCREW for x, _ in seats for side in (-1, 1)]
         else:
             screws = [fins[0] + layout["pitch"] / 2 if fins[0] + layout["pitch"] / 2 < b - 8 else fins[0] - layout["pitch"] / 2, fins[-1] - layout["pitch"] / 2]
-        out.append(comb(a, b, fins, seats, hold, sorted(set(round(s, 2) for s in screws if a + 6 < s < b - 6))))
+        screws = sorted(set(round(x, 2) for x in screws if a + 6 < x < b - 6))
+        out.append(comb(a, b, fins, seats, hold, [screws[0], screws[-1]]))
     return out
 
 
@@ -264,26 +273,71 @@ def _polar(r, phi):
     return np.column_stack([np.asarray(r) * np.cos(a), np.asarray(r) * np.sin(a)])
 
 
-def hood_outline(extra=0.0):
-    """The hood in section: from its lip at 0 degrees to its back at HOOD_ARC, plus a back wall down to the tail slot."""
-    phi = np.linspace(0, HOOD_ARC, 40)
-    inner = ANVIL_R + channel_gap(phi)
-    back = np.linspace(HOOD_ARC, HOOD_ARC + np.degrees(HOOD_T / (ANVIL_R + BACK_GAP)), 4)
-    ring = np.vstack([_polar(inner + HOOD_T + extra, phi), _polar(ANVIL_R + BACK_GAP + HOOD_T + extra, back[1:]),
-                      _polar(ANVIL_R + TAIL_SLOT - extra, back[::-1]), _polar(inner[::-1] - (extra if extra else 0), phi[::-1])[1:]])
-    return ring
+def _sector(r_inner, r_outer, phi0, phi1):
+    phi = np.linspace(phi0, phi1, max(8, int(abs(phi1 - phi0)) + 1))
+    return outline(np.vstack([_polar(r_outer(phi), phi), _polar(r_inner(phi[::-1]), phi[::-1])]))
+
+
+def _half_plane(phi):
+    """Everything from the direction phi round to phi + 180."""
+    return CrossSection.square([80.0, 40.0]).translate([-40.0, 0.0]).rotate(phi)
+
+
+def _stadium(phi):
+    """The core and a NOSE_R circle that touches the hood's arc from inside at phi, with the two flats that join them.
+    Film leaving the core along a flat climbs onto the circle and from it onto the hood's arc without meeting an edge."""
+    centre = _polar(HOOD_R - NOSE_R, phi)[0]
+    return CrossSection.batch_hull([CrossSection.circle(ANVIL_R, 180), CrossSection.circle(NOSE_R, 180).translate(tuple(centre))])
+
+
+def channel_section():
+    """The channel under the hood, lip (0 degrees) to back (HOOD_ARC): where the leader and the roller go."""
+    return _sector(lambda phi: ANVIL_R + 0 * phi, lambda phi: ANVIL_R + channel_gap(phi), 0.0, HOOD_ARC)
+
+
+def hood_section():
+    """The hood: its inner face makes the narrowing channel, its outer face is one arc of HOOD_R about the axis.
+    Behind it a ramp fills the back down to the core: the hood stands on that along its whole length."""
+    inner, outer = (lambda phi: ANVIL_R + channel_gap(phi)), (lambda phi: HOOD_R + 0 * phi)
+    ramp = (_stadium(HOOD_ARC) ^ _half_plane(HOOD_ARC)) - CrossSection.circle(ANVIL_R - 0.5, 96)
+    return _sector(inner, outer, 0.0, HOOD_ARC + 0.01) + ramp
 
 
 def grip_section():
-    """What to extrude for the film-carrying length: the round core and the hood standing off it."""
-    return CrossSection.circle(ANVIL_R, 96) + outline(hood_outline())
+    """What to extrude for the film-carrying length: the round core, the hood standing off it, and the ramp behind."""
+    return CrossSection.circle(ANVIL_R, 180) + hood_section()
 
 
 def flange_section():
-    """A flange: core, hood and the channel between them, filled."""
-    phi = np.linspace(0, HOOD_ARC + np.degrees(HOOD_T / (ANVIL_R + BACK_GAP)), 44)
-    outer = np.where(phi <= HOOD_ARC, ANVIL_R + channel_gap(np.minimum(phi, HOOD_ARC)) + HOOD_T, ANVIL_R + BACK_GAP + HOOD_T)
-    return CrossSection.circle(ANVIL_R, 96) + outline(np.vstack([[0, 0], _polar(outer, phi)]))
+    """The lower flange: a disc, with the hood and ramp where they reach beyond it."""
+    return CrossSection.circle(FLANGE_R, 180) + hood_section()
+
+
+def wound_capacity():
+    """Film a spool can wind on, measured from the lip, before each change of surface: (on the bare core, to the top of
+    the ramp, to the end of the rounding, to LIP_KEEP short of the lip on the hood's arc)."""
+    core = np.radians(360 - HOOD_ARC - 90) * (ANVIL_R + FILM_T / 2)
+    ramp = core + HOOD_R - NOSE_R
+    nose = ramp + np.pi / 2 * NOSE_R
+    return core, ramp, nose, nose + np.radians(HOOD_ARC - LIP_KEEP) * HOOD_R
+
+
+def wound_outline(step=0.25, chord=8):
+    """The line a strip follows when it is wound on: from the lip round the core, up the ramp, over the rounding and
+    along the hood's arc to LIP_KEEP short of the lip. Returns (points, tightest bend on it). The radius is measured
+    through points `chord` steps apart, so a sharp edge anywhere on the line would show as a small figure."""
+    ring = np.asarray(max(CrossSection.batch_hull([grip_section()]).to_polygons(), key=len))
+    closed = np.vstack([ring, ring[:1]])
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(closed, axis=0), axis=1))]
+    at = np.arange(0, along[-1], step)
+    pts = np.column_stack([np.interp(at, along, closed[:, 0]), np.interp(at, along, closed[:, 1])])
+    a, b, c = np.roll(pts, chord, axis=0), pts, np.roll(pts, -chord, axis=0)
+    twice_area = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]))
+    sides = np.linalg.norm(b - a, axis=1) * np.linalg.norm(c - b, axis=1) * np.linalg.norm(c - a, axis=1)
+    radius = sides / np.maximum(2 * twice_area, 1e-9)
+    phi = np.degrees(np.arctan2(pts[:, 1], pts[:, 0]))
+    used = ~((phi > -90) & (phi < LIP_KEEP) & (np.linalg.norm(pts, axis=1) > ANVIL_R + 0.3))      # not the lip's corner, nor the straight line from it to the core
+    return pts[used], float(radius[used].min())
 
 
 def roller_seat():
@@ -293,11 +347,10 @@ def roller_seat():
 
 
 def grip_body(length=CORE_LEN):
-    """Flange, core with hood, flange: stands on the lower flange, as the spool prints. Axis along z."""
-    port_phi = HOOD_ARC * (1 - 0.5 * (BACK_GAP - ROLLER_PORT) / (BACK_GAP - LIP_GAP)) - 4
-    port = Manifold.cylinder(FLANGE_T + 2, ROLLER_PORT / 2, ROLLER_PORT / 2, 24).translate(list(_polar(ANVIL_R + BACK_GAP - ROLLER_PORT / 2 + 0.05, port_phi)[0]) + [FLANGE_T + length - 1])
-    return (flange_section().extrude(FLANGE_T) + grip_section().extrude(length + 0.02).translate([0, 0, FLANGE_T - 0.01])
-            + flange_section().extrude(FLANGE_T).translate([0, 0, FLANGE_T + length])) - port
+    """Stands on its flange, as the spool prints; axis along z. Above the flange the section is the same all the way
+    up, so nothing is printed over air: the flange is the channel's floor, and the channel is open at the top, where
+    the roller is dropped in."""
+    return flange_section().extrude(FLANGE_T) + grip_section().extrude(length + FLANGE_T + 0.01).translate([0, 0, FLANGE_T - 0.01])
 
 
 def roller(length=CORE_LEN - 0.8):
@@ -318,8 +371,8 @@ def grip_numbers(pull=(0.15, 0.5)):
     hood_can_take = 10.0 * (width * HOOD_T ** 2 / 6) * 12 / CORE_LEN           # N of roller force, fixed-ended, evenly spread
     pull_out = hood_can_take * (need + FRICTION) * capstan
     return {"smallest_radius": ANVIL_R, "wedge_deg": wedge, "friction_needed": need, "leader_inside": inside, "seat_phi": seat_phi,
-            "roller_force_per_N": 1 / ((need + FRICTION) * capstan), "pull_out_N": pull_out, "free_turn": (360 - HOOD_ARC - 2) / 360,
-            "envelope_r": ANVIL_R + BACK_GAP + HOOD_T}
+            "roller_force_per_N": 1 / ((need + FRICTION) * capstan), "pull_out_N": pull_out, "free_turn": (360 - HOOD_ARC - 90) / 360,      # on the bare core, to where the ramp starts
+            "envelope_r": HOOD_R}
 
 
 # --- Beam elements, used for the fin and for the hanging strip ---------------------------------------------
@@ -377,7 +430,7 @@ FILM_EI_FLAT = FILM_E * FILM_W * FILM_T ** 3 / 12         # bending the easy way
 FILM_EI_EDGE = FILM_E * FILM_T * FILM_W ** 3 / 12         # bending in its own plane: 10 million N mm2, if it does not wrinkle
 FILM_MASS = FILM_DENSITY * FILM_W * FILM_T                # kg per mm
 DOOR_SECONDS, DOOR_ANGLE = 1.0, np.pi / 2                 # "opened briskly": a quarter turn in one second, smoothly (my assumption)
-HINGE_TO_ZONE = door.STILE                                # the hinge line is at the outer edge of a stile
+HINGE_TO_ZONE = porta.HINGE_TO_ZONE                       # from the slab's hinge edge to the zone: 109.5
 
 
 def door_motion():
@@ -440,7 +493,9 @@ def checks():
 
     say("== comb, 84 mm pitch (merged design) ==")
     L = layout_84()
-    bottom = rail_combs(L, "stub", BOTTOM_ANGLES); top = rail_combs(L, "fork", TOP_ANGLES, top=True)
+    top_angles, bottom_angles = cradle_angles()
+    say("cradle angles from curva.comb_angles(): top rail %s; mid rail %s" % (" ".join("%+.1f" % a for a in top_angles), " ".join("%+.1f" % a for a in bottom_angles)))
+    bottom = rail_combs(L, "stub", bottom_angles); top = rail_combs(L, "fork", top_angles, top=True)
     for rail, row, hold in (("piede", bottom, "stub"), ("testa", top, "fork")):
         distinct = []
         for name, solid in zip(L["names"], row):
@@ -450,9 +505,9 @@ def checks():
                 distinct.append((label + ("-b" if any(d[0] == label for d in distinct) else ""), solid))   # -b: the right-hand one, when it is not a mirror
         for name, solid in distinct:
             made[name] = as_printed(solid); kit.check_part(name, made[name])
-        say("%s rail (%s holds): 5 segments %s mm long, %d distinct STLs (mirrors made in the slicer), %d comb screws plus 9 cradle screws through it" % (
-            "mid" if rail == "piede" else "top", hold, [round(b - a, 1) for a, b in zip(L["cuts"][:-1], L["cuts"][1:])], len(distinct), 10))
-    say("== comb, 63.07 mm pitch (Persiana, fin holds only) ==")
+        say("%s rail (%s holds): %d segments %s mm long, %d distinct STLs (mirrors made in the slicer), %d comb screws plus %d cradle screws through it" % (
+            "mid" if rail == "piede" else "top", hold, len(row), [round(b - a, 1) for a, b in zip(L["cuts"][:-1], L["cuts"][1:])], len(distinct), 2 * len(row), len(L["strips"])))
+    say("== comb, 63.07 mm pitch (Persiana, fin holds only): BUILT FOR THE OLD 762 mm ZONE, not for the slab's window ==")
     P = layout_63()
     for hold in ("fork",):
         row = rail_combs(P, hold)
@@ -492,7 +547,6 @@ def checks():
         say("  %-52s elastic %5.2f + slack %5.2f = %5.2f mm" % (label, r["elastic"], r["slack"], r["total"]))
     r = stance["four inner joints glued, stub dry and tight"]
     say("  moment at the foot %.0f N mm per N of touch: %.1f N/mm2 at the stub's root, across its layer lines" % (r["foot_moment"], r["stub_stress"]))
-    say("  film to fin, ideal, as the lead measured: 7.7 mm")
 
     say("== grip ==")
     made["presa-presa"] = grip_body(); kit.check_part("presa-presa", made["presa-presa"])
@@ -502,7 +556,8 @@ def checks():
     say("wedge between hood and core %.1f deg: the roller locks if friction on both its contacts is at least %.3f (assumed %.2f)" % (g["wedge_deg"], g["friction_needed"], FRICTION))
     say("leader inside, lip to roller: %.1f mm (roller home at %.0f deg); thinnest wall %.1f mm; envelope radius %.1f" % (g["leader_inside"], g["seat_phi"], HOOD_T, g["envelope_r"]))
     say("roller presses %.1f N per N of pull; the hood, taken as a flat beam across its layers at 10 N/mm2, gives way at a pull of about %.1f N" % (g["roller_force_per_N"], g["pull_out_N"]))
-    say("spare film a spool can wind on the bare core before meeting the hood's back: %.2f turn = %.0f mm" % (g["free_turn"], g["free_turn"] * 2 * np.pi * (ANVIL_R + 0.25)))
+    say("spare film a spool winds on the bare core before it starts up the ramp behind the hood: %.2f turn = %.0f mm; after that up the ramp and over the hood, %.0f mm in all" % (g["free_turn"], wound_capacity()[0], wound_capacity()[3]))
+    say("tightest bend anywhere on the line a strip follows as it winds on: %.2f mm radius" % wound_outline()[1])
     section = grip_section().extrude(1.0)
     seat_phi, seat_r = roller_seat()
     pin = Manifold.cylinder(1.0, ROLLER / 2, ROLLER / 2, 48).translate(list(_polar(seat_r, seat_phi)[0]) + [0])
@@ -551,24 +606,27 @@ def checks():
         cradles = union(cradles)
         combs = union(bottom + [under_top_rail(c) for c in top])
         fins = union(sum([fin_in_door(x) for x in L["fins"]], []))
-        say("curva.py imported (cradles moved %.1f off each rail onto the combs): combs against 18 cradles %.4f mm3; reference fins against cradles %.4f mm3" % (
-            COMB_T, (combs ^ cradles).volume(), (fins ^ cradles).volume()))
+        say("curva.py imported (cradles moved %.1f off each rail onto the combs): combs against %d cradles %.4f mm3; reference fins against cradles %.4f mm3" % (
+            COMB_T, 2 * len(L["strips"]), (combs ^ cradles).volume(), (fins ^ cradles).volume()))
         say("fins against combs %.4f mm3" % (fins ^ combs).volume())
         spools = union([sp.translate([0, dy, 0]) for s in curva.strips() for (c, sp), dy in zip(curva.holders(s), (ZONE_H - curva.ZONE_H - COMB_T, COMB_T))])
-        say("reference fins against Ines's 18 spools as curva.py seats them today: %.1f mm3 (her spool with its foot disc is %.1f long in a %.1f bay)" % (
-            (fins ^ spools).volume(), curva.GAP + 2 * curva.CHEEK_T + curva.FOOT_T + 0.3, 84.0 - FIN_T))
+        say("reference fins against Ines's %d spools as curva.py seats them: %.1f mm3 (a cradle is %.1f long in a %.1f bay)" % (
+            2 * len(L["strips"]), (fins ^ spools).volume(), curva.CRADLE_LEN, L["pitch"] - FIN_T))
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "luce"))
         import pinna
         hers = union(pinna.fins_in_place())
         box = hers.bounding_box()
-        say("luce/pinna.py imported: Amara's 40 fin segments against my combs %.4f mm3; her fins run y %.1f to %.1f (mine %.1f to %.1f); hers against my reference fins differ by %.0f mm3 of %.0f" % (
-            (hers ^ combs).volume(), box[1], box[4], COMB_T, COMB_T + FIN_LEN, (hers - fins).volume() + (fins - hers).volume(), fins.volume()))
+        say("luce/pinna.py imported: Amara's %d fin segments against my combs %.4f mm3; her fins run y %.1f to %.1f (mine %.1f to %.1f); hers against my reference fins differ by %.0f mm3 of %.0f" % (
+            len(pinna.fins_in_place()), (hers ^ combs).volume(), box[1], box[4], COMB_T, COMB_T + FIN_LEN, (hers - fins).volume() + (fins - hers).volume(), fins.volume()))
     except Exception as error:                                # Ines is revising curva.py while this runs
         say("curva.py would not import or build (%s: %s): comb against cradles NOT checked" % (type(error).__name__, error))
     return lines, made, {"stance": stance, "hang": table, "curl": curl, "door": (t, speed, accel), "loads": (qx, qz)}
 
 
 def export(made):
+    for stale in os.listdir(HERE):                            # comb STLs from an earlier layout or with earlier angles
+        if stale.startswith("presa-pettine84-") and stale[:-4] not in made:
+            os.remove(os.path.join(HERE, stale))
     for name, solid in made.items():
         b = solid.bounding_box()
         kit.to_mesh(solid.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])).export(os.path.join(HERE, name + ".stl"))

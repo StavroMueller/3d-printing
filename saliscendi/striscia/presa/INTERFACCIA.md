@@ -1,5 +1,9 @@
 # Presa, interface for the merged design (Tobias Renko)
 
+> **Superseded in part, 2026-12-29:** counts, comb cuts, the stub side of right-hand fins and the grip's section
+> have changed for seven strips in the slab's window. See the note at the top of `NOTES.md`; `parti.py` is the
+> authority. The joint, the pegs, the fork and the hanging-strip mechanics below are unchanged.
+
 Everything here is built by `presa/parti.py` and can be imported from it (`import parti`); the names in
 `code` are the module's constants. Zone coordinates as in the brief and in `curva.py`: x across from the
 left stile's inner face, y up from the top of the mid rail, z through the door, 0 at mid depth, + to the front.

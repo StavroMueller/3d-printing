@@ -1,5 +1,12 @@
 # Luce: the light (Amara Okafor-Lindqvist), round 2
 
+> **Superseded in part, 2026-12-29 (seven strips in a hollow-core slab; Ines Carrara, by the owner's decision).**
+> The text below is the nine-strip study and is kept as the record. `pinna.py` now takes the zone and the fin lines
+> from `../porta.py`: six fins, 30 segments (24 `pinna-mezzo`, 6 `pinna-capo`); both STLs are unchanged, byte for
+> byte. The three fins right of the middle stand turned half round, so the end combs are mirror images.
+> Current light figures: `../curva/NOTES.md` and the output of `pinna.py`. `luce.py` (the fallback) is untouched and
+> still drawn for the old 762 mm zone.
+
 Revised after `capo/REVIEW.md`. Two things live here now:
 
 - `pinna.py`: the **guard fin and the light for the merged design** (Ines's twisted strips between my fins,

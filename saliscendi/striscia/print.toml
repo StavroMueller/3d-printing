@@ -5,7 +5,7 @@
 layer_height = 0.3
 perimeters = 3             # the cradle's hooks and the spool's core wall are 2 to 4 mm: wall loops only
 fill_density = "15%"
-brim_width = 5             # the spool is a 17 x 19 mm column 70 mm tall, and the roller touches the bed on a 1 mm line
+brim_width = 5             # the spool stands 70 mm tall on a 23 mm disc, and the roller touches the bed on a 1 mm line
 
 [final.rigid]
 layer_height = 0.2

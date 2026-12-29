@@ -8,6 +8,8 @@ import parti as P
 from parti import kit
 import render
 
+GAP_TO_FIN = 6.7     # least distance from drawn film to a fin's face, as curva/curva.py prints it for strips that leave the cores
+
 WOOD = np.array([0.36, 0.19, 0.08]); PRINT = np.array([0.20, 0.12, 0.07]); PALE = np.array([0.90, 0.86, 0.76]); AMBER = np.array([0.85, 0.47, 0.12])
 
 
@@ -30,8 +32,9 @@ def shot(groups, azimuth, elevation, pixel=0.16):
 def comb_view():
     """Left end of both rails, brought close together: stubs and pegs below, forks above, one fin slid half on."""
     L = P.layout_84()
-    low = P.rail_combs(L, "stub", P.BOTTOM_ANGLES)[0]
-    high = P.rail_combs(L, "fork", P.TOP_ANGLES, top=True)[0].rotate([180, 0, 0]).translate([0, 150, 0])
+    top_angles, bottom_angles = P.cradle_angles()
+    low = P.rail_combs(L, "stub", bottom_angles)[0]
+    high = P.rail_combs(L, "fork", top_angles, top=True)[0].rotate([180, 0, 0]).translate([0, 150, 0])
     keep = Manifold.cube([400, 110, 200]).translate([-10, 0, -100])
     foot = P.fin_in_door(L["fins"][0])[0] ^ keep
     foot2 = (P.fin_in_door(L["fins"][1])[0] ^ keep).translate([0, 0, 30])
@@ -76,7 +79,7 @@ def draw_stance(ax, stance):
         r = stance[label]
         ax.barh(i, r["elastic"], color=PRINT * 2.2); ax.barh(i, r["slack"], left=r["elastic"], color=AMBER)
         ax.text(r["total"] + 0.15, i, "%.1f" % r["total"], va="center", fontsize=11)
-    ax.axvline(7.7, color="crimson", lw=1.5); ax.text(7.75, len(labels) - 0.45, "film to fin 7.7", color="crimson", fontsize=11, va="bottom", ha="left")
+    ax.axvline(GAP_TO_FIN, color="crimson", lw=1.5); ax.text(GAP_TO_FIN + 0.05, len(labels) - 0.45, "film to fin %.1f" % GAP_TO_FIN, color="crimson", fontsize=11, va="bottom", ha="left")
     ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels[::-1], fontsize=10.5)
     ax.set_xlabel("mm sideways at mid-height under 1 N (brown: bending, amber: looseness)", fontsize=11); ax.set_xlim(0, 10.5)
     for side in ("top", "right"):
@@ -85,22 +88,22 @@ def draw_stance(ax, stance):
 
 def draw_grip(ax):
     k = 1.0
-    ax.add_patch(Circle((0, 0), P.ANVIL_R, facecolor=PRINT * 2.0, edgecolor="none"))
-    ax.add_patch(Polygon(P.hood_outline(), facecolor=PRINT * 2.0, edgecolor="none"))
+    for ring in P.grip_section().to_polygons():
+        ax.add_patch(Polygon(np.asarray(ring), facecolor=PRINT * 2.0, edgecolor="none"))
     ax.add_patch(Polygon([(-1.2, -1.2 * 1.732 * 0 - 3.5), (1.2, -3.5), (3.5, 0), (1.2, 3.5), (-1.2, 3.5), (-3.5, 0), (-1.2, -3.5)], facecolor=PRINT * 1.2, edgecolor="none"))
     phi_r, r_r = P.roller_seat()
     c = P._polar(r_r, phi_r)[0]
     ax.add_patch(Circle(c, P.ROLLER / 2, facecolor="0.75", edgecolor="k", lw=0.8, zorder=5))
-    # the film: down from above onto the core, round it under the lip and under the roller, its end out of the tail slot
-    wrap = np.linspace(-150, P.HOOD_ARC + 14, 200)
+    # the film: down from above onto the core, round it under the lip and under the roller, its end against the ramp
+    wrap = np.linspace(-150, P.HOOD_ARC - 4, 200)
     path = P._polar(P.ANVIL_R + 0.25, wrap)
     start = path[0]; tangent = np.array([np.sin(np.radians(wrap[0])), -np.cos(np.radians(wrap[0]))])
-    path = np.vstack([start + tangent * 26, path, path[-1] + 3.0 * np.array([-np.sin(np.radians(wrap[-1])), np.cos(np.radians(wrap[-1]))])])
+    path = np.vstack([start + tangent * 26, path])
     ax.plot(path[:, 0], path[:, 1], color=AMBER, lw=2.6, alpha=0.75, zorder=6)
     g = P.grip_numbers()
     note(ax, c, (15, 9), "loose roller %.1f:\na pull on the film rolls it\ninto the narrowing channel" % P.ROLLER)
     note(ax, P._polar(P.ANVIL_R + 0.3, 0)[0], (14, -8), "lip: channel %.1f wide" % P.LIP_GAP)
-    note(ax, P._polar(P.ANVIL_R + 0.6, P.HOOD_ARC + 6)[0], (-9, 20), "tail slot %.1f: a skew, punched\nor taped end sticks out here" % P.TAIL_SLOT, ha="center")
+    note(ax, P._polar(P.ANVIL_R + 2.5, P.HOOD_ARC + 25)[0], (-9, 20), "ramp behind the hood: the leader's end\nstops against it; spare film winds up it", ha="center")
     note(ax, P._polar(P.ANVIL_R, 215)[0], (-22, -13), "core radius %.1f:\nthe tightest bend\nthe film meets" % P.ANVIL_R, ha="center")
     note(ax, P._polar(P.ANVIL_R + P.BACK_GAP + P.HOOD_T, 80)[0], (13, 17), "hood %.1f thick, %.1f from the axis at most" % (P.HOOD_T, g["envelope_r"]))
     ax.text(path[0, 0] - 1.5, path[0, 1] - 2, "to the strip", fontsize=10.5, color=AMBER * 0.8, va="center", ha="right")
@@ -125,8 +128,8 @@ def draw_hang(ax, results):
         lo = [results["hang"][w][label][0]["x_max"] for w in weights]; hi = [results["hang"][w][label][1]["x_max"] for w in weights]
         ax.fill_between(weights, lo, hi, color=colour, alpha=0.35, label="%s strip: between film stiff in its plane and film as a string" % label)
         ax.plot(weights, hi, color=colour, lw=1.5); ax.plot(weights, lo, color=colour, lw=1.5, ls="--")
-    ax.axhline(7.7, color="crimson", lw=1.5); ax.text(1.0, 8.0, "film to fin 7.7 mm", color="crimson", fontsize=11, ha="right")
-    ax.axhline(7.7 - 3.1, color="crimson", lw=1.0, ls=":"); ax.text(1.0, 4.9, "less the fin's own 3.1 mm under a 1 N touch", color="crimson", fontsize=10, ha="right")
+    ax.axhline(GAP_TO_FIN, color="crimson", lw=1.5); ax.text(1.0, GAP_TO_FIN + 0.3, "film to fin %.1f mm" % GAP_TO_FIN, color="crimson", fontsize=11, ha="right")
+    ax.axhline(GAP_TO_FIN - 3.1, color="crimson", lw=1.0, ls=":"); ax.text(1.0, GAP_TO_FIN - 2.8, "less the fin's own 3.1 mm under a 1 N touch", color="crimson", fontsize=10, ha="right")
     ax.set_xscale("log"); ax.minorticks_off(); ax.set_xticks(weights); ax.set_xticklabels(["%.2f N\n(%d g)" % (w, round(w / 9.81 * 1000)) for w in weights], fontsize=10.5)
     ax.set_ylabel("belly towards a fin, mm", fontsize=11); ax.set_xlabel("weight of the floating lower spool", fontsize=11); ax.set_ylim(0, 28)
     ax.legend(fontsize=10, loc="upper right", frameon=False, bbox_to_anchor=(1.0, 0.92))
@@ -137,7 +140,7 @@ def draw_hang(ax, results):
 
 def draw_layout(ax):
     """Both combs from above (x across, z through the door): 84 mm above, 63.07 mm below."""
-    for row, (L, hold, angles, label) in enumerate(((P.layout_84(), "stub", P.BOTTOM_ANGLES, "84 mm, mid rail: stubs and cradle seats"), (P.layout_63(), "fork", None, "63.07 mm (Persiana): forks only"))):
+    for row, (L, hold, angles, label) in enumerate(((P.layout_84(), "stub", P.cradle_angles()[1], "84 mm, mid rail: stubs and cradle seats"), (P.layout_63(), "fork", None, "63.07 mm (Persiana): forks only"))):
         z0 = -row * 62.0
         for a, b in zip(L["cuts"][:-1], L["cuts"][1:]):
             ax.add_patch(Rectangle((a + 0.6, z0 - 19), b - a - 1.2, 38, facecolor=PRINT * 2.6, edgecolor="none"))
@@ -172,9 +175,9 @@ def sheet(path, made, results):
     ax = fig.add_subplot(grid[0, 2]); ax.imshow(joint_view()); ax.axis("off"); t(ax, "Two segment ends, one turned over and lifted off")
     ax = fig.add_subplot(grid[0, 3]); draw_stance(ax, results["stance"]); t(ax, "Does the fin stand? Five segments, 1 N at mid-height")
     ax = fig.add_subplot(grid[1, 0]); draw_grip(ax); t(ax, "The leader grip, in section: a roller wedged under a hood")
-    ax = fig.add_subplot(grid[1, 1]); ax.imshow(grip_view()); ax.axis("off"); t(ax, "Lower 40 mm of the grip with its roller lifted out\n(the hood stands on a flange at each end)")
+    ax = fig.add_subplot(grid[1, 1]); ax.imshow(grip_view()); ax.axis("off"); t(ax, "Lower 40 mm of the grip with its roller lifted out\n(the hood stands on the ramp behind it; the channel is open at the top)")
     ax = fig.add_subplot(grid[1, 2:]); draw_hang(ax, results)
-    ax = fig.add_subplot(grid[2, :]); draw_layout(ax); t(ax, "Both combs from above: the pitch is printed, five segments a rail")
+    ax = fig.add_subplot(grid[2, :]); draw_layout(ax); t(ax, "Both combs from above: the pitch is printed; three segments a rail at 84 mm (the slab's window), five for Persiana (the old 762 mm zone)")
     fig.suptitle("Presa, second round: the comb, the fin joint, the leader grip and the hanging-strip mechanics for the merged design (nothing printed or tried)", fontsize=22)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(path, dpi=75, facecolor="white"); plt.close(fig)

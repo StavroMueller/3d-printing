@@ -1,5 +1,14 @@
 # Presa (Tobias Renko), second round
 
+> **Superseded in part, 2026-12-29 (seven strips in a hollow-core slab; Ines Carrara, by the owner's decision).**
+> The text below is the nine-strip study in the built 762 mm door and is kept as the record. What changed in
+> `parti.py` since: the zone comes from `../porta.py` (594 x 826.5, seven strips, six fins); a rail's comb is three
+> 198 mm segments in two STLs, the end ones mirror images (`MIRRORED_STUBS = True`), cut under the third and fifth
+> cradles; comb angles are read from `curva.comb_angles()` and the STLs are exported with them; the grip's hood has
+> one outer arc of 12.4, a ramp fills the back down to the core (the tail slot is gone, the leader stops there), the
+> channel is open at the top (no roof, no roller port) and the lower flange is a 23 mm disc. The roller is unchanged.
+> Current figures: `../curva/NOTES.md` and the output of `parti.py`.
+
 **Presa as a door top is stopped.** The lead's reasons stand and I add one. It is a grid: eleven framed rows, 22 %
 of the height in rail. It is 127 pieces and 132 lift-and-drop operations on originals. And the even ripple was
 computed for film with no curl, while the ripple's own radius (28 to 39 mm) is the same size as a real roll's curl,

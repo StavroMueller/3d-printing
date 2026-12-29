@@ -3,11 +3,11 @@
 Run:  python3 -I -B saliscendi/striscia/luce/pinna.py
 Writes pinna-mezzo.stl, pinna-capo.stl, pinna.png and pinna-facts.json beside this file, and prints every check.
 
-The merged design (capo/REVIEW.md): Ines Carrara's nine twisted strips (curva/curva.py, imported read-only) stand in
-bays between eight fins. A fin has no groove and touches no film. It guards the film where the twist carries it outside
+The merged design (capo/REVIEW.md): Ines Carrara's seven strips, five of them twisted (curva/curva.py), stand in
+bays between six fins; the counts and positions come from ../porta.py. A fin has no groove and touches no film. It guards the film where the twist carries it outside
 the frame, it closes the gaps between strips to any viewer off square, and it is the wall the film is seen against.
 
-Axes are curva.py's: x to the right from the left stile as you face the door, y up from the top of the mid rail,
+Axes are curva.py's: x to the right from the frame's left side as you face the door, y up from the top of its bottom rail,
 z towards you from the middle of the frame's depth (the faces are at z = +19 and -19).
 A plain fin segment is modelled as it prints, lying flat: print X = y along the fin, print Y = z, print Z = thickness.
 
@@ -24,14 +24,15 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 STRISCIA = os.path.dirname(HERE)
 SALISCENDI = os.path.dirname(STRISCIA)
-sys.path[:0] = [SALISCENDI, os.path.join(os.path.dirname(SALISCENDI), "corredo"), os.path.join(STRISCIA, "curva")]
-import door, kit
+sys.path[:0] = [STRISCIA, SALISCENDI, os.path.join(os.path.dirname(SALISCENDI), "corredo"), os.path.join(STRISCIA, "curva")]
+import kit, porta
 import curva                    # Ines's film geometry: strips(), ribbon(), FILM_W, FILM_E, Y_TOP, Y_BOTTOM
 
 # --- The zone -------------------------------------------------------------------------------------
-ZONE_WIDE = door.CANVAS[0]     # 762 between the stiles
-ZONE_TALL = 826.5              # mid rail to top rail (door.py with ten Specchio rows; curva.py still says 826.0)
-HALF_FRAME = door.FRAME_DEEP / 2            # 19: the frame's faces
+ZONE_WIDE = porta.ZONE_W       # 594 between the sides of the frame in the slab's window
+ZONE_TALL = porta.ZONE_H       # 826.5 between its rails
+HALF_FRAME = porta.HALF_DEEP   # 19: the frame's faces (the slab's own faces are 1.5 further in)
+SIDE, RAIL_WOOD = porta.SIDE, porta.RAIL    # the frame's sides are 19 wide, its rails 38 tall
 KEEP_IN = 60.0                 # within this of the top rail nothing may stand proud of the frame (BRIEF.md)
 
 # --- The fin --------------------------------------------------------------------------------------
@@ -53,7 +54,7 @@ RAIL = (9.0, 5.0, 7.4, 1.2)    # dovetail rail on the lap face: centre from the 
 GROOVE = (27.0, 5.2, 7.8, 1.3) # dovetail groove in the lap face: centre from the end, mouth, floor, depth. The note says
                                # floor 7.6; his parti.lap_cut makes 7.8 (45 degree flanks), and 7.6 would bind by 0.09 a side
 HEAD_SQUARE = 14.0             # Tobias's fork needs the top 14 mm square, 5.2 thick and at least 38 deep
-FIN_X = [87.0 + 84.0 * i for i in range(8)]   # midway between Ines's strips (45 + 84 i)
+FIN_X = porta.fin_x()          # one fin on every line between two strips
 
 # --- The bellied fin: a candidate for the lead to weigh, not part of the build ----------------------
 BELLY_CLEAR = 7.0              # air kept between a belly and the width its two strips take up at that height
@@ -146,7 +147,13 @@ def fin_segment(k, joint=lap_joint):
 
 def place_fin(i, k):
     """The 3 x 4 matrix that takes segment k of fin i from its print axes to the zone. Segments 1, 3 and 5 have their
-    bed face towards -x, so the foot's lap leaves the +x half for Tobias's stub; 2 and 4 are turned over."""
+    bed face towards -x, so the foot's lap leaves the +x half for Tobias's stub; 2 and 4 are turned over.
+    A fin right of the middle is the same fin turned half round about its own upright line (parti.MIRRORED_STUBS):
+    its stub is on the other half, and the two end combs of a rail are then mirror images."""
+    if FIN_X[i] > ZONE_WIDE / 2:
+        m = np.array(place_fin(len(FIN_X) - 1 - i, k), float)
+        x_was = FIN_X[len(FIN_X) - 1 - i]
+        return [list(-m[0, :3]) + [FIN_X[i] + x_was - m[0, 3]], list(m[1]), list(-m[2, :3]) + [-m[2, 3]]]
     if k % 2 == 0:
         return [[0, 0, 1, FIN_X[i] - FIN / 2], [1, 0, 0, seg_low(k)], [0, 1, 0, 0]]
     return [[0, 0, -1, FIN_X[i] + FIN / 2], [1, 0, 0, seg_low(k)], [0, -1, 0, 0]]
@@ -167,7 +174,7 @@ def twisted(s):
 
 
 def strips_level():
-    """Ines's strips with every waist at one height: the same lead on all seven twisted strips."""
+    """Ines's strips with every waist at one height: the same lead on every twisted strip."""
     out = []
     for s in curva.strips():
         if twisted(s):
@@ -262,7 +269,7 @@ def belly_segment(f, k, strips, cap, step=4.0):
 
 
 def belly_shapes(strips, cap):
-    """Group the eight fins by belly profile (a fin turned about the vertical is the same print). Returns lists of fins."""
+    """Group the fins by belly profile (a fin turned about the vertical is the same print). Returns lists of fins."""
     ys = np.arange(BELLY_FROM, BELLY_TO, 2.0)
     groups = []
     for f in range(len(FIN_X)):
@@ -311,7 +318,7 @@ BARE, THROUGH, BACKED, WALL, STILE = 0, 1, 2, 3, 4
 
 def cast(y, angle, strips, style=("plain",), fins=True, face=1, step=0.25):
     """Classify parallel sightlines through the zone at height y. angle: degrees off square in plan; face: +1 a viewer
-    in front, -1 behind. A line is named by where it crosses the frame's middle plane, x = 0 to 762.
+    in front, -1 behind. A line is named by where it crosses the frame's middle plane, x = 0 to ZONE_WIDE.
     Returns (x, category, depth of the first thing met). Exact for the geometry as drawn: film as Ines's ideal
     twist, fins as plates (bevels ignored), bellied sections or plates with leaves."""
     tan = np.tan(np.radians(angle))
@@ -344,8 +351,8 @@ def cast(y, angle, strips, style=("plain",), fins=True, face=1, step=0.25):
                 wall = np.maximum(wall, near)
                 behind |= (near > -np.inf) & (near < film)                 # a wall somewhere behind the film on this line
     stile = np.full(len(xm), -np.inf)
-    for x0 in (-door.STILE, ZONE_WIDE):
-        stile = np.maximum(stile, meet(np.array([[x0, -HALF_FRAME], [x0 + door.STILE, -HALF_FRAME], [x0 + door.STILE, HALF_FRAME], [x0, HALF_FRAME]])))
+    for x0 in (-SIDE, ZONE_WIDE):
+        stile = np.maximum(stile, meet(np.array([[x0, -HALF_FRAME], [x0 + SIDE, -HALF_FRAME], [x0 + SIDE, HALF_FRAME], [x0, HALF_FRAME]])))
     behind |= (stile > -np.inf) & (stile < film)
     solid = np.maximum(wall, stile)
     cat = np.full(len(xm), BARE)
@@ -410,9 +417,9 @@ def check_guard(strips):
 
 def check_clash(fins, strips):
     films = [curva.ribbon_solid(s) for s in strips]
-    s, d = door.STILE, HALF_FRAME
-    boxes = [((-s, -door.MID_RAIL, -d), (0, ZONE_TALL + door.TOP_RAIL, d)), ((ZONE_WIDE, -door.MID_RAIL, -d), (ZONE_WIDE + s, ZONE_TALL + door.TOP_RAIL, d)),
-             ((0, -door.MID_RAIL, -d), (ZONE_WIDE, 0, d)), ((0, ZONE_TALL, -d), (ZONE_WIDE, ZONE_TALL + door.TOP_RAIL, d))]
+    s, d = SIDE, HALF_FRAME
+    boxes = [((-s, -RAIL_WOOD, -d), (0, ZONE_TALL + RAIL_WOOD, d)), ((ZONE_WIDE, -RAIL_WOOD, -d), (ZONE_WIDE + s, ZONE_TALL + RAIL_WOOD, d)),
+             ((0, -RAIL_WOOD, -d), (ZONE_WIDE, 0, d)), ((0, ZONE_TALL, -d), (ZONE_WIDE, ZONE_TALL + RAIL_WOOD, d))]
     wood = Manifold.batch_boolean([Manifold.cube(np.subtract(hi, lo)).translate(lo) for lo, hi in boxes], OpType.Add)
     all_fins = Manifold.batch_boolean(fins, OpType.Add)
     a = max(kit.clash(f, all_fins) for f in films)
@@ -461,12 +468,12 @@ def face_image(strips, angle, face, lit, pale, style=("plain",), y_step=2.0, x_s
 def show(ax, img, angle=0.0, title=""):
     wide = ZONE_WIDE * np.cos(np.radians(angle))
     ax.imshow(img, extent=(0, wide, 0, ZONE_TALL), interpolation="bilinear")
-    for y, t in ((-door.MID_RAIL, door.MID_RAIL), (ZONE_TALL, door.TOP_RAIL)):
-        ax.add_patch(Rectangle((-door.STILE, y), wide + 2 * door.STILE, t, facecolor=WOOD, edgecolor="none"))
-    for x in (-door.STILE, wide):
-        ax.add_patch(Rectangle((x, -door.MID_RAIL), door.STILE, ZONE_TALL + door.MID_RAIL + door.TOP_RAIL, facecolor=WOOD, edgecolor="none"))
-    ax.set_xlim(-door.STILE - 4 - (ZONE_WIDE - wide) / 2, wide + door.STILE + 4 + (ZONE_WIDE - wide) / 2)
-    ax.set_ylim(-door.MID_RAIL - 4, ZONE_TALL + door.TOP_RAIL + 4); ax.set_aspect("equal"); ax.axis("off")
+    for y, t in ((-RAIL_WOOD, RAIL_WOOD), (ZONE_TALL, RAIL_WOOD)):
+        ax.add_patch(Rectangle((-SIDE, y), wide + 2 * SIDE, t, facecolor=WOOD, edgecolor="none"))
+    for x in (-SIDE, wide):
+        ax.add_patch(Rectangle((x, -RAIL_WOOD), SIDE, ZONE_TALL + RAIL_WOOD + RAIL_WOOD, facecolor=WOOD, edgecolor="none"))
+    ax.set_xlim(-SIDE - 4 - (ZONE_WIDE - wide) / 2, wide + SIDE + 4 + (ZONE_WIDE - wide) / 2)
+    ax.set_ylim(-RAIL_WOOD - 4, ZONE_TALL + RAIL_WOOD + 4); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title(title, fontsize=13)
 
 
@@ -505,9 +512,9 @@ def draw_side(ax, strips):
             ax.plot(sgn * reach, g[:, 0, 1], color=colour, linewidth=1.6)
     for z in (-HALF_FRAME, HALF_FRAME):
         ax.plot([z, z], [0, ZONE_TALL], color="k", linewidth=0.5, linestyle=(0, (6, 4)))
-    for y, t in ((-door.MID_RAIL, door.MID_RAIL), (ZONE_TALL, door.TOP_RAIL)):
+    for y, t in ((-RAIL_WOOD, RAIL_WOOD), (ZONE_TALL, RAIL_WOOD)):
         ax.add_patch(Rectangle((-HALF_FRAME, y), 2 * HALF_FRAME, t, facecolor=WOOD, edgecolor="k", linewidth=0.6))
-    ax.set_xlim(-60, 60); ax.set_ylim(-door.MID_RAIL - 4, ZONE_TALL + door.TOP_RAIL + 4); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(-60, 60); ax.set_ylim(-RAIL_WOOD - 4, ZONE_TALL + RAIL_WOOD + 4); ax.set_aspect("equal"); ax.axis("off")
 
 
 def picture(path, tables, trade):
@@ -555,10 +562,10 @@ def main():
     turned = kinds[0].mirror([0, 1, 0])
     print("segments: %d per fin, joints %.2f mm apart with a %.0f mm half-lap; segments 1 to 4 are %.2f mm long and differ by %.4f mm3 (one STL), and turned over differ by %.4f mm3; segment 5 is %.2f mm long and carries the taper" % (
         SEGS, JOINT_PITCH, LAP, seg_long(0), same, (kinds[0] - turned).volume() + (turned - kinds[0]).volume(), seg_long(4)))
-    facts["parts"] = [dict(export("pinna-mezzo", kinds[0]), count=32), dict(export("pinna-capo", kinds[4]), count=8)]
+    facts["parts"] = [dict(export("pinna-mezzo", kinds[0]), count=len(FIN_X) * (SEGS - 1)), dict(export("pinna-capo", kinds[4]), count=len(FIN_X))]
     total = sum(p["solid_cm3"] * p["count"] for p in facts["parts"])
-    print("printed: 40 pieces from 2 STLs, %.0f cm3 solid in all (one fin, laps counted once: %.1f cm3); a segment is %.2f x %.1f mm on the bed: inside the usable 210 and inside the brief's 'about 200'" % (
-        total, sum(m.volume() for m in fins_in_place()[:SEGS]) / 1000, seg_long(0), FIN_DEEP))
+    print("printed: %d pieces from 2 STLs, %.0f cm3 solid in all (one fin, laps counted once: %.1f cm3); a segment is %.2f x %.1f mm on the bed: inside the usable 210 and inside the brief's 'about 200'" % (
+        len(FIN_X) * SEGS, total, sum(m.volume() for m in fins_in_place()[:SEGS]) / 1000, seg_long(0), FIN_DEEP))
     head = [float(2 * fin_half_depth(y)) for y in np.arange(fin_span()[1] - HEAD_SQUARE, fin_span()[1] + 0.01, 1.0)]
     print("head: over its top %.0f mm the fin is %.1f to %.1f deep and %.1f thick, square (Tobias's fork wants 38 or more; the %.1f bevel on the long edges is still there: say if the fork needs it gone)" % (
         HEAD_SQUARE, min(head), max(head), FIN, NOSE))
@@ -580,7 +587,7 @@ def main():
     print("--- the light: where a sightline ends ---")
     tables = {"none": seen_table(arch, fins=False, label="no fins"), "plain": seen_table(arch, label="plain fins 5.2 x 69")}
     flat = shares(0, arch, fins=False)
-    print("square on with no fins: bare daylight %.1f %% (the lead's probe: 47.9 %%), film %.1f %% (52.1 %%)" % (flat[BARE], flat[THROUGH] + flat[BACKED]))
+    print("square on with no fins: bare daylight %.1f %%, film %.1f %%" % (flat[BARE], flat[THROUGH] + flat[BACKED]))
     trade = {}
     trade["cut_off"], where = cut_off(arch)
     print("plain fins: no line passes bare at %d degrees off square or beyond; the last bare lines, at %d degrees, are at y = %.0f to %.0f" % (trade["cut_off"], trade["cut_off"] - 1, where[0], where[1]))
@@ -590,8 +597,8 @@ def main():
         for cap in (20.0, 40.0, 200.0):
             s = shares(0, strips, ("belly", cap))
             groups = belly_shapes(strips, cap)
-            thick = max(float(2 * belly_half(f, np.arange(BELLY_FROM, BELLY_TO, 2.0), strips, cap).max()) for f in range(8))
-            volume = sum(belly_segment(f, k, strips, cap).volume() for f in range(8) for k in range(SEGS)) / 1000
+            thick = max(float(2 * belly_half(f, np.arange(BELLY_FROM, BELLY_TO, 2.0), strips, cap).max()) for f in range(len(FIN_X)))
+            volume = sum(belly_segment(f, k, strips, cap).volume() for f in range(len(FIN_X)) for k in range(SEGS)) / 1000
             print("bellied fins, waists %-8s up to %4.1f mm thick: bare daylight %5.1f %% (plain %.1f), fin shapes %d %s = %d STLs of 5 segments, solid %4.0f cm3 (plain %.0f)" % (
                 "in arch," if name == "arch" else "level,", thick, s[BARE], tables["plain"][0][1], len(groups), [[f + 1 for f in g] for g in groups], SEGS * len(groups), volume, total))
             if cap == 200.0:
@@ -607,7 +614,7 @@ def main():
     tables["leaf"] = seen_table(arch, ("leaf",), label="leaves on plain fins, arch")
     print("--- the candidates as prints ---")
     kit.check_part("foglia (half a leaf)", half)
-    print("half a leaf is %.0f mm long and stands up to %.1f mm off the fin's face, 3 mm thick; mounts every %.0f mm: leaves hang at y = %s for strips 2 to 8" % (
+    print("half a leaf is %.0f mm long and stands up to %.1f mm off the fin's face, 3 mm thick; mounts every %.0f mm: leaves hang at y = %s for the twisted strips" % (
         long, wide, LEAF_STEP, [round(float(leaf_mount(s))) for s in arch if twisted(s)]))
     for k, name in ((0, "mezzo"), (4, "capo")):
         kit.check_part("pinna-%s with slots" % name, fin_segment(k, slots))
@@ -619,7 +626,7 @@ def main():
             kit.check_part("pancia-%d-%d" % (g[0] + 1, k + 1), solid.translate([0, 0, -solid.bounding_box()[2]]))
     films = [curva.ribbon_solid(s) for s in arch]
     place = lambda f, k: [[1, 0, 0, FIN_X[f]], [0, 0, 1, seg_low(k)], [0, -1, 0, 0]]
-    bellies = Manifold.batch_boolean([belly_segment(f, k, arch, 200.0).transform(place(f, k)) for f in range(8) for k in range(SEGS)], OpType.Add)
+    bellies = Manifold.batch_boolean([belly_segment(f, k, arch, 200.0).transform(place(f, k)) for f in range(len(FIN_X)) for k in range(SEGS)], OpType.Add)
     print("clash: film against the bellied fins %.3f mm3" % max(kit.clash(f, bellies) for f in films))
     near = min(float((room(s, side, np.arange(BELLY_FROM, BELLY_TO, 1.0)) - np.array([float(leaf_reach(y - leaf_mount(s), arch)) for y in np.arange(BELLY_FROM, BELLY_TO, 1.0)])).min()) for s in arch if twisted(s) for side in (-1, 1))
     print("leaves: a leaf's tip comes no nearer the width its strip takes up than %.1f mm (BELLY_CLEAR %.1f plus %.1f)" % (BELLY_CLEAR + near, BELLY_CLEAR, near))
