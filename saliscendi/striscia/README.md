@@ -22,6 +22,13 @@ they revised once into one merged design. The brief is `BRIEF.md`; the review is
 - **The first test is the owner's, with no printing: `presa/PROVA.md`** (half-twist a roll that does not matter).
   If the film creases or keeps a set, the strips hang flat or the fallback is used.
 
+## The owner's word, 2026-12-29
+
+"I like it! the film will not crease or keep the twist". Taken as the owner's decision to go ahead with the
+twist on their own judgement of their film; `presa/PROVA.md` has not been reported as run. Proof G-code in silk
+PLA was delivered the same day: one cradle and spool (`curva/curva-proof.stl`), one grip roller
+(`presa/presa-rullo.stl`), one fin segment (`luce/pinna-mezzo.stl`). Final G-code waits on the proof.
+
 ## Open, by the engineers' own account
 
 - The twist: a half-twist is not a shape film takes without strain; it will wrinkle or facet a little. Untried.
