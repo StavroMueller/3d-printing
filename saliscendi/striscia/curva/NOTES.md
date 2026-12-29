@@ -62,7 +62,15 @@ third the other two 664s).
 
 ## The test parts, redone before any printing (2026-12-29)
 
-- **Cradle: unchanged**, byte for byte. One print for both rails is still right: it halves the distinct parts and
+- **Cradle: the working shape is unchanged; the print now carries two ties to snip out.** The lip between each
+  hook and the mouth hangs from the top of its cheek, so its first layer (z 42.2 and 42.6 on the bed) was laid in
+  mid-air: `check_part` cannot see that, the slicer can, and `floating_islands()` in `curva.py` now tests for it.
+  It cannot be drawn away: the lip is what a hanging journal must be lifted over, so it points down on the bed, and
+  turned over it is the float's lip that points down instead. The bolt's head (5.95 in a 6.3 cheek) leaves no room
+  to hold the lip from the cheek's outer face either. So `curva-culla.stl` (`cradle_print()`) has a tie under each
+  lip, standing on the mouth's floor: 2.4 mm long at the foot, 0.8 mm at the lip, as wide as its cheek, 16.9 mm
+  tall. **Snip both out with flush cutters, at the lip and at the floor, and pare the stubs, before a spool goes
+  in**; the mouth is blocked until then. Every seat and lift-out check uses `cradle()`, without them. One print for both rails is still right: it halves the distinct parts and
   the test plate, and its cost (the upper spool hangs 8 mm lower) no longer matters now that a spool takes any
   strip from 772 to 884 mm.
 - **Spool: changed.** (1) Nothing is printed over air: the channel under the hood is open at the top and the

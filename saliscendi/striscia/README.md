@@ -27,7 +27,8 @@ window 636 x 906 cut through it and a 1x2 and 2x2 frame (632 x 902.5, zone 594 x
 - The window is 100 mm below the slab's top edge, so that a knob (centre up to 979 mm above the bottom edge) sits
   below the trim. Measure the strike hole before cutting; the height is `WINDOW_TOP` in `porta.py`.
 - The spool was redrawn before any printing: no overhang, a 23 mm foot, and strips from 772 to 884 mm wind on
-  with nothing under 7.0 mm radius. Cradle and roller are unchanged.
+  with nothing under 7.0 mm radius. The roller is unchanged. The cradle works as before but prints
+  with a tie under each hook's lip, which would otherwise start in mid-air: snip the two out before use.
 
 ## The owner's word, 2026-12-29
 

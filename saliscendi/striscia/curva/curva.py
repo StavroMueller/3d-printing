@@ -161,6 +161,52 @@ def cradle():
     return kit.slab(CRADLE_LEN, BASE_W, BASE_T) + cheeks - Manifold.cylinder(BASE_T + 2, SCREW / 2, SCREW / 2, 32).translate([0, 0, -1])
 
 
+TIE_FOOT, TIE_NECK = 2.4, 0.8  # a tie under each hook's nose: this long on the mouth's floor, this thick where it meets the nose
+
+
+@lru_cache(None)
+def ties():
+    """The lip between a hook and the mouth hangs down from the top of the cheek, so on the bed its first layer would be
+    laid in mid-air. Whichever way up the cradle prints, one of its two lips (hook or float) points down: it is what the
+    journal has to be lifted over. So each lip is printed on a thin tie standing on the mouth's floor, as wide as its
+    cheek, to be snipped out with flush cutters before the cradle is used. The cradle that the checks seat a spool in
+    is cradle(), without the ties; the STL is cradle_print(), with them."""
+    out = Manifold()
+    for x0, thick, half, round_head in ((-CRADLE_LEN / 2, CHEEK_A, SLOT_A, True), (CRADLE_LEN / 2 - CHEEK_B, CHEEK_B, SLOT_B, False)):
+        tip_y, tip_z = slot_outline(half, round_head)[6]
+        top = tip_z + TIE_NECK / 2                       # the nose is TIE_NECK wide here: its sides are at 45 degrees
+        foot = poly([(half, MOUTH_Z - MOUTH - 0.01), (half + TIE_FOOT, MOUTH_Z - MOUTH - 0.01), (half + TIE_FOOT, MOUTH_Z - MOUTH + 0.01), (half, MOUTH_Z - MOUTH + 0.01)])
+        neck = poly([(tip_y - TIE_NECK / 2, top - 0.01), (tip_y + TIE_NECK / 2, top - 0.01), (tip_y + TIE_NECK / 2, top), (tip_y - TIE_NECK / 2, top)])
+        out += CrossSection.batch_hull([foot, neck]).extrude(thick).transform([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]])
+    plan = kit.slab(CRADLE_LEN - 2 * ARRIS[0], 2 * CHEEK_HALF, CRADLE_H)      # keep the ties inside the cut-back corners
+    return out ^ plan
+
+
+@lru_cache(None)
+def cradle_print():
+    return cradle() + ties()
+
+
+def floating_islands(solid, layer, first=None):
+    """Slice a part as the printer will and return [(z, area, bounds)] for every island of a layer that has no plastic
+    under it: none of the layer below, grown by one layer height, touches it. check_part cannot see these."""
+    from shapely.geometry import Polygon as Ring
+    from shapely.ops import unary_union
+    def islands(z):
+        rings = [Ring(r) for r in solid.slice(z).to_polygons() if len(r) > 2]
+        shape = unary_union([r for r in rings if r.exterior.is_ccw]).difference(unary_union([r for r in rings if not r.exterior.is_ccw]))
+        return [g for g in getattr(shape, "geoms", [shape]) if g.area > 1e-6]
+    lo, hi = solid.bounding_box()[2], solid.bounding_box()[5]
+    found, below = [], None
+    for z in np.arange(lo + (layer / 2 if first is None else first), hi, layer):
+        here = islands(z)
+        if below is not None:
+            under = unary_union(below).buffer(layer)
+            found += [(round(float(z - lo), 3), g.area, g.bounds) for g in here if not g.intersects(under)]
+        below = here
+    return found
+
+
 def roll_for(wrap_steps):
     """Turn of the spool about its own axis when it is seated with this many 60 degree steps of leader wound on."""
     return 180.0 + spool_facts()["roll_step"] + 60.0 * wrap_steps
@@ -365,6 +411,16 @@ def checks(parts):
         kit.check_part("curva-" + name, solid)
     kit.check_part("presa-rullo", parti.roller())
     print("  (the roller's figure is the underside of a 2.6 mm pin lying on its 1 mm flat, as it always was)")
+    print("--- layer by layer: islands with no plastic under them (the layer below, grown by one layer height) ---")
+    for name, solid in (("curva-culla", parts["culla"]), ("curva-culla without its two ties", cradle()), ("curva-rocchetto", parts["rocchetto"]), ("presa-rullo", parti.roller())):
+        for layer in (0.2, 0.3):
+            found = floating_islands(solid, layer)
+            print("%s at %.1f mm layers: %d floating island%s%s" % (name, layer, len(found), "" if len(found) == 1 else "s", "".join(
+                "; z %.2f, %.1f mm2, x %.1f..%.1f, y %.1f..%.1f" % ((z, area) + (b[0], b[2], b[1], b[3])) for z, area, b in found)))
+    tie = ties()
+    print("the two ties: %.2f cm3 together, each %.1f mm tall, %.1f x cheek on the mouth's floor and %.1f x cheek under the nose; with them in, a spool cannot be seated (%.0f mm3 shared on the way in)" % (
+        tie.volume() / 1000, slot_outline(SLOT_A, True)[6][1] - (MOUTH_Z - MOUTH), TIE_FOOT, TIE_NECK,
+        kit.clash(tie, in_cradle(spool(), MOUTH_Z, SLOT_A + 1.0) + in_cradle(bolt(True), MOUTH_Z, SLOT_A + 1.0))))
 
     print("--- the door (porta.py) ---")
     (wx0, wy0, wx1, wy1), (sx0, sy0, sx1, sy1) = porta.window(), porta.slab()
@@ -792,7 +848,7 @@ def picture(path):
 
 def main():
     parti, _ = partners()
-    parts = {"culla": cradle(), "rocchetto": spool()}
+    parts = {"culla": cradle_print(), "rocchetto": spool()}     # the cradle as it prints, with the two ties under its hooks' noses
     parts["proof"] = parts["culla"] + parts["rocchetto"].translate([0, 34, 0])          # one of each on a plate
     checks(parts)
     for name, solid in parts.items():
