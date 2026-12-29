@@ -17,6 +17,7 @@
    ],
    "opening_tall_mm": 2108.2,
    "gap_top_and_floor_mm": 78.2,
+   "gap_both_sides_mm": 12.8,
    "door_in": [
     31.5,
     79.9
@@ -83,6 +84,7 @@
    ],
    "opening_tall_mm": 2108.2,
    "gap_top_and_floor_mm": 220.2,
+   "gap_both_sides_mm": 14.8,
    "door_in": [
     31.4,
     74.3

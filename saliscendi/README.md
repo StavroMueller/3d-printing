@@ -18,10 +18,8 @@ parts stay in the folder. The proof plate is printed; the tiles are not. The own
   only the mask's. Whether a fingertip fits well enough is for the proof to say.
 - Nothing stands behind the film: no diffuser, so both faces show the picture. From the rear the mount's
   back is seen through a 66 x 61 mm bevelled opening.
-- **Not measured, and needed before the frame is cut:** the door opening's width and height, and the heights
-  of the two hinge cutouts. The owner measured an old door's opening in the same house: 83 in (2108 mm) tall. The
-  width is still assumed, 32 in. With Specchio the door is 800 x 2096.5 mm (31.5 x 82.5 in), ten rows of slides,
-  which leaves 11.7 mm to share between the head and the floor.
+- **Not measured, and needed before the stiles are drilled:** the heights of the two hinge cutouts. The owner measured the opening: 32 in (813 mm) wide and 83 in (2108 mm) tall. With Specchio the door is 800 x 2096.5 mm (31.5 x 82.5 in), ten rows of slides,
+  which leaves 12.8 mm to share between the two sides and 11.7 mm between the head and the floor.
   The top rod hole is 1887 mm up, near where a top hinge usually sits.
 - Not measured: the mount's picture window (54 mm is an estimate; it sets the mask openings), how much the
   mounts vary, and how tight the keys press in.

@@ -1,9 +1,10 @@
 # Saliscendi shopping list
 
-For the canvas layout, sized for an opening 83 in tall (measured by the owner on an old door) and 32 in wide (assumed): 100 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
+For the canvas layout, sized for the opening the owner measured, 32 in wide and 83 in tall: 100 slides over two 30 x 40 in canvases. Tick a box when the thing is in the house.
 The door is built with the Specchio tile (no masks, no keys). Quantities come from `specchio-facts.json`; stock was not checked.
 
-**Wait before buying the lumber and hinges:** the door opening and the hinge cutout heights are not measured yet.
+The opening is measured, so the lumber can be bought. **Before drilling the stiles:** measure the heights of the
+two hinge cutouts.
 
 ## Cost
 
