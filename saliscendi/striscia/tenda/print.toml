@@ -1,0 +1,14 @@
+# How the Tenda holder and its test plate are sliced. Laid over the printer's presets by `make slice`.
+# Keys are PrusaSlicer setting names.
+
+[proof.rigid]
+layer_height = 0.3
+perimeters = 3
+fill_density = "15%"
+brim_width = 0             # a brim would run into the open slots beside the spring leaves and tie them to the foot
+
+[final.rigid]
+layer_height = 0.2
+perimeters = 3
+fill_density = "15%"
+brim_width = 0

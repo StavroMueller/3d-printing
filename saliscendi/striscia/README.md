@@ -16,6 +16,25 @@ they revised once into one merged design. The brief is `BRIEF.md`; the review is
 
 ## Where it stands
 
+**2026-12-29, later: the holder was redrawn. Use `tenda/`.** The owner rejected the cradle, spool, roller and
+steel bolt ("Just engineer that into whatever holds the film"), offered to hole-punch the blank ends of the
+film, accepted a punching guide, and said the pictures need not sit centred. Tobias's answer, in `tenda/`:
+
+- One flat print, `tenda/tenda-reggi.stl`, the same at both rails: a foot, two printed leaf springs, a bar
+  with two 5 mm pegs. The strip hangs on the pegs through four punched holes (two at each end) and the
+  springs pull it at 0.5 to 1.0 N (computed). One wood screw per holder. No bolts, weights, rollers or ties.
+- `tenda/tenda-dima.stl`: a marking template. Two on a lath, 771 mm apart, set the distance between hole pairs.
+- New combs (`tenda/tenda-pettine-*.stl`) with pockets turned to each strip's angle, so the half-twist is set
+  by the comb. Amara's fins are unchanged.
+- Test plate: `tenda/tenda-proof.stl` (2 holders, 2 seats, 2 templates), sliced with `tenda/print.toml`
+  (no brim: a brim would run into the 1 mm slots beside the spring leaves). Test boards go 826.5 mm apart.
+- Untried: nothing printed, no film punched. Assumed: a single round 1/4 in. punch. Open points are listed in
+  `tenda/NOTES.md` (PLA relaxing over years, 0.7 mm leaves in wood-fill, one screw holding comb and holder).
+- `curva/`'s cradle and spool, `presa/presa-rullo.stl`, `prova.py` and `striscia-proof.stl` are the rejected
+  holder, kept for the record. Do not print them.
+
+### Before the redraw (superseded holder, same door and fins)
+
 Reworked on 2026-12-29 for seven strips in the bought door: a flush hollow-core slab, 813 x 2032 x 35 mm, with a
 window 636 x 906 cut through it and a 1x2 and 2x2 frame (632 x 902.5, zone 594 x 826.5) held by lattice trim.
 
