@@ -1,5 +1,14 @@
 # Saliscendi
 
+> **Change of plan, 2026-12-29.** The owner bought a 32 x 80 in hollow-core door instead of building the frame,
+> and dropped the canvases. The tile panel now goes in a window cut through that door: a frame of two 1x2 sides
+> (903 mm) and two 2x2 rails (608 mm) holding 20 Specchio tiles (4 wide, 5 high, 80 slides) on five dowels of
+> 632 mm, in a window 650 x 906 mm, held by lattice strip screwed to the frame on both faces. Dowel holes in
+> the frame sides at 122, 287, 452, 617 and 782 mm from the frame's bottom. Worked by hand, not yet in
+> `door.py`; the drawings, `instructions.png` and `SHOPPING.md` below still show the built frame with canvases.
+> Not measured: the slab's true width and thickness (35 mm assumed).
+
+
 A hinged screen the size of a door: printed lattice tiles that hold 6x6 slide mounts above a 30 x 40 in painted
 canvas, in a frame of stock lumber. Light comes through the film like leaded glass. It is a room divider on
 door hinges, seen from both sides and never slammed. *Saliscendi*: the lift-and-drop latch. Each slide goes up
