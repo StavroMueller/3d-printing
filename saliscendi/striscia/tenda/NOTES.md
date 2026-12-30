@@ -14,12 +14,14 @@ printed leaf springs; springs, bar, pegs and foot are one flat print (`tenda-reg
 rails. The foot stands in a pocket in the comb and takes one wood screw. The pocket is printed at the strip's
 angle, so the bottom holder of a twisted strip stands turned half round and the half-twist is set by the comb.
 
-A punching jig fixes the distance between the two pairs of holes. The owner asked on 2026-12-29 that it clip
-into itself with no screws, so it is six flat prints pressed together with jigsaw tabs: two end pieces
-(`tenda-dima-capo-a.stl` with a socket, `tenda-dima-capo-b.stl` with a tab) and four link bars
-(`tenda-dima-asta.stl`; all four on one plate in `tenda-dima-aste.stl`). Pen holes 771 mm apart; 0.15 mm of
-play per joint, 0.75 mm over the five joints at worst. The film lies on top, so the dots are made from above
-over the pen holes seen through the blank film. It fixes the distance between the two pairs of holes. That takes the strip's length (790 to 850 mm)
+A punching clip marks the holes. The owner asked on 2026-12-30 for one small part that clips onto just one
+end and is moved to the other (the 861 mm clip-together jig was "a waste of filament"). `tenda-dima.stl` is two
+jaws joined along one side, 73 x 12.5 x 16 mm, printed on its side. Slide it over the film from the edge until
+the edge meets the throat, with its flush edge at or inside the cut end; dot through the two pen holes. Then
+measure 771 mm (30-3/8 in.) along the strip from those dots, move the clip so the notch in its tips sits on
+that mark, and dot again. The clip sets the two holes of a pair; the tape sets the distance between pairs, and
+the springs take 2 mm of error there. The jaws are 0.25 mm apart at the tips, so the clip stays by light
+friction only: hold it while marking. It fixes the distance between the two pairs of holes. That takes the strip's length (790 to 850 mm)
 away from the holder: the springs cover only humidity and a hole a little off. Spare film lies beyond the
 pegs: down the holder's face, round a 7.5 mm sweep and out along the comb.
 
