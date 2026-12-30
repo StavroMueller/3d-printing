@@ -88,10 +88,10 @@ def panel_section(ax):
 
 
 def panel_steps(ax):
-    """Three sketches: dot and punch on the lath, hang the top, hook the bottom."""
+    """Three sketches: dot and punch on the jig, hang the top, hook the bottom."""
     half = T.FILM_W / 2
-    # 1: the lath with two templates (shortened in the middle)
-    ax.add_patch(Rectangle((-36, 4), 72, 150, fc="#e6d2a8", ec="k", lw=0.5))
+    # 1: the jig (shortened in the middle)
+    ax.add_patch(Rectangle((-12, 37), 24, 84, fc="#c9a57a", ec="k", lw=0.6))
     for y, flip in ((20, 1), (138, -1)):
         ax.add_patch(Rectangle((-34, y - 17 if flip > 0 else y - 17), 68, 34, fc="#c9a57a", ec="k", lw=0.6))
     ax.add_patch(Rectangle((-half, 10), T.FILM_W, 138, fc=FILM, ec="k", lw=0.4, alpha=0.75))
@@ -100,7 +100,7 @@ def panel_steps(ax):
             ax.add_patch(Circle((u, y), T.PUNCH / 2, fc="white", ec="k", lw=0.6))
     ax.plot([-44, -40, -44, -40], [72, 76, 80, 84], color="k", lw=0.8); ax.plot([40, 44, 40, 44], [72, 76, 80, 84], color="k", lw=0.8)
     ax.annotate("", xy=(48, 138), xytext=(48, 20), arrowprops=dict(arrowstyle="<->", lw=0.8)); ax.text(50, 79, "%.0f" % T.HOLES_D, fontsize=9, rotation=90, va="center")
-    ax.text(0, -6, "1  once per strip: lay it on the lath,\nslide it till the pictures sit as you like,\ndot through the four pen holes, punch", fontsize=8.5, ha="center", va="top")
+    ax.text(0, -6, "1  once per strip: lay it on the jig,\nslide it till the pictures sit as you like,\ndot through the four pen holes, punch", fontsize=8.5, ha="center", va="top")
     # 2 and 3: the door's two ends
     for x0, hooked, label in ((130, False, "2  hang the top holes\non the top pegs"), (250, True, "3  pull the tail down by its\nblank end; hook the bottom holes on")):
         tr = T.pull(T.HOLES_D)[1] if hooked else 0.0
@@ -132,8 +132,8 @@ def sheet(path):
     fig = plt.figure(figsize=(21, 19))
     grid = fig.add_gridspec(3, 3, height_ratios=[1.0, 1.25, 1.0])
     views = [("The holder alone, as it prints: foot, two spring leaves, bar with two pegs", [(kit.to_mesh(T.holder()), PRINT, 0.2)], -62, 38, 0.11, grid[0, 0]),
-             ("The punching template (two on a lath)", [(kit.to_mesh(T.template()), PRINT, 0.2)], -62, 42, 0.12, grid[0, 1]),
-             ("The test plate: 2 seats, 2 holders, 2 templates", [(kit.to_mesh(T.proof_plate()), PRINT, 0.2)], -60, 48, 0.16, grid[0, 2]),
+             ("The punching jig: two ends and four links, clipped together (no screws)", [(kit.to_mesh(p), PRINT, 0.2) for p in T.jig()], -62, 42, 0.12, grid[0, 1]),
+             ("The test plate: 2 seats, 2 holders, the jig's 2 ends", [(kit.to_mesh(T.proof_plate()), PRINT, 0.2)], -60, 48, 0.16, grid[0, 2]),
              ("Top end in the frame, from the front: middle strip, a fin each side", end_scene(True), -68, 14, 0.2, grid[1, 0]),
              ("Bottom end, from the REAR: that holder stands turned half round,\nso the strip arrives with its half-twist", end_scene(False), 112, 18, 0.2, grid[1, 1])]
     for title, scene, az, el, pixel, cell in views:

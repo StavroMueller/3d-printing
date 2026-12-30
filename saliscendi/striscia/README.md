@@ -23,10 +23,11 @@ film, accepted a punching guide, and said the pictures need not sit centred. Tob
 - One flat print, `tenda/tenda-reggi.stl`, the same at both rails: a foot, two printed leaf springs, a bar
   with two 5 mm pegs. The strip hangs on the pegs through four punched holes (two at each end) and the
   springs pull it at 0.5 to 1.0 N (computed). One wood screw per holder. No bolts, weights, rollers or ties.
-- `tenda/tenda-dima.stl`: a marking template. Two on a lath, 771 mm apart, set the distance between hole pairs.
+- The punching jig clips together with no screws (owner's request): two end pieces and four link bars,
+  `tenda/tenda-dima-*.stl`, pen holes 771 mm apart.
 - New combs (`tenda/tenda-pettine-*.stl`) with pockets turned to each strip's angle, so the half-twist is set
   by the comb. Amara's fins are unchanged.
-- Test plate: `tenda/tenda-proof.stl` (2 holders, 2 seats, 2 templates), sliced with `tenda/print.toml`
+- Test plate: `tenda/tenda-proof.stl` (2 holders, 2 seats, the jig's 2 ends) and `tenda/tenda-dima-aste.stl` (its 4 links), sliced with `tenda/print.toml`
   (no brim: a brim would run into the 1 mm slots beside the spring leaves). Test boards go 826.5 mm apart.
 - Untried: nothing printed, no film punched. The owner confirmed on 2026-12-29 that their punch makes a single round 1/4 in. hole. Open points are listed in
   `tenda/NOTES.md` (PLA relaxing over years, 0.7 mm leaves in wood-fill, one screw holding comb and holder).

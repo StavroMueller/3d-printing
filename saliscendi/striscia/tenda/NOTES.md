@@ -14,8 +14,12 @@ printed leaf springs; springs, bar, pegs and foot are one flat print (`tenda-reg
 rails. The foot stands in a pocket in the comb and takes one wood screw. The pocket is printed at the strip's
 angle, so the bottom holder of a twisted strip stands turned half round and the half-twist is set by the comb.
 
-A punching template (`tenda-dima.stl`, two of them screwed to a lath 771 mm apart, centre to centre of their
-pen holes) fixes the distance between the two pairs of holes. That takes the strip's length (790 to 850 mm)
+A punching jig fixes the distance between the two pairs of holes. The owner asked on 2026-12-29 that it clip
+into itself with no screws, so it is six flat prints pressed together with jigsaw tabs: two end pieces
+(`tenda-dima-capo-a.stl` with a socket, `tenda-dima-capo-b.stl` with a tab) and four link bars
+(`tenda-dima-asta.stl`; all four on one plate in `tenda-dima-aste.stl`). Pen holes 771 mm apart; 0.15 mm of
+play per joint, 0.75 mm over the five joints at worst. The film lies on top, so the dots are made from above
+over the pen holes seen through the blank film. It fixes the distance between the two pairs of holes. That takes the strip's length (790 to 850 mm)
 away from the holder: the springs cover only humidity and a hole a little off. Spare film lies beyond the
 pegs: down the holder's face, round a 7.5 mm sweep and out along the comb.
 
@@ -34,7 +38,7 @@ on each rail with her fins' stubs and forks.
    by winding, but the spring is a single 0.6 mm wall 62 mm tall and 50 to 60 mm long (0.2 % strain): too
    frail for wood-fill, and winding needs a grip again.
 3. **Pegs through punched holes on a spring bar** (built). No grip at all, two moves, one printed kind plus
-   the template. Costs: permanent holes, and a lath jig made once.
+   the jig. Costs: permanent holes, and a jig printed once.
 
 A leaf spring lying on the comb was also sized and dropped: for 1 N at under 0.3 % strain it must be about
 45 mm long and 43 mm wide, wider than the rail is deep.
@@ -55,7 +59,7 @@ A leaf spring lying on the comb was also sized and dropped: for 1 N at under 0.3
 
 ## Unproven, plainly
 
-- **The punch.** I assumed a single round 1/4 in. hand punch. The template is a marking guide (dot through a
+- **The punch.** The owner confirmed a single round 1/4 in. hand punch (2026-12-29). The template is a marking guide (dot through a
   pen hole, punch on the dot), because I do not know the punch's shape and cannot make a guide that seats it.
   Confirm the punch; if it reaches less than 10 mm in from an edge it will not work.
 - **A clean hole.** The tear figures assume a round hole with no nick. Old acetate can be brittle; a blunt
@@ -69,7 +73,7 @@ A leaf spring lying on the comb was also sized and dropped: for 1 N at under 0.3
 - **Stiffness.** Force scales with the filament's modulus: wood-fill at 2500 gives 0.63 N, not 0.76.
 - **Short blank.** A hole needs 12.7 mm of blank at an end. A 790 mm strip with 760 mm of pictures, centred,
   has 15. If the pictures run closer than 12.7 mm to an end, the holes there cut the last picture's margin.
-  The owner's "it's ok for the centering to be imperfect" lets the strip be slid on the lath to give the
+  The owner's "it's ok for the centering to be imperfect" lets the strip be slid on the jig to give the
   short end what it needs.
 - **Long strips.** An 850 mm strip punched centred has 39.5 mm beyond each pair of holes; an end takes 38.8
   inside the frame's face, so each tail stands 0.7 mm outside it, inside the trim. Strips up to 848 mm stay inside.

@@ -2,7 +2,7 @@
 
 A strip hangs like a curtain on two pegs at each end, through four holes punched in its blank leader and tail.
 The pegs stand on a bar that is carried by two printed leaf springs: the holder is one flat print, the same at
-both ends, and its own springs make the pull. No weight, no roller, no clamp. A punching template on a wood lath
+both ends, and its own springs make the pull. No weight, no roller, no clamp. A punching jig that clips together
 puts the two pairs of holes a fixed distance apart, so a strip's length (790 to 850) is no longer the holder's
 business: the spare film lies beyond the pegs.
 
@@ -36,9 +36,9 @@ FILM_W, FILM_T = 61.7, 0.13
 FILM_SHORT, FILM_LONG = 790.0, 850.0
 PICTURES = (694.0, 760.0)        # twelve 56 mm frames and eleven gaps of 2 to 8 mm (BRIEF.md)
 HUMIDITY = 2.3                   # the film's length comes and goes by this much either way (the coordinator's figure)
-PUNCH = 6.35                     # an ordinary 1/4 in. round hand punch. ASSUMED
+PUNCH = 6.35                     # an ordinary 1/4 in. round hand punch. confirmed by the owner 2026-12-29
 HOLE_APART = 40.0                # two holes at each end, this far apart across the film
-HOLES_D = 771.0                  # from one pair of holes to the other, along the strip: set once, on the lath
+HOLES_D = 771.0                  # from one pair of holes to the other, along the strip: set by the clip-together jig
 PUNCH_ERROR = 2.0                # a hole this far off along the strip must still leave the pull in band
 FILM_STRENGTH = 80.0             # N/mm2, low figure for acetate base in tension (textbook, not measured)
 
@@ -203,18 +203,53 @@ def outline(travel=0.0):
 
 
 # --- The punching template: two of them on a lath, HOLES_D apart --------------------------------------------------------
+JIG_T = 3.2                      # plate and link thickness: the film lies flat along the whole jig
+JIG_OUT, JIG_IN = 45.0, 40.0     # an end piece reaches this far beyond its holes (the longest tail is 39.5) and this far inboard
+LINK_W, LINKS = 24.0, 4          # four link bars between the two end pieces
+LINK = (HOLES_D - 2 * JIG_IN) / LINKS   # 172.75
+JOINT_FIT = 0.15                 # clearance all round a tab in its socket: four joints, so about 0.6 mm on 771 at worst
+
+
+def joint(grow=0.0):
+    """A jigsaw tab drawn in plan, growing in +y from y = 0: a 7 mm neck and a 12 mm round head. Pressed in from
+    above, it cannot pull apart along the jig. `grow` makes the socket."""
+    neck = CrossSection.square([7.0, 8.0]).translate([-3.5, -1.0])
+    head = CrossSection.circle(6.0, 48).translate([0, 8.0])
+    shape = neck + head
+    return (shape.offset(grow) if grow else shape).extrude(JIG_T)
+
+
 @lru_cache(None)
-def template():
-    """A plate the film's end lies on between two fences, with a pen hole at each hole's centre and a screw hole to
-    fix it to the lath. Dot the film through the pen holes, then punch on the dots. Prints flat, fences up."""
+def template(tab=False):
+    """An end of the punching jig: a plate the film's end lies on between two fences, with a pen hole at each
+    hole's centre (y = 0) and a ring the punch's size round it. Its inboard edge (y = JIG_IN) has a socket, or a
+    tab if `tab`. No screws: the ends and four link bars clip together. Prints flat, fences up."""
     half = FILM_W / 2 + 0.3
-    plate = box(-half - 3, half + 3, 0, GUIDE_LONG, 0, GUIDE_T)
-    fences = box(-half - 3, -half, 0, GUIDE_LONG, 0, GUIDE_T + FENCE_H) + box(half, half + 3, 0, GUIDE_LONG, 0, GUIDE_T + FENCE_H)
-    bridge = box(-half - 3, half + 3, GUIDE_LONG - 12, GUIDE_LONG, 0, GUIDE_T)          # (part of the plate; named for the screw)
-    marks = union([Manifold.cylinder(GUIDE_T + 2, MARK / 2, MARK / 2 + 1.2, 24).translate([side * HOLE_APART / 2, 14, -1 + 0.0]) for side in (-1, 1)])
-    sight = union([Manifold.cylinder(GUIDE_T + 2, PUNCH / 2, PUNCH / 2, 48).translate([side * HOLE_APART / 2, 14, GUIDE_T - 0.6]) for side in (-1, 1)])   # a ring the punch's size, to see the hole before making it
-    screw = Manifold.cylinder(GUIDE_T + 2, SCREW / 2, SCREW / 2, 32).translate([0, GUIDE_LONG - 6, -1])
-    return plate + fences + bridge - marks - sight - screw
+    plate = box(-half - 3, half + 3, -JIG_OUT, JIG_IN, 0, JIG_T)
+    fences = box(-half - 3, -half, -JIG_OUT, JIG_IN, 0, JIG_T + FENCE_H) + box(half, half + 3, -JIG_OUT, JIG_IN, 0, JIG_T + FENCE_H)
+    marks = union([Manifold.cylinder(JIG_T + 2, MARK / 2, MARK / 2, 24).translate([side * HOLE_APART / 2, 0, -1]) for side in (-1, 1)])
+    sight = union([Manifold.cylinder(2, PUNCH / 2, PUNCH / 2, 48).translate([side * HOLE_APART / 2, 0, JIG_T - 0.6]) for side in (-1, 1)])
+    body = plate + fences - marks - sight
+    if tab:
+        return body + joint().translate([0, JIG_IN, 0])
+    return body - joint(JOINT_FIT).scale([1, 1, 2]).rotate([0, 0, 180]).translate([0, JIG_IN, -1])
+
+
+@lru_cache(None)
+def link():
+    """A link bar of the jig: socket at y = 0, tab at y = LINK."""
+    bar = box(-LINK_W / 2, LINK_W / 2, 0, LINK, 0, JIG_T)
+    socket = joint(JOINT_FIT).scale([1, 1, 2]).translate([0, 0, -1])
+    return bar - socket + joint().translate([0, LINK, 0])
+
+
+def jig():
+    """The jig clipped together, hole pairs at y = 0 and y = HOLES_D: end with socket, four links, end with tab."""
+    parts = [template()]                                                    # socket end, as drawn: inboard is +y
+    for i in range(LINKS):
+        parts.append(link().rotate([0, 0, 180]).translate([0, JIG_IN + (i + 1) * LINK, 0]))
+    parts.append(template(tab=True).rotate([0, 0, 180]).translate([0, HOLES_D, 0]))
+    return parts
 
 
 # --- On the door ---------------------------------------------------------------------------------------------------------
@@ -379,7 +414,7 @@ def island_line(name, solid):
 
 def checks():
     print("=== UNTRIED: nothing here has been printed, no film has been punched or hung. Every figure is computed from drawn shapes. ===")
-    prints = [("tenda-reggi", holder(), 14), ("tenda-dima", template(), 2)] + comb_prints()
+    prints = [("tenda-reggi", holder(), 14), ("tenda-dima-capo-a", template(), 1), ("tenda-dima-capo-b", template(tab=True), 1), ("tenda-dima-asta", link(), LINKS)] + comb_prints()
     print("--- kit.check_part, parts as they print (grams are for PETG density) ---")
     for name, solid, _ in prints:
         kit.check_part(name, solid)
@@ -412,7 +447,7 @@ def checks():
     bar_g = (BAR[1] - BAR[0]) * WIDE * PLATE * PRINT_DENSITY
     print("  the bar and its pegs weigh about %.0f g: on its leaves it rings at about %.0f Hz, far above a door's swing" % (bar_g, np.sqrt(rate * 1000 / (bar_g / 1000)) / (2 * np.pi)))
 
-    print("--- the holes (ASSUMED punch: one round hole of %.2f mm; confirm it) ---" % PUNCH)
+    print("--- the holes (punch: one round hole of %.2f mm, confirmed by the owner 2026-12-29) ---" % PUNCH)
     t_max = pull(HOLES_D - HUMIDITY - PUNCH_ERROR)[0]
     per_hole = t_max / 2
     bearing = per_hole / (PEG * FILM_T)
@@ -490,18 +525,18 @@ def checks():
 
     print("--- count for seven strips ---")
     comb_kinds = comb_prints()
-    print("printed: 14 holders from 1 STL; %d comb segments from %d STLs (%s); 2 punching templates from 1 STL, used on a lath. The fins are as they were (30 segments, 2 STLs)" % (
+    print("printed: 14 holders from 1 STL; %d comb segments from %d STLs (%s); a punching jig of 2 end pieces and 4 link bars from 3 STLs, clipped together with no screws. The fins are as they were (30 segments, 2 STLs)" % (
         sum(k[2] for k in comb_kinds), len(comb_kinds), ", ".join("%s x%d" % (k[0], k[2]) for k in comb_kinds)))
-    print("bought: 14 wood screws (one a holder, through the comb into the rail), 2 more for the templates. No bolts, no weights, no rollers. Glue for the fins as before")
+    print("bought: 14 wood screws (one a holder, through the comb into the rail), none for the punching jig. No bolts, no weights, no rollers. Glue for the fins as before")
     print("gone from the old holder: 14 cradles, 14 spools, 14 rollers, 14 steel bolts, 12 comb screws, 28 ties to snip")
     print("loading a strip: 2 moves (hang the top holes on the top pegs; pull the tail down by its blank end and hook the bottom holes on). Out: 2 moves. Before that, once per strip: 4 dots and 4 punched holes")
     return prints
 
 
 def proof_plate():
-    """Everything to hang ONE strip between two boards: two holders, two seats, two punching templates."""
+    """To hang ONE strip between two boards: two holders, two seats, the jig's two end pieces. The four links are a second plate."""
     placed = []
-    for x, column in ((0.0, [trial_seat(), trial_seat(), holder(), holder()]), (88.0, [template(), template()])):
+    for x, column in ((0.0, [trial_seat(), trial_seat(), holder(), holder()]), (88.0, [template(), template(tab=True)])):
         y = 0.0
         for p in column:
             b = p.bounding_box()
@@ -510,17 +545,31 @@ def proof_plate():
     return union(placed)
 
 
+def links_plate():
+    """The jig's four link bars side by side: the second plate."""
+    return union([link().translate([i * (LINK_W + 6.0), 0, 0]) for i in range(LINKS)])
+
+
 def export(prints):
     for name, solid, _ in prints:
         kit.to_mesh(solid).export(os.path.join(HERE, name + ".stl"))
     kit.to_mesh(trial_seat()).export(os.path.join(HERE, "tenda-sede.stl"))
     plate = proof_plate()
     kit.to_mesh(plate).export(os.path.join(HERE, "tenda-proof.stl"))
+    bars = links_plate()
+    kit.to_mesh(bars).export(os.path.join(HERE, "tenda-dima-aste.stl"))
     print("--- the test plate ---")
     kit.check_part("tenda-proof", plate)
     island_line("tenda-proof", plate)
-    print("tenda-proof: 2 holders, 2 seats, 2 templates. Boards %.1f mm (%.2f in.) apart, face to face, for holes %.0f apart; for other boards set the templates (board gap - %.1f) apart" % (
-        ZONE_H, ZONE_H / 25.4, HOLES_D, ZONE_H - HOLES_D))
+    kit.check_part("tenda-dima-aste", bars)
+    island_line("tenda-dima-aste", bars)
+    parts = jig()
+    shared = sum((parts[i] ^ parts[j]).volume() for i in range(len(parts)) for j in range(i + 1, len(parts)))
+    box_ = union(parts).bounding_box()
+    print("the jig clipped together: %d pieces, %.0f x %.0f mm, shared volume %.3f mm3; %.2f mm of play per joint, %.1f mm on %.0f at worst" % (
+        len(parts), box_[3] - box_[0], box_[4] - box_[1], shared, JOINT_FIT, JOINT_FIT * (LINKS + 1), HOLES_D))
+    print("tenda-proof: 2 holders, 2 seats, the jig's 2 end pieces; tenda-dima-aste: its 4 link bars. Boards %.1f mm (%.2f in.) apart, face to face, for holes %.0f apart" % (
+        ZONE_H, ZONE_H / 25.4, HOLES_D))
 
 
 if __name__ == "__main__":
