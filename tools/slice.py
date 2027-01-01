@@ -35,9 +35,10 @@ PRINTER = "Creality Ender-3 V2 (0.6 mm nozzle) - Modified Gcode"  # Klipper sinc
 MATERIALS = {  # name -> (print preset, filament preset)
     "silk": ("0.30mm Silk PLA 0.6 nozzle @Ender3V2", "Overture Silk PLA Gold 0.6"),
     "petg": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Inland PETG+ Transparent Purple 0.6 V2"),
+    "petgcf": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Generic PETG-CF 0.6 steel"),  # hardened nozzle only
     "tpu": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Overture TPU 95A Black 0.6"),
 }
-RIGID = {"silk", "petg"}  # a project's [rigid] section covers these; [tpu] covers the rest
+RIGID = {"silk", "petg", "petgcf"}  # a project's [rigid] section covers these; [tpu] covers the rest
 # Keys that describe a preset rather than a print; all three presets carry them.
 META = re.compile(r"^(inherits|compatible_\w+|\w*_settings_id|\w*_vendor|printer_model|printer_variant|default_\w+_profile)$")
 CLIP_STRIP = 8.0  # mm at the bed's front and back that the glass clips may reach (clips: 10 mm onto a 235 mm glass)

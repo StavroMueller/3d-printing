@@ -259,3 +259,15 @@ Format: **date** — change — *why* — **result** — lesson.
 - corredo/print.toml: support_material = 1 for *handle-grip* (proof and final); plate 3 sliced without its grip half, grip sliced alone with supports
 - *Why:* Plate 2 proof: the grip half's screw pockets printed as loose strands. Blanket supports on whole plates spread off the bed and towered under tray rims
 - **Result:** Grip alone 1h12m/16 g, trees inside both counterbores (to z 6.6) and a low skirt under the bed-face chamfer. Plate 3 without grip 9h14m/130 g. Both uploaded, not printed
+
+## 2026-12-28 — PETG-CF preset for a hardened steel nozzle
+- New filament preset "Generic PETG-CF 0.6 steel" (from the PETG 0.6 V2 preset): abrasive, 250 C, bed 85/80, fan 25-40%, cap 5 mm3/s, density 1.30; `MAT=petgcf` in slice.py and the Makefile
+- *Why:* Owner bought PETG-CF for the organizer and ordered a carbon steel 0.6 nozzle; brass would wear out fast
+- **Result:** Temp tower sliced at 255/250/245/240/235 (33 min, 7.7 g). Nothing printed yet; brand not recorded. New nozzle needs a fresh Z offset before any print
+- Lesson: the stock hotend is PTFE-lined to the nozzle: keep every band at or under 255 C
+
+## 2027-01-01 — Avoid-crossing travel off for Corredo parts (Klipper "Timer too close")
+- corredo/print.toml: avoid_crossing_perimeters = 0 in proof and final, rigid and TPU; grip note now says print both halves on one plate
+- *Why:* Compasso plate 3 shut Klipper down three times ("MCU 'mcu' shutdown: Timer too close", 1h33-2h06 in, at 100% and 130% speed, original and rotated). With avoid-crossing on, PrusaSlicer wrote ~263 travel runs of 100-160 segments of ~0.07 mm at F10800 (over 2000 moves/s); plate 1, which printed fine, had 1. Ruled out: host load (0.35-0.7, no throttling), the crash position (8 sweeps there, cold and hot), the speed-up, the exact file. gcode_resolution does not touch travel
+- **Result:** Re-sliced with it off: 0 such runs. Plates 3 (9h41), 4, 5, 6, 7 and both grip halves on one plate (2h43) all printed complete with no shutdown
+- Lesson: on this Pi 1 + CH340 link, dense bursts of tiny fast moves are what break a print, not length. Count them in a new slice before a long print
