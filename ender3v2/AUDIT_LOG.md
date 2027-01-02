@@ -277,3 +277,15 @@ Format: **date** — change — *why* — **result** — lesson.
 - *Why:* A gantry tilt shows as both right corners off by the same amount; fix it at the lead screw, not the knobs
 - **Result:** Three turns of the right lead screw (+1.34, then -1.10, then about 1/7 turn back). Corners now within 0.14 mm, knobs untouched. BED_MESH_CALIBRATE after 10 min at 60 C: range 0.244 mm, right column ~0.1 mm low. SAVE_CONFIG, cfg-pull; Z offset unchanged at 1.330
 - Lesson: 8 mm/turn lead screws are touchy: 1/7 turn is ~1.1 mm. Turn in small steps and re-measure. The HTTP gcode endpoint times out (nginx 504) during a mesh; Klipper keeps probing, so poll bed_mesh, don't retry
+
+## 2027-01-01 — Inland TPU 95A green preset for the 0.6 nozzle
+- New filament preset "Inland TPU 95A Transparent Green 0.6" (the Overture TPU 0.6 preset with Inland colour and vendor; multiplier held at 1.05, the check ceiling); `MAT=tpugreen` in slice.py and the Makefile. TPU temp tower sliced at 235/230/225/220/215 (43 min, 7.5 g)
+- *Why:* Owner is printing the Compasso TPU plates in Inland green; the last TPU print was very stringy. Spool drying 55 C / 6 h first
+- **Result:** TODO (tower not printed yet)
+
+## 2027-01-01 — Compasso round four: TPU nests re-cut for the real cables
+- corredo/concepts/compasso/cable_nests.py: nest a gets wavy cable walls, nest c a winding channel for the 3.5 m mains cord plus sockets for both plug ends, nest d two small wells; three lift-out trays (over the player, the cord, the wall plug and legs). TPU plates repacked; rigid plates unchanged. Test 12 = both sockets and a strip of wavy wall
+- *Why:* Owner's cord is 3.5 m, not 1.5 m; wanted places for the plug ends, free cable routing, nothing able to hit the lid, and no wasted space. Owner: TPU use does not matter, and the silk case is a test run, so rigid parts may change too
+- **Result:** Not printed. Sliced in Inland green at 230/225: plates 8h51, 7h08, 1h14, 9h41 (284 g); test 12 3h14. The concept's clash, lid-swing and stand checks pass. Carried weight about 31 N against the handle's 27 N static figure (28 N before); hangs 1.4 degrees nose-down with a guessed 200 g cord
+- For the final rigid print: move the handle about 3 mm toward the front, re-check the handle for 31 N, and lay the bays out for the real cord
+- Lesson: wavy walls beat separate posts in TPU: 2,530 retractions and 5h04 against 7,668 and 8h24 for the same area

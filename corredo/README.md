@@ -26,7 +26,10 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
   empty keyboard bay, on a TPU pad in the rear corner; the mains plug leaves over the wall. Nothing rigid holds it
   upright: it tips at about 2.4 N at plug height. Open problem.
 - Tipping at 44 degrees with the charger in that working position: 13.5 N back, 12.1 N forward, 8.4 N sideways.
-- About 51 hours of PETG and 15 hours of TPU, 63 pieces on 11 plates (`plates.py`, which keeps 10 mm clear at the bed's front and back for the glass clips). There is no print-hour ceiling.
+- About 51 hours of PETG and 27 hours of TPU (sliced), 66 pieces on 11 plates (`plates.py`, which keeps 10 mm clear at the bed's front and back for the glass clips). There is no print-hour ceiling.
+- Round four (`cable_nests.py`, modelled, not yet printed): wavy TPU walls for cables, the mains cord wound on two posts with a
+  socket for each plug end, and three lift-out trays that fill the space up to the lid and hold down what is under them.
+  The rigid parts are unchanged, so it can be tried in the silk proof case. Print test 12 first.
 - Durability pass (modelled, not yet printed or drop-tested): four TPU corner bumpers on keel strips, a turn-button
   lid catch on the up edge (1 x M3x8), solid handle ramps, 1.5 mm floor fillets, corner posts, coil skin 1.8 mm.
   Open: the 1.0 mm skin over the charger (no height left), the handle links under a sideways knock,
@@ -81,7 +84,7 @@ Round-one concepts, as first drawn against a 245 mm tall envelope:
 | Item | Envelope, mm | Source |
 |---|---|---|
 | Anker Prime 250W 6-port charger (A2345) | 106.2 x 92.5 x 40.2 | Anker |
-| Its C7 mains cord, 1.5 m | about 120 x 45 x 30 folded | estimate |
+| Its C7 mains cord, 3.5 m, right-angle C7 end | 3.8 x 6.9 flat braid; C7 end 45.5 x 35.2 x 11.8 | owner, calipers; wall plug scaled from a photo |
 | ZSA Voyager (wired), two halves | 140 x 145 x 17 each; 34 stacked face to face | ZSA footprint, owner's stack height |
 | Voyager tenting legs, four | about 60 x 24 x 12 bundled | estimate |
 | Voyager TRRS and USB-C cables | 70 dia x 15 coil | estimate |

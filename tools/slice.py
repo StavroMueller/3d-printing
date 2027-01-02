@@ -37,6 +37,7 @@ MATERIALS = {  # name -> (print preset, filament preset)
     "petg": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Inland PETG+ Transparent Purple 0.6 V2"),
     "petgcf": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Generic PETG-CF 0.6 steel"),  # hardened nozzle only
     "tpu": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Overture TPU 95A Black 0.6"),
+    "tpugreen": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Inland TPU 95A Transparent Green 0.6"),
 }
 RIGID = {"silk", "petg", "petgcf"}  # a project's [rigid] section covers these; [tpu] covers the rest
 # Keys that describe a preset rather than a print; all three presets carry them.
