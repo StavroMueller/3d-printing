@@ -271,3 +271,9 @@ Format: **date** — change — *why* — **result** — lesson.
 - *Why:* Compasso plate 3 shut Klipper down three times ("MCU 'mcu' shutdown: Timer too close", 1h33-2h06 in, at 100% and 130% speed, original and rotated). With avoid-crossing on, PrusaSlicer wrote ~263 travel runs of 100-160 segments of ~0.07 mm at F10800 (over 2000 moves/s); plate 1, which printed fine, had 1. Ruled out: host load (0.35-0.7, no throttling), the crash position (8 sweeps there, cold and hot), the speed-up, the exact file. gcode_resolution does not touch travel
 - **Result:** Re-sliced with it off: 0 such runs. Plates 3 (9h41), 4, 5, 6, 7 and both grip halves on one plate (2h43) all printed complete with no shutdown
 - Lesson: on this Pi 1 + CH340 link, dense bursts of tiny fast moves are what break a print, not length. Count them in a new slice before a long print
+
+## 2027-01-01 — Gantry re-levelled and new mesh after moving the printer
+- Moved the printer; SCREWS_TILT_CALCULATE (cold, after G28) showed the right side ~0.85 mm off from the left on both front and rear: the right lead screw had turned, not the bed
+- *Why:* A gantry tilt shows as both right corners off by the same amount; fix it at the lead screw, not the knobs
+- **Result:** Three turns of the right lead screw (+1.34, then -1.10, then about 1/7 turn back). Corners now within 0.14 mm, knobs untouched. BED_MESH_CALIBRATE after 10 min at 60 C: range 0.244 mm, right column ~0.1 mm low. SAVE_CONFIG, cfg-pull; Z offset unchanged at 1.330
+- Lesson: 8 mm/turn lead screws are touchy: 1/7 turn is ~1.1 mm. Turn in small steps and re-measure. The HTTP gcode endpoint times out (nginx 504) during a mesh; Klipper keeps probing, so poll bed_mesh, don't retry
