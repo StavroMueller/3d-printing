@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 *.done
 sliced/
+.claude/worktrees/
