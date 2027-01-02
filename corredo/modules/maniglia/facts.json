@@ -13,13 +13,13 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 1119,
-   "unsupported_overhang_mm2": 287,
-   "solid_cm3": 34.8,
+   "unsupported_overhang_mm2": 294,
+   "solid_cm3": 34.7,
    "solid_grams": 44,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
-   "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; cross holes are plain circles, the largest the 6.2 mm head counterbore",
+   "supports": "none; bridges: 6.2 mm counterbore roofs, 6.0 mm nut-slot roofs; cross holes are plain circles, the largest the 6.2 mm head counterbore",
    "stl": "maniglia-shell.stl",
    "estimated_print_min_each": 90.5
   },
@@ -139,13 +139,13 @@
    "fits_bed": true,
    "on_bed_z0": true,
    "bed_contact_mm2": 870,
-   "unsupported_overhang_mm2": 136,
+   "unsupported_overhang_mm2": 145,
    "solid_cm3": 16.2,
    "solid_grams": 21,
    "pieces": 1,
    "bed_face": "outside face",
    "count": 2,
-   "supports": "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs",
+   "supports": "none; bridges: 6.2 mm counterbore roofs, 6.0 mm nut-slot roofs",
    "stl": "maniglia-grip.stl",
    "estimated_print_min_each": 46.1
   },
@@ -201,16 +201,16 @@
    ],
    "fits_bed": true,
    "on_bed_z0": true,
-   "bed_contact_mm2": 745,
-   "unsupported_overhang_mm2": 66,
-   "solid_cm3": 37.3,
+   "bed_contact_mm2": 740,
+   "unsupported_overhang_mm2": 68,
+   "solid_cm3": 37.2,
    "solid_grams": 47,
    "pieces": 1,
    "bed_face": "one outside face (stands 43 tall)",
    "count": 2,
    "supports": "none; cross holes are plain circles, the largest the 6.2 mm head counterbore",
    "stl": "maniglia-host-stub.stl",
-   "estimated_print_min_each": 81.7
+   "estimated_print_min_each": 81.8
   }
  ],
  "interface": {
@@ -219,7 +219,7 @@
    "thickness": "the host's PETG thickness, set by the host: cassette(case_t=...); 43 when run alone",
    "flat_face_length_mm": 208.0,
    "min_solid_PETG_wall_behind_face_mm": 7.0,
-   "wall_needed_where": "only where bolts and keys are, |x| <= 67.85; beyond that the face must be flat but the host's ordinary wall will do"
+   "wall_needed_where": "only where bolts and keys are, |x| <= 68; beyond that the face must be flat but the host's ordinary wall will do"
   },
   "frame": "x along the edge from the cassette's middle, y out of the mounting face, z from one outside face",
   "bolts": {
@@ -246,7 +246,7 @@
     32.0
    ],
    "driven_from": "the cassette's notch floor; heads sunk 3.2 mm",
-   "nut": "M3, trapped in the HOST: slot 5.7 (x) by 2.6 (y) at y = -4.9 .. -2.3, entered from the nearer outside face; 3.4 bore from the face to y = -6.5"
+   "nut": "M3, trapped in the HOST: slot 6.0 (x) by 2.9 (y) at y = -4.9 .. -2.3, entered from the nearer outside face; 3.4 bore from the face to y = -6.5"
   },
   "keys_on_host": {
    "x_mm": [
@@ -264,7 +264,7 @@
    ],
    "job": "shear along the edge and the splice; the bolts only clamp. Across the thickness the bolts locate (3.4 bores)"
   },
-  "seam": "a host seam may lie in |x| < 4 mm (four bolts and two keys each side), or between two bolts where no key stands: |x| from 32.2 to 36.5 (six bolts and three keys one side, two bolts and one key the other; tested on Compasso at +33.8, worst case 20 N a bolt in a 100 N snatch)",
+  "seam": "a host seam may lie in |x| < 4 mm (four bolts and two keys each side), or between two bolts where no key stands: |x| from 32.4 to 36.4 (six bolts and three keys one side, two bolts and one key the other; tested on Compasso at +33.8, worst case 20 N a bolt in a 100 N snatch)",
   "soles": {
    "what": "four TPU strips, two on each outside face, each a dovetail keel pressed into an undercut channel in the shell (KEEL: neck 2.4, crest 3.4, 0.4 hooked behind each edge of the mouth, ends raked the same); no glue, levered out with a blade and pulled with pliers",
    "attachment": {
@@ -501,8 +501,8 @@
   "link foot on sleeve": "7.0 bore on 6.4 (0.3 per side)",
   "runner cup in groove": "9.0 in 9.6 wide; 4.5 in 4.9 deep",
   "pin in link": "M3 in 3.4, clamped by its nut",
-  "nut in cup": "5.5 nut in 5.7 hexagon",
-  "nut slots": "5.7 across flats, 2.6 thick",
+  "nut in cup": "5.5 nut in 6.0 hexagon",
+  "nut slots": "6.0 across flats, 2.9 thick",
   "screw bores": 3.4,
   "head counterbores": 6.2,
   "spring in its pocket": "seated on three faces, 0.2 elsewhere round its anchor, 0.3 round the beam's sweep; 9.0 tall in 9.6",
@@ -571,9 +571,9 @@
     "safety_factor": 24.9
    },
    "host_nut_on_2.3mm_wall_MPa": {
-    "stress": 0.32,
+    "stress": 0.3,
     "allow": 25.0,
-    "safety_factor": 78.7
+    "safety_factor": 82.8
    },
    "governing": "groove_lip_bending_ACROSS_layers_MPa",
    "governing_safety_factor": 3.5
@@ -626,9 +626,9 @@
     "safety_factor": 12.4
    },
    "host_nut_on_2.3mm_wall_MPa": {
-    "stress": 0.64,
+    "stress": 0.6,
     "allow": 25.0,
-    "safety_factor": 39.3
+    "safety_factor": 41.4
    },
    "governing": "groove_lip_bending_ACROSS_layers_MPa",
    "governing_safety_factor": 1.7
@@ -681,9 +681,9 @@
     "safety_factor": 92.2
    },
    "host_nut_on_2.3mm_wall_MPa": {
-    "stress": 0.09,
+    "stress": 0.08,
     "allow": 25.0,
-    "safety_factor": 291.3
+    "safety_factor": 306.7
    },
    "governing": "groove_lip_bending_ACROSS_layers_MPa",
    "governing_safety_factor": 12.8
@@ -861,7 +861,7 @@
     "grip": 2,
     "host-stub": 2
    },
-   "minutes": 255
+   "minutes": 256
   },
   "third_print_TPU": {
    "parts": {

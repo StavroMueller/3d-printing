@@ -19,7 +19,7 @@ z through the thickness (0 and CASE_T = the host's two PETG faces).
    stay flat but the host's ordinary wall will do.
  * Eight M3 bolts on an 18 mm pitch at x = -63, -45, -27, -9, +9, +27, +45, +63, zig-zag in z: 11, CASE_T - 11, 11, ... (from the
    z = 0 face). Each is an M3x8 cap screw driven from the cassette's notch floor (head sunk 3.2 mm there) into an M3 nut trapped in
-   the HOST: a slot 5.7 wide (x) by 2.6 (y) at y = -4.9 .. -2.3, entered from the nearer outside face (or any face the host can
+   the HOST: a slot 6.0 wide (x) by 2.9 (y) at y = -4.9 .. -2.0, entered from the nearer outside face (or any face the host can
    reach), with a 3.4 mm bore from the face to y = -6.5.
  * Four keys ON THE HOST: ribs 6.0 wide (x), 2.0 proud (y), the host's full thickness in z, centred on x = -54, -18, +18, +54.
    The cassette carries the matching grooves (6.6 wide, 2.4 deep). The keys take shear along the edge, the bolts only clamp.
@@ -110,7 +110,7 @@ def cassette(case_t=None, sole_proud=0.3):
     CASE_T = kit.size("bag")[2] if case_t is None else float(case_t); ZM = CASE_T / 2   # the host's PETG thickness; the links run on the middle plane
     SOLE_PROUD = float(sole_proud)                 # how far the TPU soles stand out of each face: the host's feet (and pads)
     RUN = 0.3                                      # running clearance per side on every sliding fit (0.6 on a width)
-    M3_CLEAR, NUT_AF, NUT_T, HEAD_D = 3.4, 5.7, 2.6, 6.2   # clearance bore, nut slot across flats and thickness, head counterbore
+    M3_CLEAR, NUT_AF, NUT_T, HEAD_D = 3.4, 6.0, 2.9, 6.2   # clearance bore, nut slot across flats and thickness, head counterbore
     SILL = 5.0                                     # cassette under the notch: 3.2 for a sunk cap head + 1.8 under it
     SKIN = 1.2                                     # TPU grip skin, two 0.6 perimeters
     # TPU sole on each cheek's outside face: a keel_strip in its channel
@@ -533,13 +533,13 @@ def cassette(case_t=None, sole_proud=0.3):
     # --- Print orientation and checks ------------------------------------------------------------------------
     HOLES = "cross holes have teardrop roofs" if kit.TEARDROP_HOLES else "cross holes are plain circles, the largest the %.1f mm head counterbore" % HEAD_D
     PRINT = {  # name: (solid on the bed, material, bed face, count, note on supports and bridges)
-        "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs; " + HOLES),
+        "shell":         (shell, "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 6.0 mm nut-slot roofs; " + HOLES),
         "link":          (link, "PETG", "its flat face, the boss up; the two are the same print, one turned over", 2, "none"),
         "spring-soft":     (on_bed(leaves["soft"]), "PETG", "flat: the hook's outline on the bed", 2, "none; first layer inset 0.2; the lip groove is a 0.6 mm vee"),
         "spring-standard": (on_bed(leaves["standard"]), "PETG", "flat", 2, "none; first layer inset 0.2"),
         "spring-firm":     (on_bed(leaves["firm"]), "PETG", "flat", 2, "none; first layer inset 0.2"),
         "cup":           (cup, "PETG", "floor", 4, "none"),
-        "grip":          (on_bed(grip), "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 5.7 mm nut-slot roofs"),
+        "grip":          (on_bed(grip), "PETG", "outside face", 2, "none; bridges: 6.2 mm counterbore roofs, 6.0 mm nut-slot roofs"),
         "sole":          (on_bed(sole), "TPU", "pad face", 4, "none"),
         "skin":          (on_bed(skin.transform(np.array([[0, 0, 1.0, 0], [-1.0, 0, 0, 0], [0, -1.0, 0, 0]]))), "TPU", "its two lips: it prints upside down, a long arch", 1,
                           "none; the web between the two sides bridges %.1f mm" % (BAR_T - 2 * R_UNDER * np.sqrt(0.5))),

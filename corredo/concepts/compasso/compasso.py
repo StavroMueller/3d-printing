@@ -54,7 +54,7 @@ TILTS, TILT = (36.0, 40.0, 44.0), 40.0
 SEAT_Z = Z_LID - 0.5
 SEG = 48
 # M3 hardware the owner has: socket caps 6/8/10/12 (20 each), 20 (40), 25 and 30 (15 each), 150 nuts.
-M3 = dict(bore=1.7, head_r=2.75, head_h=3.0, cbore_r=3.1, cbore_h=3.2, nut_af=5.5, nut_h=2.4, slot_w=5.7, slot_t=2.6)
+M3 = dict(bore=1.7, head_r=2.75, head_h=3.0, cbore_r=3.1, cbore_h=3.2, nut_af=5.5, nut_h=2.4, slot_w=6.0, slot_t=2.9)
 STOCK = {6: 20, 8: 20, 10: 20, 12: 20, 20: 40, 25: 15, 30: 15}
 # TPU nests
 GRIP, TW, NF, GAP = kit.TPU_GRIP, 1.2, 0.8, 0.2    # undersize, wall, ring floor, nest-to-PETG play
@@ -63,7 +63,7 @@ SHEET = 0.6
 TPU_SPEED = 1.8                                    # mm3/s
 # Seam walls. Spine (along x): head side 5.6 + nut side 6.0, M3x8. Cross seams: 4.8 + 5.6, M3x6.
 SP_H, SP_N, XS_H, XS_N = 5.6, 6.0, 4.8, 5.6
-SCREW_Z, TONGUE_Z = 14.0, 29.0
+SCREW_Z, TONGUE_Z = 29.0, 14.0
 # MacBook facts that devices.json does not hold (ASSUMED, to be measured)
 HINGE_UP, BASE_T, SCREEN, OPEN_DEG = 11.0, 11.4, 215.0, 110.0
 MU_TPU, MU_PETG = 0.6, 0.25                        # ASSUMED friction on a desk
@@ -272,8 +272,8 @@ for key in STAYS:                              # brief: no rack notch over a poc
     assert all(n - 3.3 > b[2] or n + 3.3 < b[0] for n in NOTCHES), "rack crosses %s" % key
 
 # Where the screws go. Spine: heads in the left bays, nuts dropped into the right flange from above.
-SPINE_X = (14.0, 66.0, 124.0, 178.0, 247.0, 296.0, 331.0)   # the fifth stands clear of the angle number behind the 40 degree notch
-XSEAM_L_Y, XSEAM_R_Y = (10.0, 36.0, 62.0, 141.5), (168.0, 202.0, 236.0)
+SPINE_X = (22.0, 66.0, 124.0, 170.0, 247.0, 296.0, 322.0)   # the end ones stand 16 mm off the side walls for a driver; the fifth stands clear of the angle number behind the 40 degree notch
+XSEAM_L_Y, XSEAM_R_Y = (18.0, 40.0, 62.0, 141.5), (176.0, 200.0, 224.0)
 GATE = (68.0, 135.0, 10.0)                     # opening between bays a and b: the stowed charger's knob stands in it; in use the player's cable runs through it to the charger. y0, y1, sill z
 LIDBOSS_X = {"front": (30.0, 96.0, 162.0), "back": (220.0, 272.0, 318.0)}
 BOSS_Z = H - SKIN - M3["cbore_r"]              # screw axis in a lid boss / tooth cheek: the head just clears the skin
@@ -1242,7 +1242,7 @@ def main():
     rows = [("tray front left", ["tray-fl"], "medium", "largest PETG job; 190 x 155 footprint, 42 mm walls, no enclosure: corners may lift - brim, glue stick, draught shield"),
             ("tray rear left", ["tray-rl"], "medium", "as above; carries the rear skid rails on its outer wall"),
             ("tray front right", ["tray-fr"], "high", "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the land, nut traps and a ramp: lay it square, brim on the y sides only, check the first layer at both ends"),
-            ("tray rear right", ["tray-rr"], "medium", "nut-trap roofs bridge 2.6 mm; the ramp is an upright tube with 1.8 mm walls"),
+            ("tray rear right", ["tray-rr"], "medium", "nut-trap roofs bridge 2.9 mm; the ramp is an upright tube with 1.8 mm walls"),
             ("laptop panel left", ["lid-front-l"], "medium", "flat plate, outside face down: a large first layer that shows - level bed, glue stick; thin 1 mm skin over the charger; the tooth pivots and pads go in afterwards"),
             ("laptop panel right", ["lid-front-r"], "medium", "as above"),
             ("back panel left", ["lid-back-l"], "low", "flat plate, 8.7 mm tall; the owner's lines are islands in a 0.6 mm recess on the top face"),

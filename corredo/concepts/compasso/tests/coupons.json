@@ -10,7 +10,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 36,
+  "minutes": 37,
   "hardware": "1 x M3x8, 1 nut",
   "notes": [],
   "faces": {
@@ -29,7 +29,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 27,
+  "minutes": 28,
   "hardware": "1 x M3x6, 1 nut",
   "notes": [],
   "faces": {
@@ -92,7 +92,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 144,
+  "minutes": 241,
   "hardware": "none",
   "notes": [],
   "faces": {
@@ -162,7 +162,7 @@
   "materials": [
    "PETG"
   ],
-  "minutes": 369,
+  "minutes": 368,
   "hardware": "4 x M3x30, 2 x M3x12, 8 x M3x8, 14 nuts, 2 lock washers; no grip yet: the links swing free",
   "notes": [
    "print 2 of shell",

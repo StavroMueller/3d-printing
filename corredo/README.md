@@ -46,6 +46,10 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
 - Open problems: the lid's hinge root is 2.1 mm over one coil stack; no phone slot fits; the handle is
   exposed on the up edge. A honeycomb laptop panel was tried and dropped: it sagged more than the solid
   one (0.97 against 0.55 mm, a beam estimate).
+- After the first assembled shell (2027-01-02): nuts were hard to slide in, so every nut slot is 6.0 x 2.9 mm (was 5.7 x 2.6). The tray's
+  seam screws were hard to reach with a slim driver, so they sit 29 mm up the wall (was 14; the V tongue took the lower place) and the
+  corner ones moved at least 16 mm from any side wall. Measured in the model: a 28 mm wide driver now reaches 13 of the 14; the one beside
+  the charger gate (y = 141.5) still has 14 mm, because the gate and the spine leave it no other place. Not yet reprinted.
 - Nine test coupons, in print order, are in `concepts/compasso/tests/`.
 
 Round-one concepts, as first drawn against a 245 mm tall envelope:
