@@ -2,19 +2,20 @@
  {
   "file": "compasso-plate-PETG-1.stl",
   "material": "PETG",
-  "pieces": 8,
+  "pieces": 9,
   "parts": {
    "handle-cup": 4,
    "handle-shell": 1,
+   "latch": 1,
    "lid-front-l": 1,
    "tooth": 2
   },
   "footprint_mm": [
-   208.0,
+   208.7,
    180.2
   ],
   "tallest_mm": 21.2,
-  "estimated_grams": 113
+  "estimated_grams": 115
  },
  {
   "file": "compasso-plate-PETG-2.stl",
@@ -35,9 +36,8 @@
  {
   "file": "compasso-plate-PETG-3.stl",
   "material": "PETG",
-  "pieces": 11,
+  "pieces": 10,
   "parts": {
-   "catch": 1,
    "handle-grip": 1,
    "handle-link": 2,
    "handle-spring-firm": 2,
@@ -46,11 +46,11 @@
    "tray-rl": 1
   },
   "footprint_mm": [
-   201.9,
+   195.6,
    175.2
   ],
   "tallest_mm": 38.2,
-  "estimated_grams": 159
+  "estimated_grams": 158
  },
  {
   "file": "compasso-plate-PETG-4.stl",
@@ -78,7 +78,7 @@
    113.2
   ],
   "tallest_mm": 42.4,
-  "estimated_grams": 156
+  "estimated_grams": 172
  },
  {
   "file": "compasso-plate-PETG-6.stl",
@@ -107,7 +107,7 @@
    113.2
   ],
   "tallest_mm": 42.4,
-  "estimated_grams": 111
+  "estimated_grams": 125
  },
  {
   "file": "compasso-plate-TPU-1.stl",

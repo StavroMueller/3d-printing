@@ -4,7 +4,7 @@ One idea: the lid is a compass. Two panels on filament-pin hinges; lift the fold
 A-frame whose foot bar drops into a rack on the case, and the case stays flat on the desk as the foot,
 with the charger left in it as ballast. Round two: M3 clamped seams, captive hold-down teeth, TPU nests,
 TPU feet and pads. Round three: the up edge carries the Maniglia swing handle (modules/maniglia) over the centre of mass,
-bolted to a land in the tray, with a hollow ramp at each end so it cannot snag the bag.  Run:  cd corredo && python3 -I concepts/compasso/compasso.py
+bolted to a land in the tray. Onda (the wave): the up edge is one drawn line, swelling out of the wall in a curvature-continuous S to the handle and back, and the lid latch lives in the rear wave.  Run:  cd corredo && python3 -I concepts/compasso/compasso.py
 Frame: x along the case (front hinge at x = 0, the user sits at -x), y across (the up edge is y = WIDTH and beyond; in stand
 mode that is the user's left), z up from the PETG underside (the TPU feet stand FOOT below z = 0).
 """
@@ -294,8 +294,9 @@ RUNNERS = {  # name: (axis, fixed coordinate, from, to)
 PADS = [(58.0, TOOTH_Y[0]), (58.0, TOOTH_Y[1]), (106.0, 22.0), (106.0, WIDTH - 22.0), (152.0, 22.0), (152.0, WIDTH - 22.0)]
 PAD_L = 14.0                                    # a laptop pad is 14 mm of the same strip, lying across the case: across the way the laptop would slide on the stand
 # The grip: the case rides in the bag on its y = 0 edge (keyboard and charger low); the up edge carries the Maniglia cassette, which stands
-# M.BAND proud of it. At each end a hollow 45 degree ramp on the tray leads the bag's lining over the cassette's square end.
-RAMP = dict(wall=1.8, gap=0.5)
+# M.BAND proud of it. Onda: at each end the tray's wall swells up to the cassette's top in one S curve with no corner and no kink (its
+# curvature is zero where it leaves the wall and where it arrives), RAMP['run'] long. It leads the bag's lining over the cassette's end.
+RAMP = dict(wall=1.8, gap=0.5, run=54.0)
 BAR_Y1, NOTCH_Y1 = LAND_Y + 1.8, LAND_Y + 2.1   # the foot bar stops short of the cassette's nut traps; its last seat is the inner 2.1 mm of the land
 HEEL = 6.0                                      # the lid's corner beside the short bar end belongs to the tray: a corner post of the tray
 # Durability (a case that is knocked about in a bag). No drop has been tested: these are sections chosen from the geometry.
@@ -303,7 +304,12 @@ JUNCTION = 1.5                                  # 45 degree fillet where every b
 GUSSET_MAX = 6.0                                # a triangular post up each outer corner of the tray, as big as the gear in that corner lets it be
 BUMPER = dict(z0=3.0, long=30.0, proud=2.6, seat=0.35)   # a keel strip standing up each corner, on the diagonal, in the 3.3 mm the round corner leaves
 COIL_PLAY = 0.4                                 # lid skin over the tall coil stack: the stack's own height plus this (it was cut SKIN thin)
-CATCH = dict(x=322.0, z=29.4, boss_r=4.2, boss=5.2, plate=5.0, wide=8.0, finger=4.0, reach=3.0, lip=1.8, tail=10.0, open_deg=27.0)
+# The closure (scatto): one PETG hook spring standing in the rear wave, hard against the cassette's end. Shutting the lid cams its nose back
+# and it snaps over a raked lip in the back panel's edge; a fingertip in the hollow of its cap draws it back. It slides into its pocket from
+# the wave's end face and the cassette shuts it in: no screw. y figures are from the cassette's face (FACE_Y) unless they say otherwise.
+LATCH = dict(wide=12.0, beam=1.8, y0=0.9, reach=2.4, lip=1.8, clear=0.3, rake=15.0, foot_z=(3.0, 8.0), foot_y=7.9, travel=3.3, cap=2.4, cap_y=6.5,
+             hollow=(5.0, 1.2), play=0.15, lead=1.0)
+LATCH["root_z"] = LATCH["foot_z"][1] + (LATCH["foot_y"] - LATCH["y0"] - LATCH["beam"])        # the foot's 45 degree shoulder ends where the beam begins
 ROOT, ROOT_PLAY = 5.5, 0.1                      # lid relief over the tall coil stack: this far behind the front hinge the skin stays thick
 
 # --- TPU parts that press into the PETG: runners, pads, clips ---------------------------------------
@@ -399,14 +405,34 @@ def cable_clip(x, y):
     cs += CrossSection([[(1.5, -0.01), (1.5, 1.2), (2.1, 1.8), (2.1, 2.3), (1.5, 2.9), (-1.5, 2.9), (-2.1, 2.3), (-2.1, 1.8), (-1.5, 1.2), (-1.5, -0.01)]])
     return prof(cs, y - c["long"] / 2, y + c["long"] / 2).translate([x, 0, Z_LID])
 
+def ease(t):
+    """The wave's law: 0 to 1 with no slope and no curvature at either end, so the line leaves the wall and meets the cassette without a kink."""
+    return 6 * t ** 5 - 15 * t ** 4 + 10 * t ** 3
+
+def wave_y(x, s):
+    """Outer face of the wave at the cassette's front (s = -1) or rear (s = +1) end, at case x."""
+    t = np.clip(s * (x - HANDLE_X) - M.CAS_X - RAMP["gap"], 0, RAMP["run"]) / RAMP["run"]
+    return WIDTH + (HEIGHT - WIDTH) * (1 - ease(t))
+
 def ramp(s):
-    """The ramp at the cassette's front (s = -1) or rear (s = +1) end: a triangular tube with RAMP['wall'] walls, standing on the tray wall.
-    It is part of the tray quadrant, not of the cassette shell: on the tray it is an upright prism that prints with no overhang, while the
-    shell's ends hold its clamp screws 5.5 mm in and the shell is already 208 mm on a 210 mm bed."""
-    xe, y0 = HANDLE_X + s * (M.CAS_X + RAMP["gap"]), FACE_Y - 0.6
-    tri = CrossSection([[(xe, y0), (xe + M.BAND + 0.6, y0), (xe, HEIGHT)] if s > 0 else [(xe, y0), (xe, HEIGHT), (xe - M.BAND - 0.6, y0)]])
-    tube = Manifold.extrude(tri, H)                                       # solid: a hollow tube with 1.8 mm walls is the first thing a knock on the cassette's end would break
-    return tube - box(xe - 40, xe + 40, 0, FACE_Y, Z_LID, H + 1) - box(xe - 40, xe + 40, 0, WIDTH - 0.05, -1, H + 1)      # clear of the lid; fused to the wall's outer face
+    """The wave at the cassette's front (s = -1) or rear (s = +1) end: solid, the tray wall swelling out to the cassette's top over RAMP['run'].
+    It is part of the tray quadrant, not of the cassette shell: on the tray it is an upright prism, so its plan can be any line at no cost in
+    overhang, while the shell's ends hold its clamp screws 5.5 mm in and the shell is already 208 mm on a 210 mm bed. Its edges carry the
+    case's own EDGE chamfer, cut as one print layer a step; above the tray wall it stands clear of the lid and stops where it would be a fin."""
+    xe, xt = HANDLE_X + s * (M.CAS_X + RAMP["gap"]), HANDLE_X + s * (M.CAS_X + RAMP["gap"] + RAMP["run"])
+    line = [(float(x), float(wave_y(x, s))) for x in np.linspace(xe, xt, 65)]
+    pts = [(xe, WIDTH - 10.0)] + line + [(xt, WIDTH - 10.0)]
+    plan = CrossSection([pts if s < 0 else pts[::-1]])
+    back = lambda y: R2(min(xe, xt) - 1, max(xe, xt) + 1, y, HEIGHT + 1)
+    low = plan ^ back(WIDTH - 0.05)                                       # fused to the wall's outer face
+    high = (plan ^ back(FACE_Y)).offset(-0.6, JoinType.Round, 2.0, 24).offset(0.6, JoinType.Round, 2.0, 24) ^ plan      # clear of the lid; nothing under 1.2 mm
+    steps = 4; dz = EDGE / steps                                          # 0.3 mm: one print layer a step
+    inset = lambda cs, k: cs.offset(-(steps - k) * dz, JoinType.Round, 2.0, 24)
+    out = [Manifold.extrude(low, Z_LID - EDGE).translate([0, 0, EDGE]), Manifold.extrude(high, H - EDGE - Z_LID + 0.01).translate([0, 0, Z_LID - 0.01])]
+    for k in range(steps):                                                # the chamfer, under and over
+        out.append(Manifold.extrude(inset(plan, k) ^ back(WIDTH - EDGE - 0.1), dz + 0.001).translate([0, 0, k * dz]))
+        out.append(Manifold.extrude(inset(high, k), dz).translate([0, 0, H - (k + 1) * dz]))
+    return union([m for m in out if m.volume() > 0])
 
 def crest():
     """What the tray grows on its up edge: (add, cut). The land behind the cassette's face with its four keys, a ramp at each end and the
@@ -541,31 +567,59 @@ def bumper(name, cut=False, flat=False):
     m = m ^ box(0, LENGTH, -50, HEIGHT + 50, 0, H)
     return m.transform(np.linalg.inv(f)[:3]) if flat else m
 
-def catch_boss():
-    """(add, cut) on the tray's up edge: a round boss on a 45 degree corbel, an M3 bore, and a nut slot open at the top."""
-    c = CATCH; x, z, r, b = c["x"], c["z"], c["boss_r"], c["boss"]
-    add = rod(r, x, z, WIDTH - 0.1, WIDTH + b) + yz(_wind([(WIDTH - 0.1, z - r - b - 0.1), (WIDTH + b, z - r), (WIDTH + b, z), (WIDTH - 0.1, z)]), x - r, x + r)
-    cut = rod(M3["bore"], x, z, WIDTH - 0.9, WIDTH + b + 1) + box(x - M3["slot_w"] / 2, x + M3["slot_w"] / 2, WIDTH + 1.3, WIDTH + 1.3 + M3["slot_t"], z - 3.3, z + r + 1)
-    return add, cut
+LATCH_X = (HANDLE_X + M.CAS_X + RAMP["gap"], HANDLE_X + M.CAS_X + RAMP["gap"] + LATCH["wide"])      # flush with the wave's end face
+LATCH_PIVOT = (FACE_Y + LATCH["y0"] + LATCH["beam"] / 2, LATCH["root_z"] + (H - LATCH["cap"] - LATCH["root_z"]) / 3)      # an end-loaded beam's tip turns about a point a third of the way up
+_lip_z = lambda y: Z_LID + LATCH["lip"] - (WIDTH - y) * np.tan(np.radians(LATCH["rake"]))       # the lip's top: highest at the lid's edge, falling inward
 
-def catch(deg=0.0):
-    """The lid catch (nottolino): a turn-button on the boss. Its finger lies in a notch of the back panel's edge, over a lip of the panel,
-    straight above the pivot: a lifting lid pushes along the line through the screw and cannot turn it. Turned CATCH['open_deg'] the
-    finger stands over a gap in the panel's edge and the lid is free. One profile, extruded; it prints on its side."""
-    c = CATCH; x, z, W = c["x"], c["z"], WIDTH; top = H - 0.1; y1 = c["boss"] + 0.3; y2 = y1 + c["plate"]; zb = z + c["boss_r"] + 0.4
-    body = yz(_wind([(W + y1, z - c["tail"]), (W + y2, z - c["tail"]), (W + y2, top), (W + 0.5, top), (W + 0.5, zb), (W + y1, zb)]), x - c["wide"] / 2, x + c["wide"] / 2)
-    body += box(x - c["wide"] / 2, x - c["wide"] / 2 + c["finger"], W - c["reach"], W + 0.6, H - c["lip"] - 0.5, top)
-    body -= rod(M3["bore"] + 0.05, x, z, W + y1 - 1, W + y2 + 1) + rod(M3["cbore_r"], x, z, W + y2 - M3["cbore_h"], W + y2 + 1)
-    return swing(body, -deg, x, z) if deg else body
+def latch_profile():
+    """The hook spring in (y, z): a wedge foot, a beam LATCH['beam'] thick, a nose raked to the lip with a 45 degree lead on top, and a cap
+    with a finger hollow that lies flush in the wave's top. (foot, whole) as CrossSections."""
+    c = LATCH; F = FACE_Y; yi = F + c["y0"]; yo = yi + c["beam"]; top = H - 0.1; tip = WIDTH - c["reach"]
+    under = lambda y: _lip_z(y) + c["clear"]
+    foot = [(yi, c["foot_z"][0]), (F + c["foot_y"], c["foot_z"][0]), (F + c["foot_y"], c["foot_z"][1]), (yo, c["root_z"]), (yi, c["root_z"])]
+    body = [(yi, c["foot_z"][0]), (F + c["foot_y"], c["foot_z"][0]), (F + c["foot_y"], c["foot_z"][1]), (yo, c["root_z"]), (yo, top - c["cap"]),
+            (F + c["cap_y"], top - c["cap"]), (F + c["cap_y"], top - 0.6), (F + c["cap_y"] - 0.6, top), (tip + (top - under(tip) - 0.5), top), (tip, under(tip) + 0.5), (tip, under(tip)), (yi, under(yi))]
+    r, d = c["hollow"]; hy = yi + c["beam"] / 2 + 0.8
+    return CrossSection([foot]), CrossSection([body]) - CrossSection.circle(r, 64).translate([hy, top + r - d])
 
-def catch_lid_cut():
-    """In the back panel's edge: the notch the finger lies in (a lip of the panel stays under it) and, beside it, the gap it turns into."""
-    c = CATCH; x0 = c["x"] - c["wide"] / 2 - 0.4; x1 = x0 + c["finger"] + 0.8
-    return box(x0, x1, WIDTH - c["reach"] - 0.4, WIDTH + 1, Z_LID + c["lip"], H + 1) + box(x1 - 0.01, x1 + c["finger"] + 2.4, WIDTH - c["reach"] - 0.4, WIDTH + 1, Z_LID - 1, H + 1)
+def _yz_solid(cs, x0, x1):
+    """A CrossSection drawn in (y, z), extruded from x0 to x1."""
+    return Manifold.extrude(cs, x1 - x0).transform(np.array([[0, 0, 1.0, x0], [1.0, 0, 0, 0], [0, 1.0, 0, 0]]))
 
-_hy = WIDTH + CATCH["boss"] + 0.3 + CATCH["plate"] - M3["cbore_h"]          # under the head of the catch's M3x8
-CATCH_JOINT = (rod(M3["head_r"], CATCH["x"], CATCH["z"], _hy, _hy + M3["head_h"]) + rod(1.5, CATCH["x"], CATCH["z"], _hy - 8.0, _hy + 0.01),
-               Manifold.extrude(CrossSection.circle(M3["nut_af"] / 2 / np.cos(np.pi / 6), 6), M3["nut_h"]).rotate([0, 0, 30]).rotate([-90, 0, 0]).translate([CATCH["x"], WIDTH + 1.4, CATCH["z"]]) - rod(1.52, CATCH["x"], CATCH["z"], WIDTH, WIDTH + 6))
+def latch(drawn=0.0):
+    """The hook spring in the case, shut; drawn > 0: its nose drawn back that many mm, shown as a turn about LATCH_PIVOT (for pictures and clash checks)."""
+    m = _yz_solid(latch_profile()[1], *LATCH_X)
+    if drawn:
+        a = np.degrees(drawn / (_lip_z(WIDTH) - LATCH_PIVOT[1]))
+        up = box(0, LENGTH, 0, HEIGHT + 9, LATCH_PIVOT[1], H + 9)               # only what stands above the pivot turns; the foot stays in its seat
+        m = (m - up) + (m ^ up).translate([0, -LATCH_PIVOT[0], -LATCH_PIVOT[1]]).rotate([-a, 0, 0]).translate([0, LATCH_PIVOT[0], LATCH_PIVOT[1]])
+    return m
+
+def latch_pocket():
+    """Cut in the rear wave, open at its end face (the latch slides in along x; the cassette's end then shuts it in) and at the top: the foot's
+    seat with a 45 degree roof, the room the beam bends into, which widens upward, and a rebate the cap draws back into."""
+    c = LATCH; F = FACE_Y; p = c["play"]; yo = F + c["y0"] + c["beam"]; top = H - 0.1 - c["cap"]
+    foot, _ = latch_profile()
+    room = CrossSection([[(F + c["y0"] - p, c["root_z"] - 0.5), (yo + p, c["root_z"] - 0.5), (yo + c["travel"], top - 1.5), (F + c["cap_y"] + c["travel"] + 0.2, top - 1.5), (F + c["cap_y"] + c["travel"] + 0.2, H + 1),
+                          (F - 0.1, H + 1), (F - 0.1, Z_LID), (F + c["y0"] - p, Z_LID)]])
+    return _yz_solid(foot.offset(p, JoinType.Miter, 2.0) + room, LATCH_X[0] - 1, LATCH_X[1] + 0.2)
+
+def latch_lid_cut():
+    """In the back panel's edge: the notch the nose lies in, over a lip whose top is raked LATCH['rake'] degrees (a lifting lid pulls the nose
+    in, not off), and a 45 degree lead under the lip that cams the nose back as the lid comes down."""
+    c = LATCH; x0, x1 = LATCH_X[0] - 0.4, LATCH_X[1] + 0.4; yn = WIDTH - c["reach"] - 0.4
+    notch = yz(_wind([(yn, _lip_z(yn)), (WIDTH + 1, _lip_z(WIDTH + 1)), (WIDTH + 1, H + 1), (yn, H + 1)]), x0, x1)
+    return notch + yz(_wind([(WIDTH - c["lead"], Z_LID - 0.01), (WIDTH + 0.01, Z_LID - 0.01), (WIDTH + 0.01, Z_LID + c["lead"])]), x0, x1)
+
+def latch_spring():
+    """The beam as a cantilever, end-loaded at the nose: strain and force with the nose drawn clear of the lip. Not tested."""
+    c = LATCH; L = _lip_z(WIDTH) - c["root_z"]; d = c["reach"] + 0.4; EI = 2000.0 * c["wide"] * c["beam"] ** 3 / 12
+    e = LATCH_PIVOT[0] - (WIDTH - c["reach"] / 2)                          # the lip's pull acts this far inboard of the beam's middle
+    return {"beam_mm": [round(L, 1), c["wide"], c["beam"]], "drawn_back_mm": d, "bending_strain_percent": round(150 * c["beam"] * d / L ** 2, 2), "force_at_the_nose_N": round(3 * EI * d / L ** 3, 1),
+            "rake_deg": c["rake"], "rake_that_just_holds_without_friction_deg": round(float(np.degrees(np.arctan(1.5 * e / L))), 1), "assumed": {"E_MPa": 2000.0, "method": "beam bending only; not tested"}}
+
+assert latch_spring()["bending_strain_percent"] <= 1.5 and LATCH["rake"] > latch_spring()["rake_that_just_holds_without_friction_deg"], latch_spring()
+assert wave_y(LATCH_X[1] + 0.2, +1) - (FACE_Y + LATCH["cap_y"] + LATCH["travel"] + 0.2) >= 4.0, "the wave is too thin behind the latch's pocket"
 
 def build_tray():
     body = Manifold.extrude(OUTLINE, Z_LID) ^ ENVELOPE
@@ -594,7 +648,7 @@ def build_tray():
             body -= rod(4.6, FRONT_X, AXIS_Z, y0 - 0.4, y1 + 0.4)
     body -= rod(PIN, FRONT_X, AXIS_Z, -1, WIDTH + 1)
     grow, trap = crest(); body = body + grow - trap
-    boss, bore = catch_boss(); body = body + boss - bore
+    body -= latch_pocket()
     body -= union([bumper(n, True) for n in BUMPER_AT])
     marks = union([Manifold.extrude(g, 0.7).translate([0, 0, Z_LID - 0.6]) for g, _ in angle_marks()])
     assert abs((body ^ marks).volume() - marks.volume() * 6 / 7) < 0.5, "an angle number is not on plain spine"
@@ -667,7 +721,7 @@ def build_lid():
     back += rod(BARREL, BAR_X, AXIS_Z, 0.5, WIDTH - 0.5)
     back -= box(BAR_X - HEEL, LENGTH + 1, BAR_Y1, WIDTH + 1, 0, H + 1)      # the bar and the panel beside it stop short of the land
     back -= rod(PIN, MID_X, AXIS_Z, -1, WIDTH + 1)
-    back -= union([cable_slot(x, y) for x, y in CABLE["at"]]) + catch_lid_cut()
+    back -= union([cable_slot(x, y) for x, y in CABLE["at"]]) + latch_lid_cut()
     recess, letters = found_plate()
     back = back - recess + union(letters) if letters else back - recess
     out, big, zc = [], 1000.0, Z_LID + LID / 2
@@ -785,7 +839,7 @@ for i, (x, y) in enumerate(CABLE["at"]):
     add("cable-%d" % (i + 1), cable_clip(x, y), TPU, "back", "cable")
 for n in BUMPER_AT:                                   # two hands: the corners on one diagonal take the same strip
     add(n, bumper(n), TPU, "tray", "bumper-a" if n in ("bumper-1", "bumper-4") else "bumper-b", bumper(n, flat=True))
-add("catch", catch(), PETG, "catch", "catch", catch().rotate([0, -90, 0]))
+add("latch", latch(), PETG, "latch", "latch", latch().rotate([0, -90, 0]))
 def bumper_wall(name, above=1.0, limit=3.0):
     """Least PETG round a corner bumper's channel, from `above` mm inside its seat (nearer the face the round corner itself is the limit):
     the channel is grown sideways, inward, up and down until it breaks out of the tray quadrant that carries it."""
@@ -816,7 +870,7 @@ for bay in BAYS:
     add("nest-" + bay, build_nest(bay, _petg), TPU, "tray")
 vx, vy = POCKETS["voyager"]["c"]
 add("sheet", build_sheet().translate([vx, vy, stack("voyager")[1][1] - SHEET - 0.1]), TPU, "tray")
-HARDWARE = [("screw", CATCH_JOINT[0], "tray", 8, "lid catch pivot"), ("nut", CATCH_JOINT[1], "tray", 8, "lid catch pivot")]   # (kind, solid, group, length, what)
+HARDWARE = []                                        # (kind, solid, group, length, what)
 for group, js in JOINTS.items():
     for cut, screw, nut, length, what in js:
         HARDWARE.append(("screw", screw, group, length, what)); HARDWARE.append(("nut", nut, group, length, what))
@@ -862,7 +916,7 @@ def handle(angle):
 
 ASSEMBLY = ["1 press the TPU into the four tray quadrants while they are apart: runners (start one end of the keel in its channel and work along with the back of a spoon; nothing is glued), rear clips",
             "2 drop the spine and cross-seam nuts into their slots, bolt the four quadrants together on a flat table (M3x8 spine, M3x6 cross seams)",
-            "2b press a bumper into each corner of the tray; put the lid catch on its boss: nut down the slot, M3x8 with a lock washer, nipped so the catch turns stiffly",
+            "2b press a bumper into each corner of the tray; slide the latch, foot first and cap up, into its pocket in the end face of the rear wave (the cassette will shut it in)",
             "3 bolt the two halves of each lid panel (M3x6); press in the six pads (each from one end to the other); hang the two teeth on their M3x20 pivots with their shoes on; press the two cable clips into the back panel",
             "4 assemble the handle cassette on the bench (its own four M3x30 and two pins), press in its soles",
             "5 drop the cassette's four bottom nuts into the land from below and tape over them, turn the tray over, drop in the four top nuts, offer the cassette up on its keys and run in eight M3x8 from outside",
@@ -885,10 +939,10 @@ def main():
         return m.translate([-lo[0], -lo[1], -lo[2]])
 
     HOW = {"lid": ("flip", "outside face", "none; hinge barrels start tangent to the bed, tooth-window ledges are short bridges and each pad channel closes under a %.1f mm bridge" % KEEL["roof"]),
-           "tray": (None, "floor", "none; runner channels open from the bed at 45 degrees or steeper and close under a %.1f mm bridge; on the two right quadrants the nut-trap roofs bridge %g mm; the ramps are upright tubes" % (KEEL["roof"], M.NUT_T)),
+           "tray": (None, "floor", "none; runner channels open from the bed at 45 degrees or steeper and close under a %.1f mm bridge; on the two right quadrants the nut-trap roofs bridge %g mm; the waves are upright prisms and the latch pocket's roof is 45 degrees" % (KEEL["roof"], M.NUT_T)),
            "tooth": ("side", "side (profile on the bed)", "none"), "shoe": ("side", "side (profile on the bed)", "none"), "nest": (None, "floor", "none; nails are 45 degree"),
            "insert": (None, "floor", "none; the foot widens at 45 degrees"), "sheet": (None, "flat", "none"), "pad": ("flip", "foot", "none"), "clip": (None, "foot", "none"), "runner": (None, "foot", "none"),
-           "bumper": (None, "foot", "none"), "catch": (None, "side (profile on the bed)", "none; the pivot bore is a round horizontal hole"),
+           "bumper": (None, "foot", "none"), "latch": (None, "side (profile on the bed)", "none"),
            "skid": ("side", "its outer face (dovetail slots open upward)", "none"),
            "cable": ("side", "side (profile on the bed)", "none")}
     PRINT, facts_parts, grams = {}, [], {}
@@ -941,16 +995,16 @@ def main():
     def mover(mode, tilt=TILT):
         """group -> transform for a pose: 'closed', ('swing', degrees) or 'stand'. The handle rides with the tray."""
         same = lambda m: m
-        undone = lambda m: swing(m, -CATCH["open_deg"], CATCH["x"], CATCH["z"])       # the catch turned off the lid
+        undone = lambda m: latch(LATCH["reach"] + 0.4)                               # the latch drawn back off the lid
         if mode == "closed":
-            return dict(tray=same, front=same, back=same, tooth=same, catch=same)
+            return dict(tray=same, front=same, back=same, tooth=same, latch=same)
         if mode == "swing":
             f = lambda m: swing(m, tilt, FRONT_X, AXIS_Z)
-            return dict(tray=same, front=f, back=f, tooth=f, catch=undone)
+            return dict(tray=same, front=f, back=f, tooth=f, latch=undone)
         apex, seat, strut = lectern(tilt)
         f = lambda m: swing(m, tilt, FRONT_X, AXIS_Z)
         g = lambda m: swing(m, strut, MID_X, AXIS_Z).translate([apex[0] - MID_X, 0, apex[1] - AXIS_Z])
-        return dict(tray=same, front=f, back=g, tooth=lambda m: f(swing(m, 90.0, TOOTH_X, BOSS_Z)), catch=undone)
+        return dict(tray=same, front=f, back=g, tooth=lambda m: f(swing(m, 90.0, TOOTH_X, BOSS_Z)), latch=same)
 
     def posed(mode, tilt=TILT):
         mv = mover(mode, tilt)
@@ -1037,23 +1091,29 @@ def main():
     sweep, lid_y = {s: {} for s in HANDLES}, []
     for deg in (4.0, 12.0, 30.0, 45.0, 60.0, 75.0, 90.0, 110.0, 135.0, 160.0, round(open_deg, 1)):
         p2, _ = posed("swing", deg)
-        lid = union([m for k, m in p2.items() if ITEMS[k]["group"] not in ("tray", "catch")]); lid_y.append(lid.bounding_box()[4])
-        base = kit.clash(lid, fixed) + kit.clash(lid, gear_all) + kit.clash(lid, p2["catch"])              # the catch stands turned off the lid
+        lid = union([m for k, m in p2.items() if ITEMS[k]["group"] not in ("tray", "latch")]); lid_y.append(lid.bounding_box()[4])
+        base = kit.clash(lid, fixed) + kit.clash(lid, gear_all) + kit.clash(lid, p2["latch"])              # the latch is drawn back off the lid
         for state, hd in HANDLES.items():
             sweep[state]["%g" % deg] = round(base + kit.clash(lid, solid(hd)), 2)
     clash["lid_swing_vs_tray_nests_gear_handle_mm3"] = sweep
     lid_clear = FACE_Y - max(lid_y); clash["lid_edge_to_handle_face_mm"] = round(lid_clear, 2)
     print("(c) lid through its swing vs tray, nests, gear and handle: stowed %s; out %s; the lid's edge stays %.2f mm from the cassette" % (sweep["stowed"], sweep["out"], lid_clear))
     assert max(max(s.values()) for s in sweep.values()) < 0.01 and lid_clear > 0.3
-    _lift, _ = posed("swing", 0.2)                                         # the catch: the lid lifted 0.2 degrees (1.1 mm there) runs into it shut, and past it turned off
-    _lid1 = union([m for k, m in _lift.items() if ITEMS[k]["group"] not in ("tray", "catch")])
-    _off = sum(kit.clash(union([m for k, m in posed("swing", d)[0].items() if ITEMS[k]["group"] not in ("tray", "catch")]), _lift["catch"]) for d in (0.2, 0.5, 1.0, 2.0))
-    c0 = CATCH; _lip = box(c0["x"] - c0["wide"] / 2, c0["x"] - c0["wide"] / 2 + c0["finger"], WIDTH - c0["reach"], WIDTH, Z_LID, Z_LID + c0["lip"])
-    catch_facts = {"shut_blocks_a_lifting_lid_mm3": round(kit.clash(_lid1, parts["catch"]), 2), "turned_off_clears_it_mm3": round(_off, 2),
-                   "finger_over_the_lip_mm2": round((parts["lid-back-r"] ^ _lip).volume() / c0["lip"], 1), "finger_clear_above_the_lip_mm": 0.5,
-                   "turn_deg": c0["open_deg"], "finger_section_mm": [c0["finger"], round(c0["lip"] + 0.5 - 0.1 + (LID - 2 * c0["lip"] - 0.5), 2)]}
-    print("    lid catch: shut it blocks the lid lifted 0.2 degrees by %.1f mm3, turned off %.2f; %.1f mm2 of finger over the lip" % (catch_facts["shut_blocks_a_lifting_lid_mm3"], catch_facts["turned_off_clears_it_mm3"], catch_facts["finger_over_the_lip_mm2"]))
-    assert catch_facts["shut_blocks_a_lifting_lid_mm3"] > 1.0 and catch_facts["turned_off_clears_it_mm3"] < 0.01 and catch_facts["finger_over_the_lip_mm2"] > 8.0
+    _lift, _ = posed("swing", 0.2)                                         # the latch: the lid lifted 0.2 degrees (1 mm there) runs into it shut, and past it drawn back
+    _lid1 = union([m for k, m in _lift.items() if ITEMS[k]["group"] not in ("tray", "latch")])
+    _off = sum(kit.clash(union([m for k, m in posed("swing", d)[0].items() if ITEMS[k]["group"] not in ("tray", "latch")]), _lift["latch"]) for d in (0.0, 0.2, 0.5, 1.0, 2.0))
+    c0 = LATCH; _lip = box(LATCH_X[0], LATCH_X[1], WIDTH - c0["reach"], WIDTH, Z_LID, Z_LID + 0.8)
+    _seat = union([parts[k] for k in parts if ITEMS[k]["group"] == "tray"]) + solid(STOWED)
+    _bent = latch(c0["reach"] + 0.4)
+    catch_facts = dict(latch_spring(), shut_blocks_a_lifting_lid_mm3=round(kit.clash(_lid1, parts["latch"]), 2), drawn_back_clears_it_mm3=round(_off, 2),
+                       nose_over_the_lip_mm2=round((parts["lid-back-r"] ^ _lip).volume() / 0.8, 1), nose_clear_above_the_lip_mm=c0["clear"],
+                       shut_vs_tray_lid_and_handle_mm3=round(kit.clash(parts["latch"], _seat) + kit.clash(parts["latch"], union([parts[k] for k in parts if k.startswith("lid")])), 3),
+                       drawn_back_vs_tray_and_handle_mm3=round(kit.clash(_bent, _seat), 3), wave_left_behind_the_pocket_mm=round(float(wave_y(LATCH_X[1] + 0.2, +1) - (FACE_Y + c0["cap_y"] + c0["travel"] + 0.2)), 1),
+                       end_play_mm=round(0.2 + RAMP["gap"], 1), stands_proud_mm=round(float(parts["latch"].bounding_box()[5] - H), 2))
+    print("    lid latch: shut it blocks the lid lifted 0.2 degrees by %.1f mm3, drawn back %.2f; %.1f mm2 of nose over the lip; %.1f N at the nose, %.2f %% strain" % (
+        catch_facts["shut_blocks_a_lifting_lid_mm3"], catch_facts["drawn_back_clears_it_mm3"], catch_facts["nose_over_the_lip_mm2"], catch_facts["force_at_the_nose_N"], catch_facts["bending_strain_percent"]))
+    assert catch_facts["shut_blocks_a_lifting_lid_mm3"] > 1.0 and catch_facts["drawn_back_clears_it_mm3"] < 0.01 and catch_facts["nose_over_the_lip_mm2"] > 8.0
+    assert catch_facts["shut_vs_tray_lid_and_handle_mm3"] < 0.01 and catch_facts["drawn_back_vs_tray_and_handle_mm3"] < 0.01 and catch_facts["stands_proud_mm"] <= 0
     tooth_sweep = {}
     for deg in (15.0, 30.0, 45.0, 60.0, 75.0, 90.0):
         t = union([swing(ITEMS[k]["m"], deg, TOOTH_X, BOSS_Z) for k in ("tooth-2", "shoe-2")])          # the tooth nearer the handle
@@ -1241,14 +1301,14 @@ def main():
     # --- The print ledger: one row per plate --------------------------------------------------------------------
     rows = [("tray front left", ["tray-fl"], "medium", "largest PETG job; 190 x 155 footprint, 42 mm walls, no enclosure: corners may lift - brim, glue stick, draught shield"),
             ("tray rear left", ["tray-rl"], "medium", "as above; carries the rear skid rails on its outer wall"),
-            ("tray front right", ["tray-fr"], "high", "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the land, nut traps and a ramp: lay it square, brim on the y sides only, check the first layer at both ends"),
-            ("tray rear right", ["tray-rr"], "medium", "nut-trap roofs bridge 2.6 mm; the ramp is an upright tube with 1.8 mm walls"),
+            ("tray front right", ["tray-fr"], "high", "204.8 mm long on a 210 mm bed (5 mm to spare, no room for a brim along x), with the land, nut traps and a wave: lay it square, brim on the y sides only, check the first layer at both ends"),
+            ("tray rear right", ["tray-rr"], "medium", "nut-trap roofs bridge 2.6 mm; the wave is an upright solid prism with the latch's pocket in its end face"),
             ("laptop panel left", ["lid-front-l"], "medium", "flat plate, outside face down: a large first layer that shows - level bed, glue stick; thin 1 mm skin over the charger; the tooth pivots and pads go in afterwards"),
             ("laptop panel right", ["lid-front-r"], "medium", "as above"),
             ("back panel left", ["lid-back-l"], "low", "flat plate, 8.7 mm tall; the owner's lines are islands in a 0.6 mm recess on the top face"),
             ("back panel right", ["lid-back-r"], "low", "flat plate; two T slots open upward"),
             ("handle A: shells, links, springs, cups", ["handle-shell", "handle-link", "handle-spring-soft", "handle-spring-standard", "handle-spring-firm", "handle-cup"], "high", "the shells are 208 mm on a 210 mm bed: lay them along x, 3 mm skirt not brim; small springs and cups want a slow, cool layer"),
-            ("handle B, teeth and catch: grips, teeth, lid catch", ["handle-grip", "tooth", "catch"], "low", "small parts"),
+            ("handle B, teeth and latch: grips, teeth, lid latch", ["handle-grip", "tooth", "latch"], "low", "small parts"),
             ("nest a", ["nest-a"], "high", "Bowden TPU, 179 x 147, 21 separate wavy walls 1.3 mm thick and 30 mm tall: strings between them, dry filament"),
             ("nest b", ["nest-b"], "medium", "one loop round the keyboard, 37 mm tall at the corners"), ("nest c", ["nest-c"], "high", "194 x 82, thick sockets and solid posts: long print"), ("nest d", ["nest-d"], "low", "low walls, two 37 mm wells"),
             ("lift-out trays", ["insert-fiio", "insert-plug", "insert-cord"], "low", "three open boxes"),
@@ -1299,7 +1359,7 @@ def main():
         "2_bumpers": {"corners": "a TPU keel strip %g mm long up each of the four corners, on the diagonal, in the keel channel proven principle (KEEL); it stands %.1f mm proud of the round corner" % (BUMPER["long"], BUMPER["proud"] - BUMPER["seat"]),
                       "room": "a %g mm corner radius leaves %.1f mm on the diagonal inside the case's own length and width; the bumper stands in that, so the closed size does not change" % (CORNER, CORNER * (np.sqrt(2) - 1)),
                       "petg_round_channels_mm": BUMPER_WALL, "z_mm": [BUMPER["z0"], BUMPER["z0"] + BUMPER["long"]],
-                      "edges": {"y0_edge": "the two skids, 1.8 mm proud (unchanged)", "up_edge": "the handle cassette and its two ramps stand 21.2 mm proud of it; a skid there would never touch",
+                      "edges": {"y0_edge": "the two skids, 1.8 mm proud (unchanged)", "up_edge": "the handle cassette and its two waves stand 21.2 mm proud of it; a skid there would never touch",
                                 "front_and_rear_ends": "none: the case is exactly as long as the bag (%g mm), so nothing can stand proud of the ends except in the corners" % LENGTH,
                                 "top_and_bottom_faces": "runners and pads, 0.3 mm proud (unchanged); the thickness is at the bag's %g mm" % kit.size("bag")[2]}},
         "3_handle": {"sideways_knock_N": knock, "lever_from_the_mounting_face_mm": {k: round(v, 1) for k, v in lever.items()},
@@ -1312,21 +1372,25 @@ def main():
                          {k: v["safety_factor"] for k, v in kn.items() if isinstance(v, dict) and k not in ("link_flatwise_bending_MPa", "grip_prong_bending_MPa")}),
                      "one_link_takes_it_all": "a knock on one end of the bar puts up to twice that on one link and one prong: both then sit at the allowable (margin %.1f), about half of yield in PETG" % M.knocks["knock_%.0fN_all_on_one_link" % knock]["governing_safety_factor"],
                      "end_knock": "along the case a knock on the cassette's end goes into the four keys (each %g x %g mm of bearing), long before the %g mm gap to the ramp closes" % (M.KEY_H, H, RAMP["gap"]),
-                     "ramps": "now solid prisms (they were tubes with 1.8 mm walls): they are bag-lining ramps and an exposed corner, and a hollow one was the likeliest piece of the crest to crack"},
+                     "ramps": "solid waves (they were tubes with 1.8 mm walls, then 45 degree prisms): they are bag-lining ramps and an exposed corner; the rear one carries the latch's pocket at its thick end"},
         "4_lid_skins": {"over_the_coil_stack_mm": {"before": SKIN, "after": round(skin_coil, 2), "why": "the stack is %.1f high; the skin was cut %.1f thin over it. The coils are estimates: play over them is now %.1f mm, it was %.1f" % (top_z("coil_c"), SKIN, COIL_PLAY, H - SKIN - top_z("coil_c"))},
                         "over_the_charger_mm": {"before": SKIN, "after": SKIN, "window_mm": [round(chx, 1), round(chy, 1)], "why": "the height stack is closed; no rib or dome fits inside it (the laptop lies on the outside 0.3 mm above, the charger fills the inside)",
                                                 "in_the_bag": "the charger stands %.1f mm under the skin, so a blow on the skin lands on the charger, not on a span" % (H - SKIN - top_z("charger")),
                                                 "cure": "a skin of 2 mm needs a case 1 mm thicker than the bag's cap"}},
         "5_hinge": {"root_over_the_coil_stack_mm": round(H - top_z("coil_c") - ROOT_PLAY, 1), "panel_behind_the_root_mm": {"before": SKIN, "after": round(skin_coil, 2)},
                     "pin": "1.75 mm filament, unchanged: an M3 screw is at most 30 mm long against a %g mm hinge line, so steel would mean several short pins and re-bored knuckles, which the passed hinge coupon does not justify. Use a PETG offcut for the pin whatever the case is printed in." % WIDTH},
-        "6_catch": dict(catch_facts, what="a turn-button on an M3x8 at the rear of the up edge; its finger lies in a notch of the back panel's edge, over a %g mm lip, straight above the pivot" % CATCH["lip"],
-                        why_it_stays="a lifting lid pushes on the finger along the line through the screw, so it cannot turn it; the screw is nipped on a lock washer; the button weighs about 1.5 g",
-                        one_hand="thumb on the tail, %g degrees" % CATCH["open_deg"], hardware="1 x M3x8, 1 nut, 1 lock washer", reach="it holds the rear corner on the handle side; the far rear corner is still held by its TPU clip and the panel's stiffness"),
+        "6_closure": dict(catch_facts, what="scatto: one PETG hook spring standing in the rear wave against the cassette's end; its nose lies in a notch of the back panel's edge over a lip raked %g degrees" % LATCH["rake"],
+                          why_it_stays="the lip's rake is steeper than the angle at which a lifting lid would unroll the hook, so a pull on the lid draws the nose in; nothing of it stands proud of the wave or the lid, and a flat thing sliding over it has nothing to push",
+                          shut_sign="the nose is cammed back %.1f mm by the lid's edge and snaps home against the wave: heard and felt" % LATCH["reach"],
+                          one_hand="fingertip in the cap's hollow, thumb on the wave's outer face: pinch %.1f mm, lift the lid's edge with the next finger. The lid does not spring up by itself." % (LATCH["reach"] + 0.4),
+                          hardware="none: it slides into the wave's end face and the cassette shuts it in",
+                          points="one sprung point, 50 to 62 mm ahead of the foot bar on the handle edge, plus the two TPU clips round the foot bar at the rear corners; a second sprung point would need a second hand or a linkage across the case",
+                          unproven="the spring, the rake and the bridged lip are drawn, not printed: coupon 11"),
         "brittle_material_flags": ["handle springs: 1.5 % bending strain at full lift was drawn for PETG; silk PLA may crack there. Print the springs in PETG.",
-                                   "hinge pin: use a PETG offcut, not silk PLA filament", "the catch's finger and the lid's lip are loaded in the plane of their layers and are stubby (no snap arm anywhere in the catch)",
+                                   "hinge pin: use a PETG offcut, not silk PLA filament", "the latch's beam bends in the plane of its layers at %.2f %% strain when drawn back; print it in PETG, not silk PLA" % catch_facts["bending_strain_percent"],
                                    "the 1 mm skin over the charger and the 1.2 mm floor are the thin sheets a brittle print will crack first"],
         "ranked_remaining_risks": ["1 handle links with the bar out, knocked sideways (see 3)", "2 the 1 mm lid skin over the charger with the charger taken out", "3 flat drop on a face: four tray quadrants hang on one row of M3 at z = 14 and a tongue; the seams are passed for fit, not for impact",
-                                   "4 the far rear corner of the lid (one catch only: the low edge has 1.8 mm of room)", "5 silk PLA anywhere a part flexes: springs, cable-clip slots, nut-slot roofs"]}
+                                   "4 the far rear corner of the lid (one latch only, on the handle edge: the low edge has 1.8 mm of room and is held by its TPU clip alone)", "5 silk PLA anywhere a part flexes: springs, cable-clip slots, nut-slot roofs"]}
     facts = {"name": "Compasso", "round": 3, "slug": NAME, "closed_size_mm": [LENGTH, round(ACROSS, 1), round(CLOSED[2], 1)], "bag_mm": list(kit.size("bag")),
              "envelope": {"length_and_thickness_within_bag": True, "height_mm": round(ACROSS, 1), "height_limit_mm": HEIGHT_MAX,
                           "height_limit_rests_on": "the owner's statement that a taller case is fine the way the bag closes; the measured compartment is 254 mm tall, so the crest stands %.1f mm above it" % (ACROSS - 254.0),
@@ -1359,8 +1423,9 @@ def main():
                         "nut_traps": {"bottom_entered_x_mm": [HANDLE_X + x for x, z in zip(M.BOLT_X, M.BOLT_Z) if z < M.ZM], "top_entered_under_the_lid_x_mm": [HANDLE_X + x for x, z in zip(M.BOLT_X, M.BOLT_Z) if z > M.ZM]},
                         "solid_PETG_behind_face_at_each_bolt_mm": land_depth, "land_mm": {"deep": M.HOST_WALL, "from_x": LAND_X0, "to_x": LAND_X1, "ordinary_wall_from_there_to_x": HANDLE_X + M.CAS_X},
                         "splice": splice, "flat_on_table_slides_at_N": {"tpu_mu_0.6": round(0.6 * w_carry, 1), "bare_petg": round(MU_PETG * w_carry, 1)}},
-             "cassette_ends": {"finish": "a solid 45 degree ramp on the tray at each end, %.1f mm long, full height, %g mm off the cassette's end" % (M.BAND + 0.6, RAMP["gap"]), "front_x_mm": [round(HANDLE_X - M.CAS_X - RAMP["gap"] - M.BAND - 0.6, 1), HANDLE_X - M.CAS_X - RAMP["gap"]],
-                               "rear_x_mm": [HANDLE_X + M.CAS_X + RAMP["gap"], round(HANDLE_X + M.CAS_X + RAMP["gap"] + M.BAND + 0.6, 1)], "cassette_stands_proud_mm": M.BAND,
+             "cassette_ends": {"finish": "Onda: a solid wave on the tray at each end, %g mm long, full height, %g mm off the cassette's end; its line has no slope and no curvature where it leaves the wall or meets the cassette, and is %.0f degrees at its steepest" % (RAMP["run"], RAMP["gap"], np.degrees(np.arctan(1.875 * (HEIGHT - WIDTH) / RAMP["run"]))),
+                               "front_x_mm": [round(HANDLE_X - M.CAS_X - RAMP["gap"] - RAMP["run"], 1), HANDLE_X - M.CAS_X - RAMP["gap"]],
+                               "rear_x_mm": [HANDLE_X + M.CAS_X + RAMP["gap"], round(HANDLE_X + M.CAS_X + RAMP["gap"] + RAMP["run"], 1)], "cassette_stands_proud_mm": M.BAND,
                                "worse_without_shoulders": "the cassette's long face and its grip are no longer flanked: a knock on the up edge lands on the shells; the up edge outside the land is the ordinary %g mm wall again" % WALL},
              "charger_in_use": charger_facts, "durability": durability, "second_pass": second, "print_ledger": ledger, "assembly_order": ASSEMBLY,
              "clash_mm3": clash,
@@ -1468,7 +1533,7 @@ def main():
         g40 = stand_facts[TILTS.index(TILT)]
         render.sheet(os.path.join(HERE, NAME + ".png"),
                      "Compasso, round three: %g x %.1f x %g closed" % (LENGTH, ACROSS, CLOSED[2]),
-                     [("Closed, up edge toward you: handle stowed, a ramp at each end", scene(groups(pc)), 68, 22),
+                     [("Closed, up edge toward you: handle stowed, a wave at each end", scene(groups(pc)), 68, 22),
                       ("Handle out, four fingers in it (block 88 x 22)", scene(out_g), 68, 22),
                       ("The edge it rides on: two TPU skids on dovetail rails", scene(groups(pc)), -108, 14),
                       ("Underside: TPU runners, clips, and the handle's four soles", scene(groups(pc), lift=0.0, move=flip), -60, 40),

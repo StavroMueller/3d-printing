@@ -92,7 +92,7 @@
    "PETG",
    "TPU"
   ],
-  "minutes": 144,
+  "minutes": 239,
   "hardware": "none",
   "notes": [],
   "faces": {
@@ -238,24 +238,24 @@
   "files": [
    "compasso-test-11-knocks-corner-PETG.stl",
    "compasso-test-11-knocks-bumper-TPU.stl",
-   "compasso-test-11-knocks-catch-wall-PETG.stl",
-   "compasso-test-11-knocks-catch-lid-PETG.stl",
-   "compasso-test-11-knocks-catch-PETG.stl",
+   "compasso-test-11-knocks-latch-wave-PETG.stl",
+   "compasso-test-11-knocks-latch-lid-PETG.stl",
+   "compasso-test-11-knocks-latch-PETG.stl",
    "compasso-test-11-knocks-plate-PETG.stl"
   ],
   "materials": [
    "PETG",
    "TPU"
   ],
-  "minutes": 32,
-  "hardware": "1 x M3x8, 1 nut, 1 lock washer",
+  "minutes": 87,
+  "hardware": "none",
   "notes": [],
   "faces": {
    "corner": "floor",
    "bumper": "foot",
-   "catch-wall": "cut face at z = 12",
-   "catch-lid": "outside face",
-   "catch": "side (profile on the bed)"
+   "latch-wave": "floor",
+   "latch-lid": "outside face",
+   "latch": "side (profile on the bed)"
   }
  }
 ]

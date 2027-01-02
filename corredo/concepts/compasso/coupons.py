@@ -94,12 +94,14 @@ assert sum(END_T) + 2.4 <= 20.0                                                 
 coupon(10, "detent", [("end-a", "PETG", _end(-1), None, "cut face"), ("end-b", "PETG", _end(+1), None, "cut face"), ("link", "PETG", hp("link"), None, M.PRINT["link"][2])]
        + [("spring-" + k, "PETG", hp("spring-" + k), None, M.PRINT["spring-" + k][2]) for k in ("soft", "standard", "firm")],
        "2 x M3x20, 2 nuts (pivot and clamp; nothing is sunk on this coupon)")
-# 11 knocks: the two new fits of the durability pass. The front low corner of the tray, cut at z = 36, with its bumper; and the lid catch on its
-#    boss (the tray's up edge cut at z = 12) with the piece of back panel that carries the notch, the lip and the gap
-_c = C.CATCH; _cb = box(_c["x"] - 14, _c["x"] + 16, C.WIDTH - 12, C.WIDTH + 14, 12, H + 1)
+# 11 knocks: the corner bumper and the closure. The front low corner of the tray, cut at z = 36, with its bumper; and the latch (scatto): the
+#    thick end of the rear wave with the latch's pocket, the piece of back panel that carries the notch, the raked lip and its lead, and the
+#    hook spring itself. On the case the cassette's end shuts the pocket; on the coupon a strip of tape over the end face does. It proves the
+#    snap, the hold against a lifting lid, the bridged lip and the pull on the cap. New fit: nothing earlier in this file proves it.
+_x0, _x1 = C.LATCH_X; _cb = box(_x0, _x1 + 16, C.WIDTH - 12, C.HEIGHT + 1, -1, H + 1)
 coupon(11, "knocks", [("corner", "PETG", part("tray-fl") ^ box(-1, 16, -1, 16, -1, 36), None, "floor"), ("bumper", "TPU", ITEMS["bumper-1"]["m"], "bumper", "foot"),
-                      ("catch-wall", "PETG", part("tray-rr") ^ _cb, None, "cut face at z = 12"), ("catch-lid", "PETG", part("lid-back-r") ^ box(_c["x"] - 14, _c["x"] + 16, C.WIDTH - 20, C.WIDTH + 1, 0, H + 1), "flip", "outside face"),
-                      ("catch", "PETG", part("catch"), "x-up", "side (profile on the bed)")], "1 x M3x8, 1 nut, 1 lock washer", [m for kind, m, g, l, what in HARDWARE if what == "lid catch pivot"])
+                      ("latch-wave", "PETG", part("tray-rr") ^ _cb, None, "floor"), ("latch-lid", "PETG", part("lid-back-r") ^ box(_x0 - 10, _x1 + 16, C.WIDTH - 20, C.WIDTH + 1, 0, H + 1), "flip", "outside face"),
+                      ("latch", "PETG", part("latch"), "x-up", "side (profile on the bed)")])
 
 # --- check, export, time ------------------------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True)
@@ -200,8 +202,8 @@ if "--no-render" not in sys.argv:
                 q = solid.bounding_box(); solid = solid.translate([shift - q[0], -q[1], -q[2]]); shift += q[3] - q[0] + 10
             if label == "fiio-pocket":                                           # its own piece, beside the stub
                 q = solid.bounding_box(); solid = solid.translate([285 - q[0], YS - q[1], 0])
-            if c["name"] == "knocks" and label in ("corner", "bumper"):          # the corner stands beside the catch for the picture
-                solid = solid.translate([282.0, 228.0, 12.0])
+            if c["name"] == "knocks" and label in ("corner", "bumper"):          # the corner stands beside the latch for the picture
+                solid = solid.translate([250.0, 228.0, 0.0])
             if c["name"] == "runner":                                            # shown underside up, the runner lifted out of its channel
                 solid = solid.rotate([180, 0, 0]).translate([0, 0, 14 if mat == "TPU" else 0])
             groups[mat].append(solid)

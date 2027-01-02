@@ -20,7 +20,7 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
   owner measured; that rests on the owner's statement that the bag takes the extra height.
 - M3-clamped seams, four TPU nests, TPU runners, soles and skids outside, captive hold-down teeth.
 - A swing handle on the up edge (`modules/maniglia/`, modelled on the owner's Toughbook CF-33), standing
-  21.2 mm proud on its own land with a ramp at each end. A tracker pocket inside the case. No dongle or
+  21.2 mm proud on its own land with a wave (Onda) at each end. A tracker pocket inside the case. No dongle or
   card storage: the crest shoulders that held it were cut to save print time.
 - The charger cannot be plugged in where it is stowed (ports and inlet face walls). In use it stands on end in the
   empty keyboard bay, on a TPU pad in the rear corner; the mains plug leaves over the wall. Nothing rigid holds it
@@ -34,9 +34,12 @@ rack on the case, putting the MacBook's hinge line 191 to 215 mm up at 36, 40 or
   lid catch on the up edge (1 x M3x8), solid handle ramps, 1.5 mm floor fillets, corner posts, coil skin 1.8 mm.
   Open: the 1.0 mm skin over the charger (no height left), the handle links under a sideways knock,
   one catch only, nothing proud on the two 345 mm ends.
+- Onda (proposal A, modelled, not printed): the two 45 degree handle ramps become 54 mm waves with no kink at either end
+  (`RAMP['run']`, `ease`, `wave_y`, `ramp`), and the turn-button catch becomes a screwless PETG hook spring in the rear
+  wave that snaps over a raked lip in the lid's edge (`LATCH`, `latch`, `latch_pocket`, `latch_lid_cut`). Print coupon 11 first.
 - Handle links are thick-rooted (10 mm foot, 7.2 mm rib, 9 x 6 at the pin) and no longer face-symmetric: a link
   seats one way up only. A 100 N sideways knock with the bar out is an asserted check in `maniglia.py`:
-  link 12.5 MPa, grip prong 13.3 MPa (now the governing part; capped by the 23.8 mm grip section). Coupon 11 tests the bumper and the catch.
+  link 12.5 MPa, grip prong 13.3 MPa (now the governing part; capped by the 23.8 mm grip section). Coupon 11 tests the bumper and the latch.
 - First coupon prints (2026-12-10): hinge, both seams and the tooth passed; the handle's cassette and mounting work but
   its click did not engage. The detent is redrawn as a hook spring acting in the link's plane (coupon 10 tests it alone),
   the grip has a rounded section on two parameters, and horizontal holes are round (`kit.TEARDROP_HOLES`). Results are
