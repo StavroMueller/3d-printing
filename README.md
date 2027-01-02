@@ -13,20 +13,29 @@ itself lives in `ender3v2/`.
 
 ## Daily workflow
 
+Slicing is headless: `make slice` (or an agent running `tools/slice.py`) reads the presets in
+`ender3v2/presets/` directly. The PrusaSlicer app is not used; edit presets in the repo.
+
 ```
-make pull        # after changing anything in PrusaSlicer: copies live presets here, shows the diff
+make slice MAT=petg FOR=proof STL='part.stl'   # G-code into sliced/
+make upload G='sliced/part-petg-proof.gcode'   # checks it, sends it to the printer; PRINT=1 also starts it
+make first-layer MAT=silk # one-layer test square for setting the Z offset live (after a glass flip or nozzle swap)
 make cfg-pull    # after a SAVE_CONFIG on the printer (PID, mesh, Z offset): copies the Pi's printer.cfg here
 make log T='...' # say what you changed, why, and (later) what happened
-make check       # lint + drift + "did you log it?"  — also runs on every commit
+make check       # lint + Pi drift + "did you log it?"  — also runs on every commit
 git commit
 ```
 
 ```
-make push        # after editing a preset in the repo: copies it back into PrusaSlicer (quit the app first)
 make cfg-push    # after editing ender3v2/klipper/printer.cfg: uploads it to the Pi (RESTART=1 reloads Klipper)
 make snapshot    # optional, Pi online: records E-steps, Z offset, mesh, PID into ender3v2/printer-state/
 make hooks       # one-time: install the pre-commit hook on a fresh clone
+make pull / push # optional: sync presets with the PrusaSlicer app, only if it is used again
 ```
+
+`make upload` refuses G-code that would print without the mesh or with Marlin-era mistakes: no
+`START_PRINT`, any `M420`, probing during the print, or an E-steps override. A cloud agent cannot
+reach `printer.local`, so uploads run from a machine on the home network.
 
 `make check` fails the commit when:
 
@@ -36,9 +45,9 @@ make hooks       # one-time: install the pre-commit hook on a fresh clone
 - `printer.cfg` has E-steps other than 112 (rotation_distance 28.571), mesh fade on, or a
   `START_PRINT` that skips loading the mesh;
 - a 0.6 nozzle print preset has a first-layer width under the nozzle size;
-- a live PrusaSlicer preset differs from the repo copy (run `make pull` or `make push`), or the
-  Pi's `printer.cfg` differs from the repo copy (`make cfg-pull` or `make cfg-push`). Drift checks
-  run in `make check`, not in the commit hook;
+- the Pi's `printer.cfg` differs from the repo copy (`make cfg-pull` or `make cfg-push`). This drift
+  check runs in `make check`, not in the commit hook. `make check SLICER=1` also compares the
+  presets with the PrusaSlicer app's copies, for when the app is used;
 - presets, G-code or `printer.cfg` changed without an entry in `ender3v2/AUDIT_LOG.md`.
 
 It warns (but does not fail) on the softer lessons: infill overlap under 35%, Archimedean or
@@ -49,9 +58,9 @@ the audit-log date where that mistake was made.
 
 ## Rules
 
-1. Change presets in PrusaSlicer, then `make pull`. Or change them here and `make push`. Never both at once.
-   Same for `printer.cfg`: `SAVE_CONFIG` on the printer then `make cfg-pull`, or edit here then `make cfg-push`
-   (which refuses if the Pi has newer `SAVE_CONFIG` data).
+1. Presets are edited here, in `ender3v2/presets/`; `make slice` uses them as they are. For `printer.cfg`:
+   `SAVE_CONFIG` on the printer then `make cfg-pull`, or edit here then `make cfg-push` (which refuses if
+   the Pi has newer `SAVE_CONFIG` data). Never both at once.
 2. Every preset or firmware change gets an audit entry **before** the commit, with the result filled in after the next print.
 3. Printer-side values (E-steps, Z offset, mesh, PID) live in `ender3v2/klipper/printer.cfg` (`make cfg-pull`); `make snapshot` records a readable summary.
 4. New projects: one folder, a README with parts to print, material, orientation, supports, and a status section. Copy the trackball README's shape.

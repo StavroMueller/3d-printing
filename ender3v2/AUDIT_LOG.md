@@ -216,3 +216,76 @@ Format: **date** — change — *why* — **result** — lesson.
 - Kept from the PR: the live printer.cfg, the Klipper printer presets, printlab and the docs. Kept from the Corredo branch: corredo, make slice and tools/slice.py, the per-project print.toml files, the TPU and silk bundles, and the silk retraction of 5.5 mm at 45 that the PR's live copy predated. Dropped as superseded: the untested klipper/macros.cfg, klipper/README.md and the separate Klipper printer preset. slice.py now slices for Klipper only
 - *Why:* Owner asked that PR 1 lose nothing from the Corredo session
 - **Result:** make check passes. Coupon 11 slices and calls START_PRINT BED=60 EXTRUDER=230. Nothing printed under Klipper yet
+
+## 2026-12-25 — Bed leveled with SCREWS_TILT_CALCULATE, new mesh
+- Gantry re-leveled after the loose right coupler. Knobs (relative to front left) went from right side -1.7 mm to within 0.03 mm in five rounds; CW (looking down) raises a corner. First mesh after leveling was saved without re-homing: every point ~+1.0 mm (would print the first layer ~1 mm high). Re-homed on the hot bed, re-probed: range 0.193 mm, -0.076..+0.116, no left-right slope. Saved as default, cfg-pull.
+- *Why:* Mesh 12-24 sloped 0.3 mm left to right; knob readings 12-25 showed 1.3-1.7 mm
+- **Result:** Level and meshed. Z offset still the Marlin start value 1.39: PROBE_CALIBRATE, then set live on the first print.
+- Lesson: Home again after turning knobs, before BED_MESH_CALIBRATE. Klipper keeps the old Z zero while the bed moves under it.
+
+## 2026-12-25 — Slicing is CLI only; make upload; slicer drift check opt-in
+- printlab upload (make upload G=... [PRINT=1]): sends G-code to Moonraker and refuses files without START_PRINT, with M420, probing mid-print or an E-steps override. make check no longer compares presets with the PrusaSlicer app unless SLICER=1; the Pi printer.cfg drift check stays. READMEs: headless workflow, re-home before meshing, CW direction, knob technique.
+- *Why:* Owner: slicing is done by the CLI scripts and an agent, not the PrusaSlicer app on the Mac, so the app-drift check could only ever fail
+- **Result:** Upload tested: Marlin-style file refused, a test file uploaded and deleted again. make check passes against the Pi.
+
+## 2026-12-25 — Z offset 1.330 on the smooth glass
+- PROBE_CALIBRATE (paper, bed 85, nozzle 150): 1.39 -> 1.320. First-layer test (tools/first_layer.py, 70 mm square, silk PLA 230/60, 0.3 x 0.7 mm, 15 mm/s) babystepped -0.01 live, Z_OFFSET_APPLY_PROBE -> 1.330, SAVE_CONFIG, cfg-pull. New make first-layer MAT=... target.
+- *Why:* Last Klipper bring-up step; the Marlin value was a starting point only
+- **Result:** Owner: looks right. Calipers: 0.27 mm for a 0.3 mm layer (slightly squished, as intended).
+- Lesson: PROBE_CALIBRATE's Z already includes the current offset: Z 0 means the old offset was right. The paper check landed within 0.01 of the live-tuned value on smooth glass.
+
+## 2026-12-26 — Silk PLA to 220 C from a temperature tower
+- Overture Silk PLA Gold 0.6: temperature and first layer 230 -> 220 C; notes updated. New tools/temp_tower.py + make temp-tower (two pillars, groove and tab count per band). slice.py finds the macOS PrusaSlicer app's CLI.
+- *Why:* Stringing on the coupons. 230 C was set to fix bonding that was really E-steps at 93.
+- **Result:** Tower 230/225/220/215/210 printed on Klipper: no strings in any band, fingernail test fine in all. 220 picked as the middle with margin. Plate 1 and coupon 11 resliced at 220 (proof: 7h30m/110 g and 1h05m/13 g).
+- Lesson: With E-steps 112 on Klipper the old stringing did not come back even at 230 C; the cause was the Marlin-era setup, not heat.
+
+## 2026-12-26 — Silk PLA: no glue
+- Silk preset notes and README: bare smooth glass, no glue stick
+- *Why:* Owner: adhesion is fine without glue
+- **Result:** Plate 1 and coupon 11 resliced and re-uploaded (notes only, G-code moves unchanged)
+
+## 2026-12-26 — G-code named for the material it is sliced in
+- slice.py drops the STL's design material (plate-PETG-1) from the G-code name when slicing in another material
+- *Why:* Owner: a silk proof file named PETG is misleading
+- **Result:** compasso-plate-1-silk-proof.gcode, compasso-test-11-knocks-plate-silk-proof.gcode; PETG-named copies removed from the Pi
+
+## 2026-12-26 — Compasso plate 1 proof printed in silk PLA
+- Printed compasso-plate-1-silk-proof.gcode (220 C, bed 60 soaked 10 min, bare smooth glass)
+- *Why:* Fit proof of the organizer before PETG
+- **Result:** Done in ~7h55m, no errors. Came off the glass cleanly once cool. Plate 2 proof sliced (12h05m, 176 g) and uploaded
+
+## 2026-12-27 — Tree supports for the handle grip only
+- corredo/print.toml: support_material = 1 for *handle-grip* (proof and final); plate 3 sliced without its grip half, grip sliced alone with supports
+- *Why:* Plate 2 proof: the grip half's screw pockets printed as loose strands. Blanket supports on whole plates spread off the bed and towered under tray rims
+- **Result:** Grip alone 1h12m/16 g, trees inside both counterbores (to z 6.6) and a low skirt under the bed-face chamfer. Plate 3 without grip 9h14m/130 g. Both uploaded, not printed
+
+## 2026-12-28 — PETG-CF preset for a hardened steel nozzle
+- New filament preset "Generic PETG-CF 0.6 steel" (from the PETG 0.6 V2 preset): abrasive, 250 C, bed 85/80, fan 25-40%, cap 5 mm3/s, density 1.30; `MAT=petgcf` in slice.py and the Makefile
+- *Why:* Owner bought PETG-CF for the organizer and ordered a carbon steel 0.6 nozzle; brass would wear out fast
+- **Result:** Temp tower sliced at 255/250/245/240/235 (33 min, 7.7 g). Nothing printed yet; brand not recorded. New nozzle needs a fresh Z offset before any print
+- Lesson: the stock hotend is PTFE-lined to the nozzle: keep every band at or under 255 C
+
+## 2027-01-01 — Avoid-crossing travel off for Corredo parts (Klipper "Timer too close")
+- corredo/print.toml: avoid_crossing_perimeters = 0 in proof and final, rigid and TPU; grip note now says print both halves on one plate
+- *Why:* Compasso plate 3 shut Klipper down three times ("MCU 'mcu' shutdown: Timer too close", 1h33-2h06 in, at 100% and 130% speed, original and rotated). With avoid-crossing on, PrusaSlicer wrote ~263 travel runs of 100-160 segments of ~0.07 mm at F10800 (over 2000 moves/s); plate 1, which printed fine, had 1. Ruled out: host load (0.35-0.7, no throttling), the crash position (8 sweeps there, cold and hot), the speed-up, the exact file. gcode_resolution does not touch travel
+- **Result:** Re-sliced with it off: 0 such runs. Plates 3 (9h41), 4, 5, 6, 7 and both grip halves on one plate (2h43) all printed complete with no shutdown
+- Lesson: on this Pi 1 + CH340 link, dense bursts of tiny fast moves are what break a print, not length. Count them in a new slice before a long print
+
+## 2027-01-01 — Gantry re-levelled and new mesh after moving the printer
+- Moved the printer; SCREWS_TILT_CALCULATE (cold, after G28) showed the right side ~0.85 mm off from the left on both front and rear: the right lead screw had turned, not the bed
+- *Why:* A gantry tilt shows as both right corners off by the same amount; fix it at the lead screw, not the knobs
+- **Result:** Three turns of the right lead screw (+1.34, then -1.10, then about 1/7 turn back). Corners now within 0.14 mm, knobs untouched. BED_MESH_CALIBRATE after 10 min at 60 C: range 0.244 mm, right column ~0.1 mm low. SAVE_CONFIG, cfg-pull; Z offset unchanged at 1.330
+- Lesson: 8 mm/turn lead screws are touchy: 1/7 turn is ~1.1 mm. Turn in small steps and re-measure. The HTTP gcode endpoint times out (nginx 504) during a mesh; Klipper keeps probing, so poll bed_mesh, don't retry
+
+## 2027-01-01 — Inland TPU 95A green preset for the 0.6 nozzle
+- New filament preset "Inland TPU 95A Transparent Green 0.6" (the Overture TPU 0.6 preset with Inland colour and vendor; multiplier held at 1.05, the check ceiling); `MAT=tpugreen` in slice.py and the Makefile. TPU temp tower sliced at 235/230/225/220/215 (43 min, 7.5 g)
+- *Why:* Owner is printing the Compasso TPU plates in Inland green; the last TPU print was very stringy. Spool drying 55 C / 6 h first
+- **Result:** TODO (tower not printed yet)
+
+## 2027-01-01 — Compasso round four: TPU nests re-cut for the real cables
+- corredo/concepts/compasso/cable_nests.py: nest a gets wavy cable walls, nest c a winding channel for the 3.5 m mains cord plus sockets for both plug ends, nest d two small wells; three lift-out trays (over the player, the cord, the wall plug and legs). TPU plates repacked; rigid plates unchanged. Test 12 = both sockets and a strip of wavy wall
+- *Why:* Owner's cord is 3.5 m, not 1.5 m; wanted places for the plug ends, free cable routing, nothing able to hit the lid, and no wasted space. Owner: TPU use does not matter, and the silk case is a test run, so rigid parts may change too
+- **Result:** Not printed. Sliced in Inland green at 230/225: plates 8h51, 7h08, 1h14, 9h41 (284 g); test 12 3h14. The concept's clash, lid-swing and stand checks pass. Carried weight about 31 N against the handle's 27 N static figure (28 N before); hangs 1.4 degrees nose-down with a guessed 200 g cord
+- For the final rigid print: move the handle about 3 mm toward the front, re-check the handle for 31 N, and lay the bays out for the real cord
+- Lesson: wavy walls beat separate posts in TPU: 2,530 retractions and 5h04 against 7,668 and 8h24 for the same area

@@ -112,63 +112,68 @@
  {
   "file": "compasso-plate-TPU-1.stl",
   "material": "TPU",
-  "pieces": 10,
+  "pieces": 9,
   "parts": {
-   "cable": 1,
+   "bumper-a": 1,
+   "cable": 2,
    "handle-skin": 1,
    "handle-sole": 1,
+   "insert-cord": 1,
    "nest-a": 1,
-   "runner-cross-l": 1,
-   "runner-front-l": 1,
-   "runner-rear-l": 1,
-   "runner-spine-r": 1,
    "skid": 2
   },
   "footprint_mm": [
    208.4,
    189.4
   ],
-  "tallest_mm": 33.1,
-  "estimated_grams": 41
+  "tallest_mm": 30.0,
+  "estimated_grams": 89
  },
  {
   "file": "compasso-plate-TPU-2.stl",
   "material": "TPU",
-  "pieces": 23,
+  "pieces": 19,
   "parts": {
-   "bumper-a": 2,
+   "bumper-a": 1,
    "bumper-b": 2,
-   "cable": 1,
    "clip": 2,
    "handle-sole": 3,
+   "insert-fiio": 1,
+   "insert-plug": 1,
    "nest-b": 1,
-   "pad": 6,
+   "pad": 1,
+   "runner-cross-l": 1,
    "runner-cross-r": 1,
+   "runner-front-l": 1,
    "runner-front-r": 1,
    "runner-rear-r": 1,
    "runner-spine-f": 1,
-   "shoe": 2
+   "shoe": 1
   },
   "footprint_mm": [
-   207.4,
-   155.4
+   208.6,
+   188.4
   ],
   "tallest_mm": 41.3,
-  "estimated_grams": 35
+  "estimated_grams": 75
  },
  {
   "file": "compasso-plate-TPU-3.stl",
   "material": "TPU",
-  "pieces": 1,
+  "pieces": 9,
   "parts": {
-   "sheet": 1
+   "pad": 5,
+   "runner-rear-l": 1,
+   "runner-spine-r": 1,
+   "sheet": 1,
+   "shoe": 1
   },
   "footprint_mm": [
-   138.2,
+   201.4,
    143.2
   ],
-  "tallest_mm": 0.6,
-  "estimated_grams": 8
+  "tallest_mm": 13.6,
+  "estimated_grams": 10
  },
  {
   "file": "compasso-plate-TPU-4.stl",
@@ -179,10 +184,10 @@
    "nest-d": 1
   },
   "footprint_mm": [
-   192.3,
-   167.0
+   193.6,
+   167.6
   ],
-  "tallest_mm": 33.9,
-  "estimated_grams": 31
+  "tallest_mm": 36.6,
+  "estimated_grams": 119
  }
 ]

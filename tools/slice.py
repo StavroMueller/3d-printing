@@ -3,7 +3,8 @@
 
     python3 -I tools/slice.py --mat silk --for proof part.stl [more.stl ...]
 
-One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>-<proof|final>.gcode.
+One G-code file per STL lands in sliced/ (git-ignored), named <stl>-<material>-<proof|final>.gcode
+(the STL's design material, as in plate-PETG-1, is dropped when slicing in another material).
 Settings come in two layers: the printer, print and filament presets in ender3v2/presets
 (how this printer prints this filament), then the project's own print.toml, found in the
 STL's folder or the nearest one above it (how this object should be printed). Each
@@ -34,13 +35,28 @@ PRINTER = "Creality Ender-3 V2 (0.6 mm nozzle) - Modified Gcode"  # Klipper sinc
 MATERIALS = {  # name -> (print preset, filament preset)
     "silk": ("0.30mm Silk PLA 0.6 nozzle @Ender3V2", "Overture Silk PLA Gold 0.6"),
     "petg": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Inland PETG+ Transparent Purple 0.6 V2"),
+    "petgcf": ("0.30mm PETG 0.6 nozzle @Ender3V2 V2", "Generic PETG-CF 0.6 steel"),  # hardened nozzle only
     "tpu": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Overture TPU 95A Black 0.6"),
+    "tpugreen": ("0.30mm TPU 0.6 nozzle @Ender3V2", "Inland TPU 95A Transparent Green 0.6"),
 }
-RIGID = {"silk", "petg"}  # a project's [rigid] section covers these; [tpu] covers the rest
+RIGID = {"silk", "petg", "petgcf"}  # a project's [rigid] section covers these; [tpu] covers the rest
 # Keys that describe a preset rather than a print; all three presets carry them.
 META = re.compile(r"^(inherits|compatible_\w+|\w*_settings_id|\w*_vendor|printer_model|printer_variant|default_\w+_profile)$")
 CLIP_STRIP = 8.0  # mm at the bed's front and back that the glass clips may reach (clips: 10 mm onto a 235 mm glass)
 FILAMENT_AREA = math.pi * (1.75 / 2) ** 2  # mm2
+# The slicer binary: $PRUSA_SLICER, else `prusa-slicer` on PATH (Linux, the agent's container),
+# else the macOS app's own CLI (it slices headlessly; no window opens).
+MAC_APPS = [Path("/Applications/Original Prusa Drivers/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"),
+            Path("/Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"),
+            Path.home() / "Applications/PrusaSlicer.app/Contents/MacOS/PrusaSlicer"]
+
+
+def slicer_binary() -> str | None:
+    import os
+    env = os.environ.get("PRUSA_SLICER")
+    if env:
+        return env if Path(env).exists() or shutil.which(env) else None
+    return shutil.which("prusa-slicer") or next((str(a) for a in MAC_APPS if a.exists()), None)
 
 
 def read_preset(kind: str, name: str) -> dict[str, str]:
@@ -82,7 +98,7 @@ def run_slicer(config: dict[str, str], stl: Path, gcode: Path) -> str:
     (x0, x1), (y0, y1) = bed_limits(config)
     centre = f"{(x0 + x1) / 2:g},{(y0 + y1) / 2:g}"
     done = subprocess.run(
-        ["prusa-slicer", "--export-gcode", "--center", centre, "--load", f.name, "--output", str(gcode), str(stl)],
+        [slicer_binary(), "--export-gcode", "--center", centre, "--load", f.name, "--output", str(gcode), str(stl)],
         capture_output=True, text=True)
     Path(f.name).unlink()
     if done.returncode or not gcode.exists():
@@ -138,6 +154,15 @@ def off_bed(r: dict, bed_x, bed_y) -> bool:
     return r["x"][0] < bed_x[0] or r["x"][1] > bed_x[1] or r["y"][0] < bed_y[0] or r["y"][1] > bed_y[1]
 
 
+def gcode_stem(stem: str, material: str) -> str:
+    """Drop the STL's design material (compasso-plate-PETG-1) when slicing it in another one,
+    so a silk proof is not named PETG: compasso-plate-1."""
+    parts = stem.split("-")
+    if material.lower() not in (p.lower() for p in parts):
+        parts = [p for p in parts if p.upper() not in {"PETG", "TPU", "PLA"}]
+    return "-".join(parts)
+
+
 def slice_and_read(config: dict[str, str], stl: Path, gcode: Path) -> tuple[dict, list[str]]:
     output = run_slicer(config, stl, gcode)
     lines = [line.strip() for line in output.splitlines() if line.strip()]
@@ -152,8 +177,8 @@ def main() -> int:
     ap.add_argument("--for", dest="profile", required=True, choices=("proof", "final"), help="proof: fast fit test. final: the one to keep")
     ap.add_argument("stl", nargs="+", type=Path)
     args = ap.parse_args()
-    if not shutil.which("prusa-slicer"):
-        sys.exit("prusa-slicer is not installed (apt-get install prusa-slicer)")
+    if not slicer_binary():
+        sys.exit("no PrusaSlicer CLI found: install the PrusaSlicer app (macOS), apt-get install prusa-slicer (Linux), or set PRUSA_SLICER=/path/to/binary")
 
     preset = merged_config(args.mat)
     cap = float(preset["filament_max_volumetric_speed"])
@@ -161,7 +186,7 @@ def main() -> int:
     bad = 0
     bed_x, bed_y = bed_limits(preset)
     for stl in args.stl:
-        gcode = OUT / f"{stl.stem}-{args.mat}-{args.profile}.gcode"
+        gcode = OUT / f"{gcode_stem(stl.stem, args.mat)}-{args.mat}-{args.profile}.gcode"
         project, source = project_settings(stl, args.mat, args.profile)
         unknown = sorted(set(project) - set(preset))
         if unknown:

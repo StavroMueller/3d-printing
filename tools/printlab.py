@@ -2,8 +2,9 @@
 """printlab: keep this repo the single source of truth for the Ender 3 V2.
 
 Subcommands
-  pull      copy live PrusaSlicer presets into ender3v2/presets/ and report drift
-  push      copy ender3v2/presets/ back into PrusaSlicer (close PrusaSlicer first)
+  upload    send sliced G-code to the printer (Moonraker), optionally start the print
+  pull      (optional, PrusaSlicer app) copy live app presets into ender3v2/presets/
+  push      (optional, PrusaSlicer app) copy ender3v2/presets/ into the app (close it first)
   cfg-pull  copy the Pi's live printer.cfg (incl. SAVE_CONFIG data) into ender3v2/klipper/
   cfg-push  upload ender3v2/klipper/printer.cfg to the Pi (refuses if the Pi has newer SAVE_CONFIG data)
   check     lint presets, gcode and printer.cfg for the mistakes we've already made; exit 1 on failure
@@ -13,6 +14,10 @@ Subcommands
 
 The printer runs Klipper on a Pi (Mainsail/Moonraker) since 2026-12-23. Everything talks to
 Moonraker's HTTP API at PRINTER_HOST (default printer.local). Stdlib only.
+
+Slicing is done headlessly by tools/slice.py (`make slice`) or an agent, straight from
+ender3v2/presets/; the PrusaSlicer app on the Mac is not part of the workflow (2026-12-25),
+so `check` compares against the app only with --slicer.
 """
 from __future__ import annotations
 
@@ -140,12 +145,21 @@ def live_cfg_text() -> str:
     return mr("/server/files/config/printer.cfg").decode("utf-8")
 
 
-def mr_upload_cfg(text: str) -> None:
+def mr_upload(root: str, filename: str, data: bytes, fields: dict[str, str] | None = None) -> dict:
+    """Multipart upload to Moonraker: root is 'config' or 'gcodes'; extra form fields
+    (e.g. print=true) are sent before the file."""
     b = uuid.uuid4().hex
-    body = (f"--{b}\r\nContent-Disposition: form-data; name=\"root\"\r\n\r\nconfig\r\n"
-            f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"printer.cfg\"\r\n"
-            f"Content-Type: text/plain\r\n\r\n").encode() + text.encode() + f"\r\n--{b}--\r\n".encode()
-    mr("/server/files/upload", data=body, headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    parts = [f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n"
+             for k, v in {"root": root, **(fields or {})}.items()]
+    head = "".join(parts) + (f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; "
+                             f"filename=\"{filename}\"\r\nContent-Type: application/octet-stream\r\n\r\n")
+    body = head.encode() + data + f"\r\n--{b}--\r\n".encode()
+    return mr("/server/files/upload", data=body,
+              headers={"Content-Type": f"multipart/form-data; boundary={b}"}, timeout=120)
+
+
+def mr_upload_cfg(text: str) -> None:
+    mr_upload("config", "printer.cfg", text.encode())
 
 
 def printer_state() -> str:
@@ -299,6 +313,53 @@ def cmd_cfg_push(args) -> int:
         say("sent RESTART; Klipper reloads the config in a few seconds.")
     else:
         say("Restart Klipper to load it: Mainsail power menu > Klipper restart (or `make cfg-push RESTART=1`).")
+    return 0
+
+
+def gcode_problems(path: Path) -> list[str]:
+    """Why this G-code must not go to the printer: the Marlin-era mistakes, read from
+    the file itself (comments stripped), so hand-made or agent-made G-code is checked too."""
+    text = path.read_text(errors="replace")
+    cmds = [l.split(";", 1)[0].strip().upper() for l in text.splitlines()]
+    cmds = [c for c in cmds if c]
+    probs = []
+    if not any(c.startswith("START_PRINT") for c in cmds):
+        probs.append("no START_PRINT: the mesh would not load (slice with the repo presets / make slice)")
+    if any(c.startswith("M420") for c in cmds):
+        probs.append("contains M420 (Marlin): sliced with the old presets")
+    if any(c.startswith(("G29", "BED_MESH_CALIBRATE")) for c in cmds):
+        probs.append("probes the bed during the print (G29/BED_MESH_CALIBRATE)")
+    if any(c.startswith(("M92", "SET_ROTATION_DISTANCE")) for c in cmds):
+        probs.append("overrides E-steps (M92/SET_ROTATION_DISTANCE); must stay 112")
+    return probs
+
+
+def cmd_upload(args) -> int:
+    files = [Path(f) for f in args.files]
+    for f in files:
+        if not f.is_file():
+            say(f"not a file: {f}")
+            return 1
+        probs = gcode_problems(f)
+        if probs and not args.force:
+            say(f"refusing {f.name}:\n  " + "\n  ".join(probs) + "\n  (--force to send anyway)")
+            return 1
+    if args.print and len(files) != 1:
+        say("--print takes exactly one file")
+        return 1
+    if not mr_reachable():
+        say(f"Pi not reachable at {HOST}; nothing uploaded")
+        return 1
+    if args.print:
+        state = printer_state()
+        if state in ("printing", "paused"):
+            say(f"printer is {state}; uploading without starting")
+            args.print = False
+    for f in files:
+        mr_upload("gcodes", f.name, f.read_bytes(), {"print": "true"} if args.print else None)
+        say(f"uploaded {f.name}" + ("  -> printing now" if args.print else ""))
+    if not args.print:
+        say("Start it from Mainsail > G-Code Files (or rerun with PRINT=1).")
     return 0
 
 
@@ -524,7 +585,8 @@ def cmd_check(args) -> int:
     lint_presets(lint)
     lint_klipper_cfg(lint)
     if not args.no_drift:
-        lint_drift(lint)
+        if args.slicer:
+            lint_drift(lint)
         lint_cfg_drift(lint)
     if not args.no_audit:
         lint_audit(lint)
@@ -626,6 +688,12 @@ def main(argv=None) -> int:
     p.add_argument("--force", action="store_true", help="push even if PrusaSlicer is running")
     p.set_defaults(fn=cmd_push)
 
+    p = sub.add_parser("upload", help="send G-code to the printer")
+    p.add_argument("files", nargs="+")
+    p.add_argument("--print", action="store_true", help="start printing it (one file)")
+    p.add_argument("--force", action="store_true", help="send even if the G-code check fails")
+    p.set_defaults(fn=cmd_upload)
+
     p = sub.add_parser("cfg-pull", help="copy the Pi's printer.cfg into the repo")
     p.set_defaults(fn=cmd_cfg_pull)
 
@@ -635,7 +703,9 @@ def main(argv=None) -> int:
     p.set_defaults(fn=cmd_cfg_push)
 
     p = sub.add_parser("check", help="lint presets, gcode, printer.cfg, drift and audit log")
-    p.add_argument("--no-drift", action="store_true")
+    p.add_argument("--no-drift", action="store_true", help="skip the Pi printer.cfg comparison")
+    p.add_argument("--slicer", action="store_true",
+                   help="also compare presets with the PrusaSlicer app on this Mac (not used for slicing)")
     p.add_argument("--no-audit", action="store_true")
     p.set_defaults(fn=cmd_check)
 
